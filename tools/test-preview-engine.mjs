@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {prepare,makeFoal,simulate,pedigree,rng,recommendPair,JOCKEYS,LOCAL_JOCKEYS,emptyStable,restoreStable,registerRetired,STABLE_LIMIT,VERSION,LEGACY_VERSION,V5_VERSION,V6_VERSION,V7_VERSION,V8_VERSION,OVERSEAS,careerMilestones,ROUTES,REGIONS,availableRoutes,juvenileReport,emptyCollection,collectionView,recordCareer,ACHIEVEMENTS,HALL_LIMIT} from '../review/preview/engine.mjs';
+import {prepare,makeFoal,simulate,pedigree,rng,recommendPair,JOCKEYS,LOCAL_JOCKEYS,emptyStable,restoreStable,registerRetired,STABLE_LIMIT,VERSION,LEGACY_VERSION,V5_VERSION,V6_VERSION,V7_VERSION,V8_VERSION,V9_VERSION,PROGRAMME,OVERSEAS,careerMilestones,ROUTES,REGIONS,availableRoutes,juvenileReport,emptyCollection,collectionView,recordCareer,ACHIEVEMENTS,HALL_LIMIT} from '../review/preview/engine.mjs';
 const read=p=>JSON.parse(readFileSync(p,'utf8'));
 const reg=read('review/generated/unified-registry.json'),db=prepare(reg,read('review/generated/game-profiles.json'));
 assert.equal(db.map.size,3000);
@@ -36,7 +36,7 @@ for(let i=0;i<10000;i++){
   if(priorMain&&x.mainJockey!==priorMain&&priorAffiliation===x.affiliation){localPermanent++;assert.equal(x.rideReason,'主戦変更（成績を考慮）');}
   if(x.jockey!==x.mainJockey){localTemp++;assert.equal(x.rideReason,'一時的な代打');assert(!priorRide||priorRide===priorMain);}
   priorRide=x.jockey;priorMain=x.mainJockey;priorAffiliation=x.affiliation;
-  const t=x.age*12+x.month;assert(t-prev>=2||(t-prev===1&&x.affiliation==='local')||(t-prev===1&&((x.age===3&&x.name==='春季牝馬優駿')||(x.age>=4&&c.summary.route==='autumn'&&['秋季国際杯','冬季グランプリ'].includes(x.name)))));prev=t;
+  const t=x.age*12+x.month;assert(t-prev>=2||(t-prev===1&&x.affiliation==='local')||(t-prev===1&&((x.age===3&&['春季牝馬優駿','若駒ダービー'].includes(x.name))||(x.age>=4&&((c.summary.route==='autumn'&&['秋季国際杯','冬季グランプリ'].includes(x.name))||(c.summary.route==='spring'&&['春季長距離杯','初夏グランプリ'].includes(x.name))||(c.summary.route==='dirt-middle'&&x.name==='冬季ダート大賞'))))));prev=t;
   assert(Number.isFinite(x.margin)&&x.margin>=.1&&x.margin<=18);assert(Number.isFinite(x.final3f)&&x.final3f>=31&&x.final3f<=45);
   byYear[x.age]=(byYear[x.age]||0)+1;assert(byYear[x.age]<=(x.age===2?4:8));gradeStarts[x.grade]=(gradeStarts[x.grade]||0)+1;
   assert(x.finish>=1&&x.finish<=x.field&&x.popularity>=1&&x.popularity<=x.field);
@@ -260,3 +260,17 @@ const drop={summary:{originAffiliation:'central',transfers:[{age:3,month:10,reas
 assert(careerMilestones(drop).localRescue&&careerMilestones(drop).localUpset);
 assert(!careerMilestones({...drop,races:[{...drop.races[1],age:2}]}).localUpset);
 console.log(JSON.stringify({overseasTrials,overseasEntries,overseasWins,autoEntries,countries,worldRoutes,v8Replay:true,milestoneFixtures:true}));
+
+const facts=[['春季開幕王座',4,'阪神',2000],['春季長距離杯',5,'京都',3200],['若駒ダービー',5,'東京',2400],['秋季マイル杯',11,'京都',1600],['若駒ダート第一冠',4,'大井',1800],['若駒ダート優駿',6,'大井',2000],['若駒ダート王座',10,'大井',2000],['交流短距離王座',11,'金沢',1400]];
+for(const [name,month,track,distance] of facts){const q=PROGRAMME.find(x=>x.name===name);assert(q);assert.deepEqual([q.month,q.track,q.distance],[month,track,distance]);}
+const legacy9=simulate(makeFoal(db,sire.id,dam.id,'旧v9','old9',V9_VERSION,'world-dirt'));assert.equal(legacy9.version,V9_VERSION);
+const save9={schemaVersion:1,engineVersion:V9_VERSION,entries:[{id:'bred-1',name:legacy9.foal.name,sireId:sire.id,damId:dam.id,seed:legacy9.foal.seed,routeChoice:'world-dirt',startChoice:'central',regionChoice:'auto'}]};
+assert.deepEqual(restoreStable(db,save9).horses[0].career,legacy9.summary);
+let programmeTrials=0,juvenileG1=0,centralTrackStarts=0;const eventCounts={};
+for(let i=0;i<3000;i++){
+ const f=makeFoal(db,db.sires[i*7%db.sires.length].id,db.dams[i*11%db.dams.length].id,'番組試験'+i,'programme-'+i),c=simulate(f);
+ for(const x of c.races){if(x.venue==='central'){assert(x.track);centralTrackStarts++;}if(x.age===2&&['G1','JpnI'].includes(x.grade))juvenileG1++;
+ const q=PROGRAMME.find(q=>q.name===x.name&&q.displayName&&q.venue===x.venue);if(q){assert.equal(x.month,q.month);assert.equal(x.track,q.track);assert.equal(x.distance,q.distance);assert(x.age>=q.min&&(!q.max||x.age<=q.max)&&(!q.sex||q.sex===f.sex));assert.equal(x.displayName,q.displayName);eventCounts[x.displayName]=(eventCounts[x.displayName]||0)+1;}}
+ programmeTrials++;
+}
+assert(juvenileG1>0&&centralTrackStarts>0);console.log(JSON.stringify({programmeTrials,juvenileG1,centralTrackStarts,eventCounts,v9Replay:true}));
