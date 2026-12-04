@@ -8,37 +8,60 @@
       "name": "ディープインパクト",
       "jaRevision": "https://ja.wikipedia.org/w/index.php?oldid=110518409",
       "enArticle": "https://en.wikipedia.org/wiki/Deep_Impact_(horse)",
-      "status": "pending_field_review"
+      "status": "fields_reviewed",
+      "enRevision": "https://en.wikipedia.org/w/index.php?oldid=1387758500",
+      "note": "Pedigree ref 25 Equineline; racing form excluded."
     },
     {
       "name": "コントレイル",
       "jaRevision": "https://ja.wikipedia.org/w/index.php?oldid=109724391",
       "enArticle": "https://en.wikipedia.org/wiki/Contrail_(horse)",
-      "status": "pending_field_review"
+      "status": "fields_reviewed",
+      "enRevision": "https://en.wikipedia.org/w/index.php?oldid=1367452640"
     },
     {
       "name": "イクイノックス",
       "jaRevision": "https://ja.wikipedia.org/w/index.php?oldid=110475972",
       "enArticle": "https://en.wikipedia.org/wiki/Equinox_(horse)",
-      "status": "pending_field_review"
+      "status": "held_pending_independent_field_sources",
+      "enRevision": "https://en.wikipedia.org/w/index.php?oldid=1384065635",
+      "note": "Infobox and pedigree explicitly cite JBIS ref 1; alternate independent evidence required."
     },
     {
       "name": "グランアレグリア",
       "jaRevision": "https://ja.wikipedia.org/w/index.php?oldid=109127127",
       "enArticle": "https://en.wikipedia.org/wiki/Gran_Alegria",
-      "status": "pending_field_review"
+      "status": "fields_reviewed",
+      "enRevision": "https://en.wikipedia.org/w/index.php?oldid=1364928503"
     },
     {
       "name": "アーモンドアイ",
       "jaRevision": "https://ja.wikipedia.org/w/index.php?oldid=110350667",
       "enArticle": "https://en.wikipedia.org/wiki/Almond_Eye",
-      "status": "pending_field_review"
+      "status": "held_pending_independent_field_sources",
+      "enRevision": "https://en.wikipedia.org/w/index.php?oldid=1389422044",
+      "note": "Infobox and pedigree explicitly cite JBIS ref 1; alternate independent evidence required."
     },
     {
       "name": "ジェンティルドンナ",
       "jaRevision": "https://ja.wikipedia.org/w/index.php?oldid=110227551",
       "enArticle": "https://en.wikipedia.org/wiki/Gentildonna",
-      "status": "pending_field_review"
+      "status": "held_pending_independent_field_sources",
+      "note": "Pedigree does not identify a supporting source; do not assume independence."
+    },
+    {
+      "name": "オルフェーヴル",
+      "enArticle": "https://en.wikipedia.org/wiki/Orfevre",
+      "enRevision": "https://en.wikipedia.org/w/index.php?oldid=1384627615",
+      "status": "fields_reviewed",
+      "note": "Pedigree ref 46 Equineline; revision ID from footer."
+    },
+    {
+      "name": "タピッツフライ",
+      "enArticle": "https://en.wikipedia.org/wiki/Tapitsfly",
+      "enRevision": "https://en.wikipedia.org/w/index.php?oldid=1376874946",
+      "status": "fields_reviewed",
+      "note": "Equibase and Equineline references; coat omitted; revision ID from footer."
     }
   ]
 }
