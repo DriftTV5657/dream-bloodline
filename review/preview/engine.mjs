@@ -363,7 +363,7 @@ const calendarV7=[...calendarV6.map(r=>{
  return {...r,venue:exchange?'exchange':'central',grade:exchange?(r.name==='冬季ダート大賞'?'G1':r.grade==='G1'?'JpnI':r.grade==='G2'?'JpnII':'JpnIII'):r.grade};
 }),
  ...[
- [3,'交流スプリント杯','JpnIII',1200,4],[11,'交流短距離王座','JpnI',1200,3],
+ [2,'交流ダート中距離杯','JpnII',2000,4],[9,'交流ダートマイル前哨戦','JpnII',1600,3],[3,'交流スプリント杯','JpnIII',1200,4],[11,'交流短距離王座','JpnI',1200,3],
  [4,'交流牝馬杯','JpnIII',1800,4,'F'],[11,'交流牝馬王座','JpnI',1800,3,'F']
  ].map(([month,name,grade,distance,min,sex])=>({month,name,grade,distance,min,sex,surface:'dirt',venue:'exchange'})),
  ...[
@@ -528,10 +528,10 @@ export const ACHIEVEMENTS=[
 export function emptyCollection(){return {schemaVersion:1,engineVersion:VERSION,records:[]};}
 const canonicalAncestry=a=>a.map(e=>[e.id,e.name,e.sireId,e.damId,e.seed,e.version||LEGACY_VERSION,e.routeChoice||'auto',e.startChoice||'central']);
 const careerKey=f=>JSON.stringify([f.sireId,f.damId,f.seed]);
-const hallCompare=(a,b)=>b.g1-a.g1||b.graded-a.graded||b.wins-a.wins||a.starts-b.starts||a.order-b.order;
+const hallCompare=(a,b)=>(b.g1+(b.jpn1||0))-(a.g1+(a.jpn1||0))||b.graded-a.graded||b.wins-a.wins||a.starts-b.starts||a.order-b.order;
 function collectionRow(c,db,order){
  const f=c.foal,g=c.summary.gradedWins;
- return {key:careerKey(f),name:f.name,sire:db.map.get(f.sireId).name,dam:db.map.get(f.damId).name,sex:f.sex,starts:c.summary.starts,wins:c.summary.wins,g1:g.G1,graded:g.G1+g.G2+g.G3,growth:f.growth,generation:1+Math.max(db.map.get(f.sireId).generation||0,db.map.get(f.damId).generation||0),turfG1:c.races.some(x=>x.finish===1&&x.grade==='G1'&&x.surface==='turf'),dirtG1:c.races.some(x=>x.finish===1&&x.grade==='G1'&&x.surface==='dirt'),comeback:c.summary.injuryEvents>0&&c.summary.starts>=20,order};
+ return {key:careerKey(f),name:f.name,sire:db.map.get(f.sireId).name,dam:db.map.get(f.damId).name,sex:f.sex,starts:c.summary.starts,wins:c.summary.wins,g1:g.G1,jpn1:c.summary.jpnWins?.JpnI||0,graded:g.G1+g.G2+g.G3+Object.values(c.summary.jpnWins||{}).reduce((a,b)=>a+b,0),growth:f.growth,generation:1+Math.max(db.map.get(f.sireId).generation||0,db.map.get(f.damId).generation||0),turfG1:c.races.some(x=>x.finish===1&&x.grade==='G1'&&x.surface==='turf'),dirtG1:c.races.some(x=>x.finish===1&&x.grade==='G1'&&x.surface==='dirt'),comeback:c.summary.injuryEvents>0&&c.summary.starts>=20,order};
 }
 export function collectionView(base,stable,collection){
  if(!collection||collection.schemaVersion!==1||!validVersion(collection.engineVersion)||!Array.isArray(collection.records)||collection.records.length>COLLECTION_LIMIT)throw Error('Unsupported collection save');
@@ -551,7 +551,7 @@ export function collectionView(base,stable,collection){
  const any=fn=>rows.some(fn),unlocked=new Set();
  const checks={'first-career':rows.length>0,'first-win':any(x=>x.wins>0),graded:any(x=>x.graded>0),g1:any(x=>x.g1>0),'five-g1':any(x=>x.g1>=5),'ten-wins':any(x=>x.wins>=10),unbeaten:any(x=>x.starts>=5&&x.wins===x.starts),'late-bloom':any(x=>x.growth==='晩成'&&x.g1>0),'long-career':any(x=>x.starts>=25),'ten-careers':rows.length>=10,'hundred-careers':rows.length>=100,breeder:owned.length>0,'second-generation':any(x=>x.generation>=2&&x.g1>0),'five-generations':owned.some(x=>x.generation>=5),'dirt-g1':any(x=>x.dirtG1),'turf-g1':any(x=>x.turfG1),winless:any(x=>x.wins===0),comeback:any(x=>x.comeback)};
  for(const [id] of ACHIEVEMENTS)if(checks[id])unlocked.add(id);
- return {unlocked:[...unlocked],total:ACHIEVEMENTS.length,careers:rows.length,hall:rows.filter(x=>x.g1>0||x.graded>=3||x.wins>=10).sort(hallCompare).slice(0,HALL_LIMIT)};
+ return {unlocked:[...unlocked],total:ACHIEVEMENTS.length,careers:rows.length,hall:rows.filter(x=>x.g1>0||x.jpn1>0||x.graded>=3||x.wins>=10).sort(hallCompare).slice(0,HALL_LIMIT)};
 }
 export function recordCareer(base,stable,collection,career){
  if(!validVersion(career?.version)||!career.foal||!career.fictional)throw Error('Invalid career');
