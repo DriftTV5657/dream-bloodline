@@ -1,5 +1,118 @@
 {
   "schemaVersion": 1,
-  "status": "review_pending",
-  "horses": []
+  "status": "initial_review_only_not_for_game_release",
+  "license": "CC-BY-SA-4.0",
+  "attribution": "Wikipedia contributors; source revision links per field; factual extraction, Japanese label normalization; no article prose, photos or full pedigree tables copied. Source footnotes inspected in Wikipedia, not underlying database independently audited. No claim of legal clearance.",
+  "horses": [
+    {
+      "id": "wiki-en-contrail-2017",
+      "name": "コントレイル",
+      "sex": "M",
+      "birthYear": 2017,
+      "coat": null,
+      "sire": "ディープインパクト",
+      "dam": "ロードクロサイト",
+      "sources": {
+        "name": {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1367452640",
+          "license": "CC-BY-SA-4.0",
+          "review": "approved",
+          "independentOfJBIS": true,
+          "evidence": "English Wikipedia: Contrail (horse), infobox and Pedigree, footnote 1 (Equineline). Japanese parent labels normalized from Deep Impact and Rhodochrosite. Exact Japanese coat category omitted because the English wording is broader.",
+          "reviewedOn": "2026-12-04"
+        },
+        "sex": {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1367452640",
+          "license": "CC-BY-SA-4.0",
+          "review": "approved",
+          "independentOfJBIS": true,
+          "evidence": "English Wikipedia: Contrail (horse), infobox and Pedigree, footnote 1 (Equineline). Japanese parent labels normalized from Deep Impact and Rhodochrosite. Exact Japanese coat category omitted because the English wording is broader.",
+          "reviewedOn": "2026-12-04"
+        },
+        "birthYear": {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1367452640",
+          "license": "CC-BY-SA-4.0",
+          "review": "approved",
+          "independentOfJBIS": true,
+          "evidence": "English Wikipedia: Contrail (horse), infobox and Pedigree, footnote 1 (Equineline). Japanese parent labels normalized from Deep Impact and Rhodochrosite. Exact Japanese coat category omitted because the English wording is broader.",
+          "reviewedOn": "2026-12-04"
+        },
+        "sire": {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1367452640",
+          "license": "CC-BY-SA-4.0",
+          "review": "approved",
+          "independentOfJBIS": true,
+          "evidence": "English Wikipedia: Contrail (horse), infobox and Pedigree, footnote 1 (Equineline). Japanese parent labels normalized from Deep Impact and Rhodochrosite. Exact Japanese coat category omitted because the English wording is broader.",
+          "reviewedOn": "2026-12-04"
+        },
+        "dam": {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1367452640",
+          "license": "CC-BY-SA-4.0",
+          "review": "approved",
+          "independentOfJBIS": true,
+          "evidence": "English Wikipedia: Contrail (horse), infobox and Pedigree, footnote 1 (Equineline). Japanese parent labels normalized from Deep Impact and Rhodochrosite. Exact Japanese coat category omitted because the English wording is broader.",
+          "reviewedOn": "2026-12-04"
+        }
+      }
+    },
+    {
+      "id": "wiki-en-gran-alegria-2016",
+      "name": "グランアレグリア",
+      "sex": "F",
+      "birthYear": 2016,
+      "coat": "鹿毛",
+      "sire": "ディープインパクト",
+      "dam": "タピッツフライ",
+      "sources": {
+        "name": {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1364928503",
+          "license": "CC-BY-SA-4.0",
+          "review": "approved",
+          "independentOfJBIS": true,
+          "evidence": "English Wikipedia: Gran Alegria, infobox and Pedigree, footnote 1 (Equineline). Japanese parent labels normalized from Deep Impact and Tapitsfly; bay normalized to 鹿毛.",
+          "reviewedOn": "2026-12-04"
+        },
+        "sex": {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1364928503",
+          "license": "CC-BY-SA-4.0",
+          "review": "approved",
+          "independentOfJBIS": true,
+          "evidence": "English Wikipedia: Gran Alegria, infobox and Pedigree, footnote 1 (Equineline). Japanese parent labels normalized from Deep Impact and Tapitsfly; bay normalized to 鹿毛.",
+          "reviewedOn": "2026-12-04"
+        },
+        "birthYear": {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1364928503",
+          "license": "CC-BY-SA-4.0",
+          "review": "approved",
+          "independentOfJBIS": true,
+          "evidence": "English Wikipedia: Gran Alegria, infobox and Pedigree, footnote 1 (Equineline). Japanese parent labels normalized from Deep Impact and Tapitsfly; bay normalized to 鹿毛.",
+          "reviewedOn": "2026-12-04"
+        },
+        "coat": {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1364928503",
+          "license": "CC-BY-SA-4.0",
+          "review": "approved",
+          "independentOfJBIS": true,
+          "evidence": "English Wikipedia: Gran Alegria, infobox and Pedigree, footnote 1 (Equineline). Japanese parent labels normalized from Deep Impact and Tapitsfly; bay normalized to 鹿毛.",
+          "reviewedOn": "2026-12-04"
+        },
+        "sire": {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1364928503",
+          "license": "CC-BY-SA-4.0",
+          "review": "approved",
+          "independentOfJBIS": true,
+          "evidence": "English Wikipedia: Gran Alegria, infobox and Pedigree, footnote 1 (Equineline). Japanese parent labels normalized from Deep Impact and Tapitsfly; bay normalized to 鹿毛.",
+          "reviewedOn": "2026-12-04"
+        },
+        "dam": {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1364928503",
+          "license": "CC-BY-SA-4.0",
+          "review": "approved",
+          "independentOfJBIS": true,
+          "evidence": "English Wikipedia: Gran Alegria, infobox and Pedigree, footnote 1 (Equineline). Japanese parent labels normalized from Deep Impact and Tapitsfly; bay normalized to 鹿毛.",
+          "reviewedOn": "2026-12-04"
+        }
+      }
+    }
+  ]
 }

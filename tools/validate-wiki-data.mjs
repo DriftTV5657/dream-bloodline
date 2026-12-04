@@ -19,13 +19,11 @@ export function validate(data){
   for(const k of fields){
    if(h[k]===undefined){fail('missing '+k);continue;}
    if(h[k]===null)continue;
-   const p=h.sources?.[k];let u;
-   try{u=new URL(p?.url)}catch{}
-   const wiki=u?.hostname==='ja.wikipedia.org'||u?.hostname==='en.wikipedia.org';
-   const wd=u?.hostname==='www.wikidata.org';
-   const pinned=wiki&&(/^\d+$/.test(u.searchParams.get('oldid')||'')||/^\/wiki\/Special:PermanentLink\/\d+$/.test(u.pathname));
-   const wikidataPinned=wd&&/^\/w\/index\.php$/.test(u.pathname)&&/^\d+$/.test(u.searchParams.get('oldid')||'')&&/^Q\d+$/.test(p?.entity||'');
-   if(u?.protocol!=='https:'||!(pinned||wikidataPinned)||p?.license!==(wiki?'CC-BY-SA-4.0':'CC0-1.0')||p?.review!=='approved'||p?.independentOfJBIS!==true||!p?.evidence?.trim()||!/^\d{4}-\d{2}-\d{2}$/.test(p?.reviewedOn||''))fail('unapproved provenance: '+k);
+   const p=h.sources?.[k];
+   const url=typeof p?.url==='string'?p.url:'';
+   const wiki=/^https:\/\/(?:ja|en)\.wikipedia\.org\/(?:w\/index\.php\?oldid=\d+|wiki\/Special:PermanentLink\/\d+)$/.test(url);
+   const wd=/^https:\/\/www\.wikidata\.org\/w\/index\.php\?oldid=\d+$/.test(url)&&/^Q\d+$/.test(p?.entity||'');
+   if(!(wiki||wd)||p?.license!==(wiki?'CC-BY-SA-4.0':'CC0-1.0')||p?.review!=='approved'||p?.independentOfJBIS!==true||typeof p?.evidence!=='string'||!p.evidence.trim()||!/^\d{4}-\d{2}-\d{2}$/.test(p?.reviewedOn||''))fail('unapproved provenance: '+k);
   }
  }
  const byName=new Map(data.horses.filter(Boolean).map(h=>[h.name,h]));

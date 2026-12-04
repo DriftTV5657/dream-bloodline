@@ -21,5 +21,7 @@ https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use/ja
 
 ## 再構築用ファイル
 - `data/wiki-candidates.json`: 日本語版の固定版・英語版の候補記事6件。利用承認済み馬数ではない。
-- `data/horses.json`: 出典確認済みデータのみ格納。現時点0頭。未確認値はnull。
+- `data/horses.json`: 出典確認済みデータのみ格納。初回の項目確認済み2頭（公開再開の承認ではない）。未確認値はnull。
 - `tools/validate-wiki-data.mjs`: 各項目の固定版URL、ライセンス、独立出典確認、確認日、重複、親の性別等の検査。承認フラグ自体は人による根拠確認が必要。空データでは公開不可。Node.js 18以上で `node tools/validate-wiki-data.mjs --self-test`、`node tools/validate-wiki-data.mjs` を実行。
+
+初回データ：英語版Wikipediaの固定版2件から、Equinelineが脚注に明記された基本項目を抽出。元データベース自体の監査・権利保証は未実施。JBIS由来の成績表は取得しない。旧版の馬データは一切コピーせず、コントレイルの毛色は未確認扱い。新データはまだゲーム未接続。
