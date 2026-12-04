@@ -11,14 +11,14 @@ for(let i=0;i<1000;i++){
   const p=playbackPlan(c,speed);
   assert.equal(p.filter(x=>x.stage==='result').length,c.races.length);
   for(const [j,r] of c.races.entries()){
-   const f=p.filter(x=>x.index===j),g=['G1','G2','G3'].includes(r.grade);
-   const expected=g&&speed!==0?['blackout','preview','gate',...(['G1','G2'].includes(r.grade)?['backstretch']:[]),'cutin','finishline','push','result',...(r.finish===1?['celebration']:[])]:['result'];
+   const f=p.filter(x=>x.index===j),g=['G1','G2','G3','JpnI','JpnII','JpnIII','地方重賞'].includes(r.grade);
+   const expected=g&&speed!==0?['blackout','preview','gate',...(['G1','G2','JpnI','JpnII'].includes(r.grade)?['backstretch']:[]),'cutin','finishline','push','result',...(r.finish===1?['celebration']:[])]:['result'];
    assert.deepEqual(f.filter(x=>!Object.hasOwn(milestones,x.stage)).map(x=>x.stage),expected);
    for(const x of f.filter(x=>Object.hasOwn(milestones,x.stage))){
     assert(speed!==0);assert(frameText(x,r,c.foal).title);
     if(speed===1)milestones[x.stage]++;
     if(x.stage==='retirement'){assert.equal(j,c.races.length-1);assert.deepEqual(x.summary,c.summary);}
-    else {assert.equal(r.finish,1);assert.equal(r.grade,'G1');}
+    else {assert.equal(r.finish,1);assert(['G1','JpnI'].includes(r.grade));}
    }
    if(speed===1){for(const x of f.filter(x=>x.stage==='celebration')){celebrations++;if(x.milestone==='firstG1')firstG1++;if(x.milestone==='firstGraded')firstGraded++;assert.equal(r.finish,1);}}
    if(speed===8)assert(f.every(x=>x.ms<=275));
@@ -64,3 +64,5 @@ assert.deepEqual(interrupted.filter(x=>x.stage==='streak').map(x=>x.index),[3]);
 const normalEnd=playbackPlan(fixture([race('未勝利',3,2,'未勝利')]));
 assert.deepEqual(normalEnd.map(x=>x.stage),['result','retirement']);
 console.log(JSON.stringify({milestoneFixtures:'passed',classic:true,filly:true,negativeConditions:true,streakReset:true,fifthG1Once:true,normalRetirement:true}));
+
+const dirt=fixture(['若駒ダート第一冠','若駒ダート優駿','若駒ダート王座'].map(n=>race(n,3,1,'JpnI')));assert.equal(playbackPlan(dirt).find(x=>x.stage==='crown').crown,'dirt');
