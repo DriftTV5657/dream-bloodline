@@ -1,5 +1,7 @@
 // Fictional simulation engine, no historical results or legacy data.
-export const VERSION='development-v4';
+export const VERSION='development-v5';
+export const LEGACY_VERSION='development-v4';
+const validVersion=v=>v===VERSION||v===LEGACY_VERSION;
 export function rng(seed){let x=2166136261;for(const c of String(seed)){x^=c.codePointAt(0);x=Math.imul(x,16777619);}return ()=>{x+=0x6D2B79F5;let t=x;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296;};}
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const pick=(r,a)=>a[Math.floor(r()*a.length)];
@@ -28,13 +30,19 @@ export function pedigree(db,sireId,damId,depth=5){
  const known=lists[0].length+lists[1].length,total=2**(depth+1)-2;
  return {crosses,known,total,complete:known===total,riskPercent:null};
 }
-export function makeFoal(db,sireId,damId,name,seed){
+export function makeFoal(db,sireId,damId,name,seed,version=VERSION){
+ if(!validVersion(version))throw Error('Unsupported career version');
  if(db.map.get(sireId)?.simulationRole!=='hypothetical_sire'||db.map.get(damId)?.simulationRole!=='hypothetical_dam')throw Error('Invalid pairing');
  const r=rng(seed+'|'+sireId+'|'+damId),a=db.p.get(sireId),b=db.p.get(damId);
  const stats={};for(const k of fields)stats[k]=Math.round(clamp((a[k]+b[k])/2+(r()-.5)*24,25,100));
+ if(version===VERSION){
+  const variation=rng(seed+'|talent|'+sireId+'|'+damId),u=variation();
+  const shift=u<.14?-18-variation()*12:u>.97?20+variation()*12:u>.85?8+variation()*10:(variation()-.5)*10;
+  for(const k of ['speed','stamina','power'])stats[k]=Math.round(clamp(stats[k]+shift,20,100));
+ }
  const n=String(name||'').trim().slice(0,40)||'夢の産駒';
  const distance=clamp(Math.round(((a.preferredDistance+b.preferredDistance)/2+(r()-.5)*600)/200)*200,1000,3200);
- return {name:n,sex:r()<.5?'M':'F',sireId,damId,seed:String(seed),stats,preferredDistance:distance,growth:pick(r,[a.growth,b.growth,'早熟','早め','遅め','晩成']),pedigree:pedigree(db,sireId,damId),origin:'fictional_gameplay'};
+ return {name:n,sex:r()<.5?'M':'F',sireId,damId,seed:String(seed),stats,preferredDistance:distance,growth:pick(r,[a.growth,b.growth,'早熟','早め','遅め','晩成']),pedigree:pedigree(db,sireId,damId),origin:'fictional_gameplay',...(version===VERSION?{modelVersion:VERSION}:{})};
 }
 
 // Fictional jockeys and gameplay-only recommendations; never a real breeding assessment.
@@ -104,7 +112,7 @@ const calendar=[
  {month:12,name:'冬季ダート大賞',grade:'G1',surface:'dirt',distance:2000,min:3},
  {month:12,name:'二歳王者決定戦',grade:'G1',surface:'turf',distance:1600,min:2,max:2},
 ];
-export function simulate(foal){
+function simulateV4(foal){
  const r=rng(foal.seed+'|career|'+foal.sireId+'|'+foal.damId),s=foal.stats;
  let wins=0,level=0,highest=0,last=-100,fatigue=0,restUntil=-100,injuryEvents=0,retire='年齢による引退',lastAge=2;
  const jr=rng(foal.seed+'|jockey|'+foal.sireId+'|'+foal.damId);
@@ -156,42 +164,111 @@ export function simulate(foal){
   }
  }
  const g={G1:0,G2:0,G3:0};for(const x of races)if(x.finish===1&&x.grade in g)g[x.grade]++;
+ return {version:LEGACY_VERSION,foal,races,summary:{starts:races.length,wins,gradedWins:g,retirementAge:lastAge,retirementReason:retire,injuryEvents,mainJockey,permanentChanges,temporaryRides},fictional:true};
+}
+
+function simulateV5(foal){
+ const r=rng(foal.seed+'|career|'+foal.sireId+'|'+foal.damId),s=foal.stats;
+ let wins=0,level=0,highest=0,last=-100,fatigue=0,restUntil=-100,injuryEvents=0,retire='年齢による引退',lastAge=2;
+ const jr=rng(foal.seed+'|jockey|'+foal.sireId+'|'+foal.damId);
+ let mainJockey=pick(jr,JOCKEYS),lastJockey=null,permanentChanges=0,temporaryRides=0,consecutiveLosses=0;
+ const races=[],debut=foal.growth==='早熟'?6:foal.growth==='早め'?7:foal.growth==='遅め'?9:11;
+ const maxAge=foal.sex==='F'?6:7;
+ const surface=s.turf>=s.dirt?'turf':'dirt';
+ const route=surface==='turf'&&foal.growth!=='晩成'&&foal.preferredDistance>=1800&&foal.preferredDistance<=2600?(foal.sex==='F'&&foal.preferredDistance<=2200?'filly':'classic'):null;
+ const targets=route==='filly'?{4:'春季牝馬クラシック',5:'春季牝馬優駿',10:'秋季牝馬クラシック'}:route==='classic'?{4:'春のクラシック',6:'若駒ダービー',10:'秋のクラシック'}:{};
+ const rr=rng(foal.seed+'|race-details|'+foal.sireId+'|'+foal.damId);
+ const growthPeak={'早熟':3,'早め':4,'遅め':5,'晩成':6}[foal.growth];
+ outer:for(let age=2;age<=maxAge;age++){
+  let yearRaces=0;
+  for(let month=1;month<=12;month++){
+   lastAge=age;fatigue=Math.max(0,fatigue-9);
+   const t=age*12+month;
+   const target=age===3?targets[month]:null;
+   const qualified=age===3&&wins>=2&&route!==null;
+   const adjacent=qualified&&target&&t-last===1&&route==='filly'&&month===5&&races.at(-1)?.name==='春季牝馬クラシック';
+   if(age===2&&month<debut||(!adjacent&&t-last<2)||t<restUntil||yearRaces>=(age===2?4:6))continue;
+   // Skip the month before a planned target, allowing rest and preserving classic eligibility.
+   if(qualified&&!target&&targets[month+1])continue;
+   if(!target&&r()<.16&&races.length)continue;
+   const grade=races.length===0?'新馬':wins===0?'未勝利':level<4?['','1勝クラス','2勝クラス','3勝クラス'][level]:highest>=7?'G1':level>=5?'G2':'G3';
+   let race=qualified&&target?calendar.find(x=>x.name===target):null;
+   if(!race&&level>=4){
+    const eligible=calendar.filter(c=>c.month===month&&age>=c.min&&(!c.max||age<=c.max)&&(!c.sex||c.sex===foal.sex)&&c.surface===surface&&Math.abs(c.distance-foal.preferredDistance)<=800&&gradeScore[c.grade]<=Math.max(level+2,highest)&&gradeScore[c.grade]>=(highest>=7?7:Math.max(4,highest-1)));
+    if(eligible.length)race=eligible.sort((a,b)=>Math.abs(a.distance-foal.preferredDistance)-Math.abs(b.distance-foal.preferredDistance))[0];
+    else if(highest>=7){if(age===maxAge&&month>=10)break;continue;}
+    else if(r()<.4)continue;
+   }
+   if(!race){
+    if(level>=4&&age===2&&month<9)continue;
+    const g=level>=4?(highest>=6?'G2':highest>=5?'G3':'OP'):grade;
+    race={name:g+'競走',grade:g,surface,distance:age===2?Math.min(2000,foal.preferredDistance):foal.preferredDistance};
+   }
+   const field=12+Math.floor(r()*7),condition=pick(r,['良','良','良','良','良','良','稍重','稍重','重','不良']);
+   const ability=s.speed*.42+s.stamina*.23+s.power*.15+s[surface]*.2;
+   const perf=ability-Math.abs(age-growthPeak)*3-Math.abs(race.distance-foal.preferredDistance)/100-(condition==='良'?0:(100-s.wet)*.08)-fatigue*.2;
+   const difficulty=55+gradeScore[race.grade]*4;
+   const strength=perf-difficulty;
+   const odds=clamp(1/(1+Math.exp(-strength/9)),.008,.92);
+   const popularity=clamp(Math.round(1+(1-odds)*(field-1)),1,field);
+   const finish=r()<odds*.76?1:clamp(2+Math.floor(r()*Math.max(1,Math.round((1-odds*.75)*(field-1)))),2,field);
+   const margin=finish===1?Math.round(clamp((strength+12)/11+rr()*2.2,.1,10)*10)/10:Math.round(clamp((finish-1)*(.25+rr()*.65),.1,18)*10)/10;
+   const final3f=Math.round(clamp((surface==='turf'?35.9:38.1)+(100-s.speed)*.038+(condition==='良'?0:condition==='稍重'?.4:1.1)+(rr()-.5)*2.6,31,45)*10)/10;
+   if(finish===1){wins++;highest=Math.max(highest,gradeScore[race.grade]);level=Math.min(7,Math.max(level+1,gradeScore[race.grade]));}
+   let jockey=mainJockey,rideReason=races.length?'主戦継続':'新馬からの主戦';
+   if(races.length){
+    if(consecutiveLosses>=4&&permanentChanges<2&&jr()<.10){
+     mainJockey=pick(jr,JOCKEYS.filter(j=>j!==mainJockey&&j!==lastJockey));jockey=mainJockey;permanentChanges++;consecutiveLosses=0;rideReason='主戦変更（成績を考慮）';
+    }else if(lastJockey!==mainJockey){rideReason='主戦復帰';}
+    else if(jr()<.035){jockey=pick(jr,JOCKEYS.filter(j=>j!==mainJockey));temporaryRides++;rideReason='一時的な代打';}
+   }
+   consecutiveLosses=finish===1?0:consecutiveLosses+1;lastJockey=jockey;
+   races.push({age,month,name:race.name,grade:race.grade,surface:race.surface,distance:race.distance,condition,finish,field,popularity,jockey,mainJockey,rideReason,margin,final3f});
+   yearRaces++;last=t;fatigue+=18;
+   const injuryChance=clamp((100-s.durability)*.00032+fatigue*.00014,.002,.06);
+   if(r()<injuryChance){injuryEvents++;if(r()<.24){retire='故障による引退（ゲーム内）';break outer;}restUntil=t+3+Math.floor(r()*4);}
+   if(wins===0&&((age===3&&month>=9&&races.length>=5)||(age>=4&&races.length>=5))){retire='成績による引退';break outer;}
+  }
+ }
+ const g={G1:0,G2:0,G3:0};for(const x of races)if(x.finish===1&&x.grade in g)g[x.grade]++;
  return {version:VERSION,foal,races,summary:{starts:races.length,wins,gradedWins:g,retirementAge:lastAge,retirementReason:retire,injuryEvents,mainJockey,permanentChanges,temporaryRides},fictional:true};
 }
+
+export function simulate(foal){return foal.modelVersion===VERSION?simulateV5(foal):simulateV4(foal);}
 
 // Local breeding stable. Save only recipes, reconstruct careers and inherited attributes.
 export const STABLE_LIMIT=200;
 export const SAVE_KEY='dream-bloodline-dev-stable-v1';
 export function emptyStable(){return {schemaVersion:1,engineVersion:VERSION,entries:[]};}
 function cloneDB(db){return {map:new Map(db.map),p:new Map(db.p),sires:[...db.sires],dams:[...db.dams]};}
-function appendRecipe(db,entry,index){
+function appendRecipe(db,entry,index,defaultVersion){
  if(!entry||entry.id!=='bred-'+(index+1)||db.map.has(entry.id)||typeof entry.name!=='string'||!entry.name.trim()||entry.name.length>40||typeof entry.seed!=='string'||!entry.seed||entry.seed.length>128||typeof entry.sireId!=='string'||typeof entry.damId!=='string')throw Error('Invalid stable record');
- const f=makeFoal(db,entry.sireId,entry.damId,entry.name,entry.seed),career=simulate(f);
+ const f=makeFoal(db,entry.sireId,entry.damId,entry.name,entry.seed,entry.version||defaultVersion),career=simulate(f);
  const generation=1+Math.max(db.map.get(f.sireId).generation||0,db.map.get(f.damId).generation||0);
- const horse={id:entry.id,name:f.name,sex:f.sex,birthYear:null,coat:null,parents:{sire:f.sireId,dam:f.damId},provenance:'fictional_offspring',source:{provider:'local_simulation',engineVersion:VERSION},generation,simulationRole:f.sex==='M'?'hypothetical_sire':'hypothetical_dam',actualBreedingStatus:'fictional',publicationApproved:false,career:career.summary};
+ const horse={id:entry.id,name:f.name,sex:f.sex,birthYear:null,coat:null,parents:{sire:f.sireId,dam:f.damId},provenance:'fictional_offspring',source:{provider:'local_simulation',engineVersion:career.version},generation,simulationRole:f.sex==='M'?'hypothetical_sire':'hypothetical_dam',actualBreedingStatus:'fictional',publicationApproved:false,career:career.summary};
  db.map.set(horse.id,horse);db.p.set(horse.id,{id:horse.id,...f.stats,preferredDistance:f.preferredDistance,growth:f.growth,origin:'fictional_game_balance'});
  (f.sex==='M'?db.sires:db.dams).push(horse);
  return horse;
 }
 export function restoreStable(base,save){
- if(!save||save.schemaVersion!==1||save.engineVersion!==VERSION||!Array.isArray(save.entries)||save.entries.length>STABLE_LIMIT)throw Error('Unsupported or damaged stable save');
+ if(!save||save.schemaVersion!==1||!validVersion(save.engineVersion)||!Array.isArray(save.entries)||save.entries.length>STABLE_LIMIT)throw Error('Unsupported or damaged stable save');
  const db=cloneDB(base),horses=[],recipes=new Set();
  for(const [i,e] of save.entries.entries()){
   if(!e||typeof e!=='object')throw Error('Invalid stable entry');
   const key=JSON.stringify([e.sireId,e.damId,e.seed]);
   if(recipes.has(key))throw Error('Duplicate career');
-  recipes.add(key);horses.push(appendRecipe(db,e,i));
+  recipes.add(key);horses.push(appendRecipe(db,e,i,save.engineVersion));
  }
  return {db,horses};
 }
 export function registerRetired(base,save,career){
  if(save.entries.length>=STABLE_LIMIT)throw Error('繁殖登録は最大200頭です');
- if(career?.version!==VERSION||career.fictional!==true||!career.foal||!career.summary?.retirementReason)throw Error('Completed fictional career required');
+ if(!validVersion(career?.version)||career.fictional!==true||!career.foal||!career.summary?.retirementReason)throw Error('Completed fictional career required');
  const f=career.foal;
  if(save.entries.some(e=>e.sireId===f.sireId&&e.damId===f.damId&&e.seed===f.seed))throw Error('この産駒は登録済みです');
- const next={schemaVersion:1,engineVersion:VERSION,entries:[...save.entries,{id:'bred-'+(save.entries.length+1),name:f.name,sireId:f.sireId,damId:f.damId,seed:f.seed}]};
+ const next={schemaVersion:1,engineVersion:VERSION,entries:[...save.entries.map(e=>({...e,version:e.version||save.engineVersion})),{version:career.version,id:'bred-'+(save.entries.length+1),name:f.name,sireId:f.sireId,damId:f.damId,seed:f.seed}]};
  const restored=restoreStable(base,next),horse=restored.horses.at(-1);
- const replay=simulate(makeFoal(restored.db,f.sireId,f.damId,f.name,f.seed));
+ const replay=simulate(makeFoal(restored.db,f.sireId,f.damId,f.name,f.seed,career.version));
  if(JSON.stringify(replay)!==JSON.stringify(career))throw Error('Career replay mismatch');
  return {save:next,...restored,horse};
 }
@@ -228,15 +305,15 @@ function collectionRow(c,db,order){
  return {key:careerKey(f),name:f.name,sire:db.map.get(f.sireId).name,dam:db.map.get(f.damId).name,sex:f.sex,starts:c.summary.starts,wins:c.summary.wins,g1:g.G1,graded:g.G1+g.G2+g.G3,growth:f.growth,generation:1+Math.max(db.map.get(f.sireId).generation||0,db.map.get(f.damId).generation||0),turfG1:c.races.some(x=>x.finish===1&&x.grade==='G1'&&x.surface==='turf'),dirtG1:c.races.some(x=>x.finish===1&&x.grade==='G1'&&x.surface==='dirt'),comeback:c.summary.injuryEvents>0&&c.summary.starts>=20,order};
 }
 export function collectionView(base,stable,collection){
- if(!collection||collection.schemaVersion!==1||collection.engineVersion!==VERSION||!Array.isArray(collection.records)||collection.records.length>COLLECTION_LIMIT)throw Error('Unsupported collection save');
+ if(!collection||collection.schemaVersion!==1||!validVersion(collection.engineVersion)||!Array.isArray(collection.records)||collection.records.length>COLLECTION_LIMIT)throw Error('Unsupported collection save');
  // Each recipe retains its own ancestry snapshot so stable backup replacement cannot corrupt history.
  const seen=new Set(),rows=[],cache=new Map();
  for(const [i,e] of collection.records.entries()){
   if(!e||typeof e.name!=='string'||!e.name.trim()||e.name.length>40||typeof e.seed!=='string'||!e.seed||e.seed.length>128||typeof e.sireId!=='string'||typeof e.damId!=='string'||!Array.isArray(e.ancestry)||e.ancestry.length>STABLE_LIMIT)throw Error('Invalid collection recipe');
   const ancestryKey=JSON.stringify(e.ancestry);
   let db=cache.get(ancestryKey);
-  if(!db){db=e.ancestry.length?restoreStable(base,{...emptyStable(),entries:e.ancestry}).db:base;if(cache.size>=8)cache.delete(cache.keys().next().value);cache.set(ancestryKey,db);}
-  const c=simulate(makeFoal(db,e.sireId,e.damId,e.name,e.seed));
+  if(!db){db=e.ancestry.length?restoreStable(base,{...emptyStable(),engineVersion:LEGACY_VERSION,entries:e.ancestry}).db:base;if(cache.size>=8)cache.delete(cache.keys().next().value);cache.set(ancestryKey,db);}
+  const c=simulate(makeFoal(db,e.sireId,e.damId,e.name,e.seed,e.version||collection.engineVersion));
   // Different local stable lineages can use the same bred-N IDs.
   const row=collectionRow(c,db,i);row.key=JSON.stringify([e.sireId,e.damId,e.seed,e.ancestry]);
   if(seen.has(row.key))throw Error('Duplicate collection career');seen.add(row.key);rows.push(row);
@@ -253,10 +330,10 @@ export function recordCareer(base,stable,collection,career){
  const replay=simulate(makeFoal(db,f.sireId,f.damId,f.name,f.seed));
  if(JSON.stringify(replay)!==JSON.stringify(career))throw Error('Career replay mismatch');
  const required=Math.max(...[f.sireId,f.damId].map(id=>/^bred-\d+$/.test(id)?Number(id.slice(5)):0));
- const ancestry=stable.entries.slice(0,required);
+ const ancestry=stable.entries.slice(0,required).map(e=>({...e,version:e.version||stable.engineVersion}));
  const key=JSON.stringify([f.sireId,f.damId,f.seed,ancestry]);
  if(collection.records.some(e=>JSON.stringify([e.sireId,e.damId,e.seed,e.ancestry])===key))return {collection,view:collectionView(base,stable,collection),added:false};
  if(collection.records.length>=COLLECTION_LIMIT)throw Error('競走記録は最大5000頭です');
- const next={...collection,records:[...collection.records,{name:f.name,sireId:f.sireId,damId:f.damId,seed:f.seed,ancestry}]};
+ const next={...collection,records:[...collection.records,{version:career.version,name:f.name,sireId:f.sireId,damId:f.damId,seed:f.seed,ancestry}]};
  return {collection:next,view:collectionView(base,stable,next),added:true};
 }
