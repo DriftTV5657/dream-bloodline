@@ -49,8 +49,8 @@ export function frameText(frame,race,foal){
  default:throw Error('Unknown frame');
  }
 }
-export async function playCareer(career,{speed=1,display,wait,shouldSkip=()=>false}){
- const frames=playbackPlan(career,speed);
+export async function playCareer(career,{speed=1,startIndex=0,display,wait,shouldSkip=()=>false}){
+ const frames=playbackPlan(career,speed).filter(f=>f.index>=startIndex);
  let shown=0;
  for(const frame of frames){
   if(shouldSkip())break;
