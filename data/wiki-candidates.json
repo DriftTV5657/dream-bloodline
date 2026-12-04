@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "reviewedOn": "2026-12-04",
+  "status": "candidate_sources_only",
+  "note": "候補記事の特定のみ。項目の元出典と利用条件の確認が終わるまでは配合用データに取り込まない。記事本文・血統表・画像は収録しない。",
+  "candidates": [
+    {
+      "name": "ディープインパクト",
+      "jaRevision": "https://ja.wikipedia.org/w/index.php?oldid=110518409",
+      "enArticle": "https://en.wikipedia.org/wiki/Deep_Impact_(horse)",
+      "status": "pending_field_review"
+    },
+    {
+      "name": "コントレイル",
+      "jaRevision": "https://ja.wikipedia.org/w/index.php?oldid=109724391",
+      "enArticle": "https://en.wikipedia.org/wiki/Contrail_(horse)",
+      "status": "pending_field_review"
+    },
+    {
+      "name": "イクイノックス",
+      "jaRevision": "https://ja.wikipedia.org/w/index.php?oldid=110475972",
+      "enArticle": "https://en.wikipedia.org/wiki/Equinox_(horse)",
+      "status": "pending_field_review"
+    },
+    {
+      "name": "グランアレグリア",
+      "jaRevision": "https://ja.wikipedia.org/w/index.php?oldid=109127127",
+      "enArticle": "https://en.wikipedia.org/wiki/Gran_Alegria",
+      "status": "pending_field_review"
+    },
+    {
+      "name": "アーモンドアイ",
+      "jaRevision": "https://ja.wikipedia.org/w/index.php?oldid=110350667",
+      "enArticle": "https://en.wikipedia.org/wiki/Almond_Eye",
+      "status": "pending_field_review"
+    },
+    {
+      "name": "ジェンティルドンナ",
+      "jaRevision": "https://ja.wikipedia.org/w/index.php?oldid=110227551",
+      "enArticle": "https://en.wikipedia.org/wiki/Gentildonna",
+      "status": "pending_field_review"
+    }
+  ]
+}
