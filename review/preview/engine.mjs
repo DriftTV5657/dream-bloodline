@@ -433,7 +433,7 @@ export function collectionView(base,stable,collection){
 export function recordCareer(base,stable,collection,career){
  if(!validVersion(career?.version)||!career.foal||!career.fictional)throw Error('Invalid career');
  const f=career.foal,db=restoreStable(base,stable).db;
- const replay=simulate(makeFoal(db,f.sireId,f.damId,f.name,f.seed,career.version));
+ const replay=simulate(makeFoal(db,f.sireId,f.damId,f.name,f.seed,career.version,f.routeChoice||'auto'));
  if(JSON.stringify(replay)!==JSON.stringify(career))throw Error('Career replay mismatch');
  const required=Math.max(...[f.sireId,f.damId].map(id=>/^bred-\d+$/.test(id)?Number(id.slice(5)):0));
  const ancestry=stable.entries.slice(0,required).map(e=>({...e,version:e.version||stable.engineVersion}));
