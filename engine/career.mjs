@@ -2,6 +2,8 @@
 import {seededRandom,TRAITS} from "./genetics.mjs";
 import {initializeCondition,weeklyUpdate,afterRace,retirementDecision,maturity,planWithCondition} from "./condition.mjs";
 import {chooseRoute} from "./rotation.mjs";
+import {seriesCalendar,seriesAchievements,dualSurfaceChampion} from "./series.mjs";
+import {internationalCalendar,canTravel,travelCost} from "./international.mjs";
 import {eligibility,transferToLocal} from "./race-eligibility.mjs";
 import {simulateRace,chooseJockey} from "./race.mjs";
 const clamp=(n)=>Math.max(0,Math.min(100,n));
@@ -61,7 +63,7 @@ export function achievements(career){
 export function hallOfFame(career){
  return {eligible:career.g1Wins>=5,criterion:"five-g1-wins",id:career.id,g1Wins:career.g1Wins,wins:career.wins,starts:career.starts};
 }
-export function simulateCareer(foal,{seed=foal.seed,route="auto",allowLocal=true}={}){
+export function simulateCareer(foal,{seed=foal.seed,route="auto",allowLocal=true,allowInternational=true}={}){
  const rng=seededRandom(seed),history=[],events=[];
  let h=initializeCondition({...foal,age:2,registry:"JRA",qualifyingEarnings:0,wins:0,g1Wins:0,gradedWins:0,hasG1Win:false,style:styles[Math.floor(rng()*4)],optimalDistance:Math.round((1000+foal.traits.stamina*24)/100)*100,observed:{},priorityEntries:[]});
  const observations={turf:[],dirt:[]},distances=[];
@@ -83,22 +85,24 @@ export function simulateCareer(foal,{seed=foal.seed,route="auto",allowLocal=true
    h=transferToLocal({...h,deregistered:true});events.push({week,type:"local-transfer"});plan=null;
   }
   const key=age+":"+h.registry;
-  if(key!==calendarKey){calendar=syntheticCalendar(age,h.registry);calendarKey=key;plan=null;}
+  if(key!==calendarKey){calendar=[...syntheticCalendar(age,h.registry),...seriesCalendar(age,h.registry),...(allowInternational?internationalCalendar(age,h.registry):[])];calendarKey=key;plan=null;}
   h=weeklyUpdate(h,h.injured||h.fatigue>35?"rest":h.fitness<85?"normal":"light");
   if(h.injured||h.fatigue>=70||annualStarts>=limit||(!local&&age>=4&&w>=26&&w<34)){plan=null;continue;}
   if(h.lastRaceWeek!=null&&week-h.lastRaceWeek<rest){plan=null;continue;}
   if(!plan||plan.week<week){
-   const available=calendar.filter(r=>r.week>=week&&r.week<=week+16&&classAllows(h,r)&&eligibility(h,r).eligible);
+   const available=calendar.filter(r=>r.week>=week&&r.week<=week+16&&classAllows(h,r)&&eligibility(h,r).eligible&&(!r.international||canTravel(h,r,history)));
    const suited=available.filter(r=>Math.abs(r.distance-h.optimalDistance)<=600);
    const pool=suited.length?suited:available;
    const p=planWithCondition(h,pool,week,{horizon:16,minRest:rest});
-   const chosen=p.target;
+   const special=pool.filter(r=>r.eventId&&r.week>=week&&(!h.lastRaceWeek||r.week-h.lastRaceWeek>=rest)&&r.week-week<=10).sort((a,b)=>a.week-b.week)[0];
+   const chosen=special??p.target;
    plan=chosen?pool.find(r=>r.id===chosen.id):null;
    if(!plan)continue;
   }
   if(plan.week!==week)continue;
   const r=plan;plan=null;
-  if(!classAllows(h,r)||!eligibility(h,r).eligible)continue;
+  if(!classAllows(h,r)||!eligibility(h,r).eligible||r.international&&!canTravel(h,r,history))continue;
+  if(r.international){h=travelCost(h);events.push({week,type:"international-trip",region:r.region});}
   const j=chooseJockey(h,jockeys);h={...h,jockeyId:j.id,jockeySkill:j.skill};
   const out=simulateRace([h,...opponents(r,h,rng)],r,Math.floor(rng()*4294967296));
   const result=out.results.find(x=>x.id===h.id),win=result.finish===1,graded=r.level>=4,g1=r.level===6;
@@ -110,8 +114,8 @@ export function simulateCareer(foal,{seed=foal.seed,route="auto",allowLocal=true
   const observed={};for(const surface of ["turf","dirt"]){const a=observations[surface];if(a.length)observed[surface]=a.reduce((s,x)=>s+x,0)/a.length;}
   observed.distance=[...distances].sort((a,b)=>b.score-a.score)[0].distance;
   h={...h,observed};
-  history.push({...result,raceId:r.id,week,age,month,grade:r.grade,registry:h.registry,surface:r.surface,distance:r.distance,earnings,pace:out.pace,jockeyId:j.id});
+  history.push({...result,raceId:r.id,eventId:r.eventId??null,international:!!r.international,region:r.region??null,week,age,month,grade:r.grade,registry:h.registry,surface:r.surface,distance:r.distance,earnings,pace:out.pace,jockeyId:j.id});
  }
  if(!h.retired)h={...h,retired:true,retirementReason:"age"};
- const career={...h,history,events};return {...career,achievements:achievements(career),hallOfFame:hallOfFame(career)};
+ const career={...h,history,events};return {...career,achievements:[...achievements(career),...seriesAchievements(history),...(dualSurfaceChampion(history)?["dual-surface-champion"]:[]),...(history.some(r=>r.international&&r.finish===1)?["world-champion"]:[])],hallOfFame:hallOfFame(career)};
 }
