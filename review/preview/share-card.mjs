@@ -7,7 +7,7 @@ export function cardData(c,db){
  const counts=new Map();for(const r of wins){const key=r.grade+' '+r.name;counts.set(key,(counts.get(key)||0)+1);}
  const titles=[...counts].map(([name,n])=>name+(n>1?' ×'+n:''));
  const name=id=>db.map.get(id)?.name||'不明';
- return {name:f.name,sex:f.sex==='M'?'牡':'牝',sire:name(f.sireId),dam:name(f.damId),starts:s.starts,wins:s.wins,g1:s.gradedWins.G1,g2:s.gradedWins.G2,g3:s.gradedWins.G3,age:s.retirementAge,reason:s.retirementReason,growth:f.growth,distance:f.preferredDistance,surface:f.stats.turf>=f.stats.dirt?'芝':'ダート',jockey:s.mainJockey||'不明',titles:titles.slice(0,3),extraTitles:Math.max(0,titles.length-3),pedigree:p.known+'/'+p.total,complete:p.complete};
+ return {name:f.name,sex:f.sex==='M'?'牡':'牝',sire:name(f.sireId),dam:name(f.damId),starts:s.starts,wins:s.wins,g1:s.gradedWins.G1,g2:s.gradedWins.G2,g3:s.gradedWins.G3,age:s.retirementAge,reason:s.retirementReason,growth:f.growth,distance:f.preferredDistance,surface:c.races.at(-1)?.surface==='dirt'?'ダート':'芝',jockey:s.mainJockey||'不明',titles:titles.slice(0,3),extraTitles:Math.max(0,titles.length-3),pedigree:p.known+'/'+p.total,complete:p.complete};
 }
 export function shareText(d){
  const trim=(s,n)=>Array.from(String(s)).slice(0,n).join('');
