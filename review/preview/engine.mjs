@@ -1401,7 +1401,7 @@ function simulateV13(foal){
 }
 
 
-// Age in months, with January of age two = 24. Curves are fictional gameplay adjustments.
+// Age in months, with January of age two = 25. Curves are fictional gameplay adjustments.
 export const GROWTH_CURVES={
  '早熟':{peak:39,rise:.34,plateau:6,decline:.42},
  '早め':{peak:51,rise:.31,plateau:10,decline:.34},
@@ -1474,6 +1474,10 @@ function simulateV14(foal){
    const internationalRace=overseasEligible?OVERSEAS.filter(x=>x.month===month&&x.surface===surface&&Math.abs(x.distance-foal.preferredDistance)<=600&&(!route?.international||!targets[month]||x.name===targets[month])).sort((a,b)=>Math.abs(a.distance-foal.preferredDistance)-Math.abs(b.distance-foal.preferredDistance))[0]:null;
    const overseasTarget=internationalRace&&(route?.international?targets[month]===internationalRace.name:choice==='auto'&&!targets[month]&&travelRng()<.14);
    const target=targets[month]||(overseasTarget?internationalRace.name:null);
+   if(t<restUntil&&training.mode!=='療養')monthRecord.activity='放牧';
+   if(training.mode==='放牧'&&t>=restUntil)continue;
+   // A summer break when no race is targeted, rather than interrupting a planned campaign.
+   if(age>=3&&month===8&&!target&&t-last<=2&&fatigue>=12&&t>=restUntil){monthRecord.activity='放牧';training.fitness=Math.max(50,training.fitness-4);fatigue=Math.max(0,fatigue-12);monthRecord.fitness=training.fitness;monthRecord.fatigue=fatigue;continue;}
    if(age>=4&&route?.international&&domesticTopWins>=1&&[month+1,month+2].some(m=>OVERSEAS.some(x=>x.name===targets[m]&&x.surface===surface&&Math.abs(x.distance-foal.preferredDistance)<=600)))continue;
    const canEnter=x=>entryDecision(x,{age,money,rights:[...priorityRights],cutoff:cutoffAt(x,age,foal.seed),affiliation,sex:foal.sex,surface});
    const targetRace=target?PROGRAMME_V11.find(x=>x.name===target&&x.month===month):null;
