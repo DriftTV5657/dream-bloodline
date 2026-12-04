@@ -31,3 +31,23 @@ https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use/ja
 - イクイノックス・アーモンドアイ：英語版の基本情報・血統がJBISを参照するため保留。ジェンティルドンナ：血統の根拠が明記されていないため保留。
 - オルフェーヴル・タピッツフライの版IDは閲覧記事のフッターで確認。固定版URL単体の再取得は失敗したため、再確認課題として残す。
 - 基本構造・項目別出典・重複・登録済み父母の性別を簡易照合。Node.jsの既存検証スクリプトはこのバッチでは未実行。元データベースの監査・権利保証は未実施。公開停止とゲーム未接続を維持。
+
+
+## 候補収集・出典スクリーニング（2026-12-04）
+- `tools/discover-wiki-candidates.mjs`: 日本語・英語Wikipediaの競走馬カテゴリを順次巡回し、記事タイトル・ページID・固定版ID・Wikidata ID（ある場合）を収集。Wikidata IDまたは言語別ページIDで重複をまとめる。カテゴリに含まれる記事がすべて個体とは限らないため、同一馬・個体の確認は別途必要。Wikidata IDのない記事の言語間重複は手動確認。
+- `tools/screen-wiki-sources.mjs`: 固定版の外部リンクをWikipedia APIから取得し、JBIS参照を含む記事を要確認として分類。外部サイト自体にはアクセスしない。JBISリンクがないことは独立出典・利用許諾の証明ではない。間接参照、リンクのない出典、各項目の根拠は人が確認する。
+- 取得は直列、間隔・リトライ・上限あり。候補・スクリーニング結果はルートのレビュー用JSONにのみ出力し、既存ファイルは上書きしない。公開用データやゲームには書き込まない。レビュー用JSONは公開前に内容を確認し、原則ローカルに置く。
+- 実行手順（Node.js 18以上、リポジトリ直下）:
+
+```sh
+node tools/discover-wiki-candidates.mjs --self-test
+node tools/screen-wiki-sources.mjs --self-test
+node tools/validate-wiki-data.mjs --self-test
+node tools/validate-wiki-data.mjs
+node tools/discover-wiki-candidates.mjs 3000
+node tools/screen-wiki-sources.mjs 0 50
+```
+
+次のバッチは出力の nextOffset を使用。取得失敗時は失敗記事を再試行する。再実行時は既存のレビュー出力を別の場所に保存してから行う。3000は候補上限であって登録件数の保証ではない。
+- 検証: GitHubから取得した候補収集の中核コードの模擬テスト7項目がJS環境で成功。出典スクリーニングの中核コードをNode.js 22へ転記して模擬7項目成功。既存5頭のvalidate関数はJS環境でエラー0。Node CLI全体・実際のWikipedia API通信・大量収集は未検証。公開再開条件は変更しない。
+- 参考: https://www.mediawiki.org/wiki/API:Etiquette/ja 、https://www.mediawiki.org/wiki/API:Continue 、https://www.mediawiki.org/wiki/API:Parsing_wikitext
