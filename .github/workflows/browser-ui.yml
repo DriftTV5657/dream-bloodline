@@ -1,0 +1,41 @@
+name: Development browser UI review
+on:
+  push:
+    branches: [wiki-discovery-run]
+    paths: ['review/preview/**','tools/test-browser-ui.mjs','.github/workflows/browser-ui.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare local preview
+        run: |
+          node tools/build-unified-registry.mjs
+          node tools/build-game-profiles.mjs
+          mkdir -p preview
+          cp review/preview/* preview/
+          cp review/generated/unified-registry.json review/generated/game-profiles.json preview/
+      - name: Install pinned browser test dependency
+        run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Test four viewport widths and save screenshots
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 --directory preview > /tmp/preview-server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8000/ >/dev/null && break; sleep 1; done
+          node tools/test-browser-ui.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-ui-review
+          path: browser-review/
+          if-no-files-found: warn
+          retention-days: 30
