@@ -33,6 +33,8 @@ export function breed(sire,dam,{seed,lookup=()=>null}={}){
  let value=inherited;
  if(mutation==="positive")value+=12+rng()*13;
  if(mutation==="exceptional"&&["speed","stamina","power"].includes(t))value=Math.max(value+25,88+rng()*12);
+ // Exceptional athletes also express at least one viable surface aptitude.
+ if(mutation==="exceptional"&&t===(sire.traits.turf+dam.traits.turf>=sire.traits.dirt+dam.traits.dirt?"turf":"dirt"))value=Math.max(value,80+rng()*20);
  if(mutation==="negative")value-=10+rng()*15;
  if(t==="durability")value-=pedigree.exposure*30;
  traits[t]=Math.round(clamp(value)*10)/10;
