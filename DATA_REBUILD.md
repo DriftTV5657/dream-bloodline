@@ -51,3 +51,12 @@ node tools/screen-wiki-sources.mjs 0 50
 次のバッチは出力の nextOffset を使用。取得失敗時は失敗記事を再試行する。再実行時は既存のレビュー出力を別の場所に保存してから行う。3000は候補上限であって登録件数の保証ではない。
 - 検証: GitHubから取得した候補収集の中核コードの模擬テスト7項目がJS環境で成功。出典スクリーニングの中核コードをNode.js 22へ転記して模擬7項目成功。既存5頭のvalidate関数はJS環境でエラー0。Node CLI全体・実際のWikipedia API通信・大量収集は未検証。公開再開条件は変更しない。
 - 参考: https://www.mediawiki.org/wiki/API:Etiquette/ja 、https://www.mediawiki.org/wiki/API:Continue 、https://www.mediawiki.org/wiki/API:Parsing_wikitext
+
+
+## 手動入力の開発用運用（2026-12-04）
+運営者の指示により、出典未確認の個別手動入力を開発用に追加可能とする。既存の出典確認済みデータとは区別し、旧JBISデータの転記・出典の偽装・候補データ一括承認は行わない。手動入力を理由に公開利用の権利が確認されたとは扱わない。
+- review/manual-horses.json にヘイロー・ウインドインハーヘアを手動入力の草稿として追加。記事URLは確認用のヒントであり、項目の独立出典を保証しない。
+- tools/build-manual-preview.mjs は両データを開発専用に結合し、出典区分、公開未承認フラグ、重複・親の性別・出生年・循環、未解決の父母リンクを検査する。未知項目はnullのままにする。生成物は公開用 horses.json を上書きしない。
+- 実行: node tools/build-manual-preview.mjs --self-test / node tools/build-manual-preview.mjs
+- JS中核コードの模擬試験8項目合格、現行データの結合7+2=9頭、未解決父母リンク10件。Node CLI・ゲーム実装への接続は未検証。
+- 海外拡張 run 47280427589 成功。英国349件追加、海外2010件、合計5010候補キー。海外Wikidata ID 2007件の取得成功。候補キーは実馬の確認数ではない。公開停止を維持。
