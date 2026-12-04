@@ -21,10 +21,11 @@ jobs:
           node tools/build-unified-registry.mjs
           node tools/build-game-profiles.mjs
           node tools/test-preview-engine.mjs
+          node tools/test-playback.mjs
       - name: Package local preview
         run: |
           mkdir -p preview
-          cp review/preview/index.html review/preview/engine.mjs preview/
+          cp review/preview/index.html review/preview/engine.mjs review/preview/playback.mjs preview/
           cp review/generated/unified-registry.json review/generated/game-profiles.json preview/
           printf '%s\n' 'Development only. Serve this folder locally with python -m http.server 8000, then open http://localhost:8000. Do not publish. Data and racing simulation are provisional.' > preview/README.txt
       - uses: actions/upload-artifact@v4
