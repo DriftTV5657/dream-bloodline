@@ -117,7 +117,13 @@ const raceFacts={
  '川崎記念':['川崎記念',4,'川崎',2100,4],
  'チャンピオンズカップ':['チャンピオンズカップ',12,'中京',1800,3],
  'ホープフルステークス':['ホープフルステークス',12,'中山',2000,2,2],
- 'さきたま杯':['さきたま杯',6,'浦和',1400,3]
+ 'さきたま杯':['さきたま杯',6,'浦和',1400,3],
+ '砂漠国際芝杯':['ドバイシーマクラシック',3,'メイダン',2410,4],
+ '砂漠国際ダート杯':['ドバイワールドカップ',3,'メイダン',2000,4],
+ '欧州国際大賞':['凱旋門賞',10,'パリロンシャン',2400,4],
+ '米国国際ダート大賞':['ブリーダーズカップクラシック',10,'キーンランド',2000,4],
+ '香港国際マイル':['香港マイル',12,'沙田',1600,4],
+ '香港国際芝杯':['香港カップ',12,'沙田',2000,4]
 };
 export const raceLabel=id=>raceFacts[id]?.[0]||id;
 const revisedTargets={
@@ -129,6 +135,7 @@ const revisedTargets={
  long:{adult:{5:'春季長距離杯',11:'秋季長距離杯'}},
  'dirt-middle':{adult:{4:'川崎記念',7:'夏季ダート王冠',11:'JBCクラシック',12:'冬季ダート大賞'}},
  'dirt-sprint':{adult:{3:'交流スプリント杯',6:'さきたま杯',11:'交流短距離王座'}},
+ 'world-dirt':{adult:{3:'砂漠国際ダート杯',7:'夏季ダート王冠',10:'米国国際ダート大賞'}},
  'local-middle':{3:{4:'若駒ダート第一冠',6:'若駒ダート優駿',10:'若駒ダート王座'},adult:{5:'地方中距離杯',7:'夏季ダート王冠',11:'JBCクラシック',12:'冬季ダート大賞'}}
 };
 export const ROUTES=V9_ROUTES.map(r=>({...r,targets:revisedTargets[r.id]||r.targets}));
@@ -658,7 +665,7 @@ function simulateV8(foal){
 
 
 // Original fictional overseas events, not an official international calendar.
-export const OVERSEAS=[
+const OVERSEAS_V9=[
  [3,'砂漠国際芝杯','UAE','メイダン','turf',2400],
  [3,'砂漠国際マイル','UAE','メイダン','turf',1600],
  [3,'砂漠国際ダート杯','UAE','メイダン','dirt',2000],
@@ -710,10 +717,10 @@ function simulateV9(foal){
    if(age>=4&&affiliation==='local'&&localWins>=3&&!returned&&(choice==='auto'||!route?.local)&&s.dirt>=65&&tr()<.08&&t>=restUntil){changeAffiliation('central',age,month,'地方で実績を積み中央へ再登録');returned=true;restUntil=t+1;route=routeV9(foal.preferredDistance<=1700?'dirt-mile':'dirt-middle');targets=route.targets.adult||{};}
    if(affiliation==='local')surface='dirt';
    const overseasEligible=age>=4&&domesticTopWins>=1&&yearOverseas<2&&t-last>=3&&t>=restUntil&&s.durability>=45;
-   const internationalRace=overseasEligible?OVERSEAS.filter(x=>x.month===month&&x.surface===surface&&Math.abs(x.distance-foal.preferredDistance)<=600&&(!route?.international||!targets[month]||x.name===targets[month])).sort((a,b)=>Math.abs(a.distance-foal.preferredDistance)-Math.abs(b.distance-foal.preferredDistance))[0]:null;
+   const internationalRace=overseasEligible?OVERSEAS_V9.filter(x=>x.month===month&&x.surface===surface&&Math.abs(x.distance-foal.preferredDistance)<=600&&(!route?.international||!targets[month]||x.name===targets[month])).sort((a,b)=>Math.abs(a.distance-foal.preferredDistance)-Math.abs(b.distance-foal.preferredDistance))[0]:null;
    const overseasTarget=internationalRace&&(route?.international?targets[month]===internationalRace.name:choice==='auto'&&!targets[month]&&travelRng()<.14);
    const target=targets[month]||(overseasTarget?internationalRace.name:null);
-   if(age>=4&&route?.international&&domesticTopWins>=1&&[month+1,month+2].some(m=>OVERSEAS.some(x=>x.name===targets[m]&&x.surface===surface&&Math.abs(x.distance-foal.preferredDistance)<=600)))continue;
+   if(age>=4&&route?.international&&domesticTopWins>=1&&[month+1,month+2].some(m=>OVERSEAS_V9.some(x=>x.name===targets[m]&&x.surface===surface&&Math.abs(x.distance-foal.preferredDistance)<=600)))continue;
    const qualified=age>=3&&(age===3?(affiliation==='local'?localWins>=2:centralWins>=2):level>=4);
    const adjacent=qualified&&target&&t-last===1&&(route?.id==='filly'&&age===3&&month===5&&races.at(-1)?.name==='春季牝馬クラシック'||route?.id==='autumn'&&age>=4&&[11,12].includes(month)&&Object.values(targets).includes(races.at(-1)?.name));
    if(age===2&&month<debut||(!adjacent&&t-last<(affiliation==='local'?1:2))||t<restUntil||yearRaces>=(age===2?4:affiliation==='local'?8:6))continue;
@@ -776,6 +783,7 @@ function simulateV9(foal){
 }
 
 
+export const OVERSEAS=OVERSEAS_V9.map(r=>{const f=raceFacts[r.name];return f?{...r,displayName:f[0],month:f[1],track:f[2],distance:f[3]}:r;});
 const programmeAdditions=[
  ['JBCクラシック','JpnI','exchange','dirt'],['川崎記念','JpnI','exchange','dirt'],['チャンピオンズカップ','G1','central','dirt'],['ホープフルステークス','G1','central','turf'],['さきたま杯','JpnI','exchange','dirt']
 ].map(([name,grade,venue,surface])=>({name,grade,venue,surface}));
@@ -854,7 +862,7 @@ function simulateV10(foal){
     else if(r()<.4)continue;
    }
    if(!race){
-    if(level>=4&&age===2&&month<9)continue;
+    if(age<=3&&level>=4&&month<9)continue;
     const g=affiliation==='local'?grade:level>=4?'OP':grade;
     if(highest>=7||highest>=5&&level>=4&&affiliation==='central')continue;
     race={name:g+'競走',grade:g,venue:affiliation==='local'?'local':'central',surface,distance:age===2?Math.min(2000,foal.preferredDistance):route.distance};
