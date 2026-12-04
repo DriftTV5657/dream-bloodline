@@ -38,7 +38,7 @@ export const ROUTES=[
  {id:'sprint',label:'芝・短距離',surface:'turf',distance:1200,targets:{3:{9:'秋季短距離王座'},adult:{3:'春季短距離王座',9:'秋季短距離王座'}}},
  {id:'mile',label:'芝・マイル',surface:'turf',distance:1600,targets:{3:{5:'若駒マイル杯',10:'秋季マイル杯'},adult:{6:'春季マイル王座',10:'秋季マイル杯'}}},
  {id:'middle',label:'芝・古馬中距離',surface:'turf',distance:2000,targets:{adult:{4:'春季中距離王座',6:'初夏グランプリ',11:'秋季チャンピオン杯'}}},
- {id:'spring',label:'芝・古馬春三冠',surface:'turf',distance:2400,targets:{adult:{2:'春季中距離前哨戦',4:'春季長距離杯',6:'初夏グランプリ'}}},
+ {id:'spring',label:'芝・古馬春三冠',surface:'turf',distance:2400,targets:{adult:{2:'春季開幕王座',4:'春季長距離杯',6:'初夏グランプリ'}}},
  {id:'autumn',label:'芝・古馬秋三冠',surface:'turf',distance:2400,targets:{adult:{10:'秋季中距離王座',11:'秋季国際杯',12:'冬季グランプリ'}}},
  {id:'long',label:'芝・長距離',surface:'turf',distance:3000,targets:{adult:{4:'春季長距離杯',11:'秋季長距離杯'}}},
  {id:'mare',label:'芝・古馬牝馬',surface:'turf',distance:2000,sex:'F',targets:{adult:{5:'春季女王杯',11:'秋季女王杯'}}},
@@ -263,7 +263,7 @@ function simulateV5(foal){
 
 
 const calendarV6=[...calendar,
- {month:2,name:'春季中距離前哨戦',grade:'G1',surface:'turf',distance:2000,min:4},
+ {month:2,name:'春季開幕王座',grade:'G1',surface:'turf',distance:2000,min:4},
  {month:10,name:'秋季中距離王座',grade:'G1',surface:'turf',distance:2000,min:4},
  {month:4,name:'若駒ダート第一冠',grade:'G1',surface:'dirt',distance:1800,min:3,max:3}
 ];
@@ -298,14 +298,15 @@ function simulateV6(foal){
    const grade=races.length===0?'新馬':wins===0?'未勝利':level<4?['','1勝クラス','2勝クラス','3勝クラス'][level]:highest>=7?'G1':level>=5?'G2':'G3';
    let race=qualified&&target?calendarV6.find(x=>x.name===target&&age>=x.min&&(!x.max||age<=x.max)&&(!x.sex||x.sex===foal.sex)&&x.surface===surface&&(highest<7||x.grade==='G1')):null;
    if(!race&&(level>=4||age===2&&wins>=1)){
-    const eligible=calendarV6.filter(c=>c.month===month&&age>=c.min&&(!c.max||age<=c.max)&&(!c.sex||c.sex===foal.sex)&&c.surface===surface&&Math.abs(c.distance-(age>=3?route.distance:foal.preferredDistance))<= (age>=3?600:800)&&gradeScore[c.grade]<= (age===2?(wins>=2?7:6):Math.max(level+2,highest))&&gradeScore[c.grade]>=(highest>=7?7:Math.max(4,highest-1)));
+    const eligible=calendarV6.filter(c=>c.month===month&&age>=c.min&&(!c.max||age<=c.max)&&(!c.sex||c.sex===foal.sex)&&c.surface===surface&&(!Object.values(ROUTES.filter(x=>['classic','filly','dirt-classic'].includes(x.id)).flatMap(x=>Object.values(x.targets[3]||{}))).includes(c.name)||Object.values(targets).includes(c.name))&&Math.abs(c.distance-(age>=3?route.distance:foal.preferredDistance))<= (age>=3?600:800)&&gradeScore[c.grade]<= (age===2?(wins>=2?7:6):Math.max(level+2,highest))&&gradeScore[c.grade]>=(highest>=7?7:Math.max(4,highest-1)));
     if(eligible.length)race=eligible.sort((a,b)=>Math.abs(a.distance-(route?.distance||foal.preferredDistance))-Math.abs(b.distance-(route?.distance||foal.preferredDistance)))[0];
     else if(highest>=7){if(age===maxAge&&month>=10)break;continue;}
     else if(r()<.4)continue;
    }
    if(!race){
     if(level>=4&&age===2&&month<9)continue;
-    const g=level>=4?(highest>=6?'G2':highest>=5?'G3':'OP'):grade;
+    const g=level>=4?'OP':grade;
+    if(highest>=5&&level>=4)continue;
     race={name:g+'競走',grade:g,surface,distance:age===2?Math.min(2000,foal.preferredDistance):route.distance};
    }
    const field=12+Math.floor(r()*7),condition=pick(r,['良','良','良','良','良','良','稍重','稍重','重','不良']);
