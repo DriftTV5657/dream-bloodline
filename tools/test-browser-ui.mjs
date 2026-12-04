@@ -45,7 +45,7 @@ try{
  assert(await dialog.locator('#routeReport table tr').count()>=2);
  assert(await dialog.locator('#routeChoice option').count()>=11);
  await dialog.locator('#routeChoice').selectOption('dirt-mile');
- assert((await dialog.locator('#routeTargets').textContent()).includes('春季ダート王座'));
+ assert((await dialog.locator('#routeTargets').textContent()).includes('フェブラリーステークス'));
  await page.screenshot({path:'browser-review/'+width+'-route.png',fullPage:true});
  await dialog.locator('#routeConfirm').click();await page.locator('#result canvas').waitFor();
  await assertPage('result');assert((await page.locator('#result').textContent()).includes('ダート・マイル'));
