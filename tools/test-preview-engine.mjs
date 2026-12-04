@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {prepare,makeFoal,simulate,pedigree,rng,recommendPair,JOCKEYS,emptyStable,restoreStable,registerRetired,STABLE_LIMIT,VERSION,emptyCollection,collectionView,recordCareer,ACHIEVEMENTS,HALL_LIMIT} from '../review/preview/engine.mjs';
+import {prepare,makeFoal,simulate,pedigree,rng,recommendPair,JOCKEYS,emptyStable,restoreStable,registerRetired,STABLE_LIMIT,VERSION,LEGACY_VERSION,emptyCollection,collectionView,recordCareer,ACHIEVEMENTS,HALL_LIMIT} from '../review/preview/engine.mjs';
 const read=p=>JSON.parse(readFileSync(p,'utf8'));
 const reg=read('review/generated/unified-registry.json'),db=prepare(reg,read('review/generated/game-profiles.json'));
 assert.equal(db.map.size,3000);
@@ -22,7 +22,7 @@ for(const mode of ['balanced','turf','dirt','speed','stamina'])for(let i=0;i<200
 }
 assert.throws(()=>recommendPair(db,1,'invalid'),/Invalid/);
 let rides=0,changes=0,substitutions=0,permanent=0,stableCareers=0;
-let starts=0,wins=0,g1=0,injuries=0,maxStarts=0,unbeaten=0,winless=0,injuryEvents=0,injuredCareers=0;const routes={turf:0,dirt:0},gradeStarts={};
+let crowns=0,fillyCrowns=0,classicStarts=0,starts=0,wins=0,g1=0,injuries=0,maxStarts=0,unbeaten=0,winless=0,injuryEvents=0,injuredCareers=0;const routes={turf:0,dirt:0},gradeStarts={};
 for(let i=0;i<10000;i++){
  const a=db.sires[Math.floor(r()*db.sires.length)],b=db.dams[Math.floor(r()*db.dams.length)];
  const f=makeFoal(db,a.id,b.id,'試験'+i,String(i)),c=simulate(f);
@@ -36,7 +36,8 @@ for(let i=0;i<10000;i++){
   if(priorMain&&x.mainJockey!==priorMain){localPermanent++;assert.equal(x.rideReason,'主戦変更（成績を考慮）');}
   if(x.jockey!==x.mainJockey){localTemp++;assert.equal(x.rideReason,'一時的な代打');assert(!priorRide||priorRide===priorMain);}
   priorRide=x.jockey;priorMain=x.mainJockey;
-  const t=x.age*12+x.month;assert(t-prev>=2);prev=t;
+  const t=x.age*12+x.month;assert(t-prev>=2||(t-prev===1&&x.age===3&&x.name==='春季牝馬優駿'));prev=t;
+  assert(Number.isFinite(x.margin)&&x.margin>=.1&&x.margin<=18);assert(Number.isFinite(x.final3f)&&x.final3f>=31&&x.final3f<=45);
   byYear[x.age]=(byYear[x.age]||0)+1;assert(byYear[x.age]<=(x.age===2?4:6));gradeStarts[x.grade]=(gradeStarts[x.grade]||0)+1;
   assert(x.finish>=1&&x.finish<=x.field&&x.popularity>=1&&x.popularity<=x.field);
   assert(!priorG1||x.grade==='G1');assert(x.grade!=='未勝利'||winCount===0);
@@ -46,13 +47,14 @@ for(let i=0;i<10000;i++){
   if(x.finish===1){winCount++;if(x.grade==='G1')priorG1=true;}
  }
  assert(localPermanent<=2);assert.equal(c.summary.permanentChanges,localPermanent);assert.equal(c.summary.temporaryRides,localTemp);assert.equal(c.summary.mainJockey,priorMain);rides+=c.races.length;changes+=localChanges;substitutions+=localTemp;permanent+=localPermanent;if(localChanges===0)stableCareers++;
+ const won=new Set(c.races.filter(x=>x.age===3&&x.grade==='G1'&&x.finish===1).map(x=>x.name));if(['春のクラシック','若駒ダービー','秋のクラシック'].every(x=>won.has(x)))crowns++;if(['春季牝馬クラシック','春季牝馬優駿','秋季牝馬クラシック'].every(x=>won.has(x)))fillyCrowns++;classicStarts+=c.races.filter(x=>x.age===3&&['春のクラシック','若駒ダービー','秋のクラシック','春季牝馬クラシック','春季牝馬優駿','秋季牝馬クラシック'].includes(x.name)).length;
  assert(c.summary.retirementAge<=(f.sex==='F'?6:7));
  for(const g of ['G1','G2','G3'])assert.equal(c.summary.gradedWins[g],c.races.filter(x=>x.grade===g&&x.finish===1).length);
  assert(Number.isInteger(c.summary.injuryEvents)&&c.summary.injuryEvents>=0);injuryEvents+=c.summary.injuryEvents;if(c.summary.injuryEvents>0)injuredCareers++;routes[c.races[0].surface]++;starts+=c.summary.starts;wins+=c.summary.wins;g1+=c.summary.gradedWins.G1;maxStarts=Math.max(maxStarts,c.summary.starts);if(c.summary.retirementReason.includes('故障'))injuries++;if(c.summary.wins===c.summary.starts)unbeaten++;if(c.summary.wins===0)winless++;
 }
 assert(injuries/10000>=.03&&injuries/10000<=.20,'Fictional injury retirement balance outside provisional target');
 assert(changes/(rides-10000)<.18,'Too frequent jockey changes');
-console.log(JSON.stringify({recommendations,rides,changes,substitutions,permanent,stableCareers,jockeyContinuation:1-changes/(rides-10000),injuryEvents,injuredCareers,routes,gradeStarts,careers:10000,starts,wins,g1,injuries,maxStarts,unbeaten,winless,meanStarts:starts/10000,winRate:wins/starts}));
+console.log(JSON.stringify({crowns,fillyCrowns,classicStarts,recommendations,rides,changes,substitutions,permanent,stableCareers,jockeyContinuation:1-changes/(rides-10000),injuryEvents,injuredCareers,routes,gradeStarts,careers:10000,starts,wins,g1,injuries,maxStarts,unbeaten,winless,meanStarts:starts/10000,winRate:wins/starts}));
 
 const baseSize=db.map.size;
 let stable=emptyStable(),current=db,previous=null,first=null,ownedM=0,ownedF=0;
@@ -114,3 +116,22 @@ assert.throws(()=>collectionView(db,emptyStable(),{...collection,records:[{...co
 const altered=structuredClone(lastCareer);altered.summary.wins++;
 assert.throws(()=>recordCareer(db,emptyStable(),collection,altered),/replay mismatch/);
 console.log(JSON.stringify({collectionCareers:151,achievementTypes:ACHIEVEMENTS.length,unlockedInSample:savedDescendant.view.unlocked.length,hallEntries:savedDescendant.view.hall.length,duplicateIgnored:true,ancestrySnapshotRestored:true,legacyStableVersion:VERSION}));
+
+const legacyCareer=simulate(makeFoal(db,sire.id,dam.id,'旧版試験','legacy-fixture',LEGACY_VERSION));
+assert.equal(legacyCareer.version,LEGACY_VERSION);assert(!('modelVersion' in legacyCareer.foal));assert(!('margin' in legacyCareer.races[0]));
+const legacyEntry={id:'bred-1',name:legacyCareer.foal.name,sireId:sire.id,damId:dam.id,seed:legacyCareer.foal.seed};
+const legacyStable={schemaVersion:1,engineVersion:LEGACY_VERSION,entries:[legacyEntry]};
+const old=restoreStable(db,legacyStable);assert.deepEqual(old.horses[0].career,legacyCareer.summary);
+const parentOld=old.horses[0],s=parentOld.sex==='M'?parentOld:sire,d=parentOld.sex==='F'?parentOld:dam;
+const oldChild=simulate(makeFoal(old.db,s.id,d.id,'旧版の子','legacy-child',LEGACY_VERSION));
+const legacyCollection={schemaVersion:1,engineVersion:LEGACY_VERSION,records:[{name:oldChild.foal.name,sireId:s.id,damId:d.id,seed:oldChild.foal.seed,ancestry:[legacyEntry]}]};
+const before=collectionView(db,legacyStable,legacyCollection);
+assert.equal(recordCareer(db,legacyStable,legacyCollection,oldChild).added,false);
+const newChild=simulate(makeFoal(old.db,s.id,d.id,'新版の子','new-child'));
+const mixed=registerRetired(db,legacyStable,newChild);
+assert.equal(mixed.save.entries[0].version,LEGACY_VERSION);assert.equal(mixed.save.entries[1].version,VERSION);
+assert.deepEqual(mixed.horses[0],old.horses[0]);
+const updated=recordCareer(db,mixed.save,legacyCollection,newChild);
+assert.equal(updated.view.careers,2);assert.equal(recordCareer(db,mixed.save,updated.collection,oldChild).added,false);
+assert.deepEqual(collectionView(db,mixed.save,legacyCollection),before);
+console.log(JSON.stringify({legacyMigration:true,mixedVersionReplay:true,oldCareerPreserved:true}));
