@@ -22,7 +22,7 @@ for(let i=0;i<1000;i++){
  const c=simulate(makeFoal(db,db.sires[i%db.sires.length].id,db.dams[(i*19)%db.dams.length].id,'音響試験'+i,'audio-'+i)),before=JSON.stringify(c);
  for(const speed of SPEEDS)for(const f of playbackPlan(c,speed)){
   const r=c.races[f.index],cue=audioCue(f,r,c.foal,speed);frames++;
-  if(speed===0||speed===8||(!['G1','G2','G3'].includes(r.grade)&&f.stage!=='retirement')){assert.deepEqual(cue,{music:null,effect:null,voice:null});silentFrames++;}
+  if(speed===0||speed===8||(!['G1','G2','G3','JpnI','JpnII','JpnIII','地方重賞'].includes(r.grade)&&f.stage!=='retirement')){assert.deepEqual(cue,{music:null,effect:null,voice:null});silentFrames++;}
   if(speed>=4)assert.equal(cue.voice,null);
   if(cue.voice)voiceFrames++;if(cue.music)musicFrames++;if(cue.effect)effectFrames++;
  }
