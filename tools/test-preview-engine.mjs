@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {prepare,makeFoal,simulate,pedigree,rng,recommendPair,JOCKEYS,emptyStable,restoreStable,registerRetired,STABLE_LIMIT,VERSION} from '../review/preview/engine.mjs';
+import {prepare,makeFoal,simulate,pedigree,rng,recommendPair,JOCKEYS,emptyStable,restoreStable,registerRetired,STABLE_LIMIT,VERSION,emptyCollection,collectionView,recordCareer,ACHIEVEMENTS,HALL_LIMIT} from '../review/preview/engine.mjs';
 const read=p=>JSON.parse(readFileSync(p,'utf8'));
 const reg=read('review/generated/unified-registry.json'),db=prepare(reg,read('review/generated/game-profiles.json'));
 assert.equal(db.map.size,3000);
@@ -87,3 +87,30 @@ invalid.summary.wins++;
 assert.throws(()=>registerRetired(db,emptyStable(),invalid),/replay mismatch/);
 assert.equal(db.map.size,baseSize);
 console.log(JSON.stringify({breedingGenerations:STABLE_LIMIT,registered:restored.horses.length,ownedM,ownedF,restoredTotal:restored.db.map.size,saveBytes:Buffer.byteLength(JSON.stringify(stable)),engineVersion:VERSION,negativeTestsPassed:8}));
+
+let collection=emptyCollection(),cv=collectionView(db,emptyStable(),collection);
+assert.equal(cv.unlocked.length,0);assert.equal(cv.total,18);assert.equal(new Set(ACHIEVEMENTS.map(a=>a[0])).size,18);
+let lastCareer;
+for(let i=0;i<150;i++){
+ const a=db.sires[(i*17)%db.sires.length],b=db.dams[(i*29)%db.dams.length];
+ lastCareer=simulate(makeFoal(db,a.id,b.id,'記録馬'+i,'collection-'+i));
+ const result=recordCareer(db,emptyStable(),collection,lastCareer);
+ assert(result.added);collection=result.collection;cv=result.view;
+}
+assert.equal(cv.careers,150);assert(cv.unlocked.includes('first-career'));assert(cv.unlocked.includes('first-win'));assert(cv.unlocked.includes('hundred-careers'));assert(cv.hall.length<=HALL_LIMIT);
+assert.deepEqual(cv,collectionView(db,emptyStable(),JSON.parse(JSON.stringify(collection))));
+const duplicate=recordCareer(db,emptyStable(),collection,lastCareer);assert.equal(duplicate.added,false);assert.equal(duplicate.view.careers,150);
+for(let i=1;i<cv.hall.length;i++){const a=cv.hall[i-1],b=cv.hall[i];assert((b.g1-a.g1||b.graded-a.graded||b.wins-a.wins||a.starts-b.starts||a.order-b.order)<=0);}
+const parent=restored.horses[4],a=parent.sex==='M'?parent:sire,b=parent.sex==='F'?parent:dam;
+const descendant=simulate(makeFoal(restored.db,a.id,b.id,'六世代の記録','collection-descendant'));
+const savedDescendant=recordCareer(db,stable,collection,descendant);
+assert(savedDescendant.view.unlocked.includes('breeder'));assert(savedDescendant.view.unlocked.includes('five-generations'));
+assert.equal(savedDescendant.collection.records.at(-1).ancestry.length,5);
+const afterReplacement=collectionView(db,emptyStable(),savedDescendant.collection);
+assert.equal(afterReplacement.careers,151);assert.deepEqual(afterReplacement.hall,savedDescendant.view.hall);
+assert.throws(()=>collectionView(db,emptyStable(),{...collection,records:[...collection.records,collection.records[0]]}),/Duplicate/);
+assert.throws(()=>collectionView(db,emptyStable(),{...collection,engineVersion:'invalid'}),/Unsupported/);
+assert.throws(()=>collectionView(db,emptyStable(),{...collection,records:[{...collection.records[0],sireId:'unknown'}]}),/Invalid pairing/);
+const altered=structuredClone(lastCareer);altered.summary.wins++;
+assert.throws(()=>recordCareer(db,emptyStable(),collection,altered),/replay mismatch/);
+console.log(JSON.stringify({collectionCareers:151,achievementTypes:ACHIEVEMENTS.length,unlockedInSample:savedDescendant.view.unlocked.length,hallEntries:savedDescendant.view.hall.length,duplicateIgnored:true,ancestrySnapshotRestored:true,legacyStableVersion:VERSION}));
