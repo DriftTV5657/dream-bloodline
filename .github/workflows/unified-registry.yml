@@ -1,0 +1,30 @@
+name: Unified registry and fictional gameplay profiles
+on:
+  push:
+    branches: [wiki-discovery-run]
+    paths: ['.github/workflows/unified-registry.yml','tools/build-unified-registry.mjs','tools/build-game-profiles.mjs']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate and generate development data
+        run: |
+          node tools/build-unified-registry.mjs --self-test
+          node tools/build-game-profiles.mjs --self-test
+          node tools/build-unified-registry.mjs
+          node tools/build-game-profiles.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unified-registry-and-game-profiles
+          path: review/generated/
+          if-no-files-found: error
+          retention-days: 30
