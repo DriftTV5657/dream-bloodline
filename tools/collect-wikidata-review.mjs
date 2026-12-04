@@ -9,7 +9,7 @@ function review(entity){
   const statements=(entity.claims?.[p]||[]).filter(s=>s.rank!=='deprecated');
   fields[field]=statements.map(s=>{
    const refs=(s.references||[]).map(r=>({hash:r.hash,snaks:r.snaks}));
-   const jbis=/jbis(?:\.|%2e)or(?:\.|%2e)jp/i.test(JSON.stringify(refs));
+   const jbis=/jbis(?:\.|%2e)(?:or(?:\.|%2e))?jp/i.test(JSON.stringify(refs));
    return {statementId:s.id,rank:s.rank,value:s.mainsnak?.datavalue?.value??null,qualifiers:s.qualifiers||{},references:refs,status:jbis?'jbis_reference_detected':refs.length?'manual_source_review_required':'missing_reference',approved:false};
   });
  }
