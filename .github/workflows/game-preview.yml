@@ -1,0 +1,35 @@
+name: Development game preview integration
+on:
+  push:
+    branches: [wiki-discovery-run]
+    paths: ['.github/workflows/game-preview.yml','review/preview/**','tools/test-preview-engine.mjs']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rebuild data and test career engine
+        run: |
+          node tools/build-unified-registry.mjs
+          node tools/build-game-profiles.mjs
+          node tools/test-preview-engine.mjs
+      - name: Package local preview
+        run: |
+          mkdir -p preview
+          cp review/preview/index.html review/preview/engine.mjs preview/
+          cp review/generated/unified-registry.json review/generated/game-profiles.json preview/
+          printf '%s\n' 'Development only. Serve this folder locally with python -m http.server 8000, then open http://localhost:8000. Do not publish. Data and racing simulation are provisional.' > preview/README.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dream-bloodline-development-preview
+          path: preview/
+          if-no-files-found: error
+          retention-days: 30
