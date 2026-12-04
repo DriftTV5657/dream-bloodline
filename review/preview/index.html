@@ -34,12 +34,14 @@
 </style></head><body><main><header><small>DEVELOPMENT PREVIEW / 非公開運用向け試作</small><h1>夢の産駒シミュレーター</h1><p>血統から、まだ見ぬ一頭へ。</p></header>
 <section class="panel"><p id="status" role="status">データを読み込み中…</p><p class="muted">能力・番組・騎手・戦績は架空のゲーム値。実馬の能力や実際の繁殖可否を示しません。血統未確認のデータを含みます。</p><p id="error" role="alert"></p>
 <div class="pair"><div><label for="sireQuery">父馬を検索</label><input id="sireQuery" placeholder="馬名で検索"><select id="sire" aria-label="父馬"></select><div id="sireSource" class="muted"></div></div><div><label for="damQuery">母馬を検索</label><input id="damQuery" placeholder="馬名で検索"><select id="dam" aria-label="母馬"></select><div id="damSource" class="muted"></div></div></div>
-<button id="shuffle" class="secondary" disabled>ランダム配合</button><label for="mode">おすすめ配合の方針</label><select id="mode"><option value="balanced">バランス</option><option value="turf">芝</option><option value="dirt">ダート</option><option value="speed">スピード</option><option value="stamina">スタミナ</option></select><button id="recommend" class="secondary" disabled>おすすめ配合シャッフル</button><p id="recommendInfo" class="muted" aria-live="polite"></p><label for="name">産駒名</label><input id="name" maxlength="40" placeholder="空欄なら自動命名"><label for="raceSpeed">レース演出速度</label><select id="raceSpeed"><option value="1">x1（標準）</option><option value="2" selected>x2（早送り）</option><option value="4">x4（高速）</option><option value="8">x8（超高速）</option><option value="0">演出なし</option></select><label style="font-weight:normal"><input id="quietMotion" type="checkbox" style="width:auto;margin-right:8px">演出の動きを抑える</label><button id="run" disabled>産駒を誕生させる</button>
+<button id="shuffle" class="secondary" disabled>ランダム配合</button><label for="mode">おすすめ配合の方針</label><select id="mode"><option value="balanced">バランス</option><option value="turf">芝</option><option value="dirt">ダート</option><option value="speed">スピード</option><option value="stamina">スタミナ</option></select><button id="recommend" class="secondary" disabled>おすすめ配合シャッフル</button><p id="recommendInfo" class="muted" aria-live="polite"></p><label for="name">産駒名</label><input id="name" maxlength="40" placeholder="空欄なら自動命名"><label for="raceSpeed">レース演出速度</label><select id="raceSpeed"><option value="1">x1（標準）</option><option value="2" selected>x2（早送り）</option><option value="4">x4（高速）</option><option value="8">x8（超高速）</option><option value="0">演出なし</option></select><label style="font-weight:normal"><input id="quietMotion" type="checkbox" style="width:auto;margin-right:8px">演出の動きを抑える</label><details><summary>音響設定</summary><p class="muted">BGM・効果音・実況は初期ON。実況は端末の日本語読み上げを使用。x8・演出なしは無音です。</p><label for="volBgm">BGM <output id="outBgm"></output></label><input id="volBgm" type="range" min="0" max="100" step="5"><label for="volSfx">効果音 <output id="outSfx"></output></label><input id="volSfx" type="range" min="0" max="100" step="5"><label for="volVoice">実況 <output id="outVoice"></output></label><input id="volVoice" type="range" min="0" max="100" step="5"><button id="muteAll" class="secondary">すべてミュート</button><button id="audioDefaults" class="secondary">初期音量に戻す</button><button id="audioTest" class="secondary">音声テスト</button><p id="audioStatus" class="muted" role="status"></p></details><button id="run" disabled>産駒を誕生させる</button>
 <details><summary>データの出典・ライセンス</summary><p>Wikidata contributors — <a href="https://www.wikidata.org/wiki/Wikidata:Licensing">CC0</a>。各馬の出典は選択欄の下に表示。Wikipedia確認枠は項目別出典を表示し、手動入力枠は未確認と明示します。</p></details></section>
 <section class="panel"><h2>自家生産馬・繁殖登録</h2><p class="muted">引退した産駒を種牡馬・繁殖牝馬に登録できます。最大200頭。ブラウザ内の開発版専用セーブです。</p><p id="stableStatus" role="status"></p><div id="stableList"></div><button id="exportStable" class="secondary" disabled>繁殖データをバックアップ</button><label for="importStable">バックアップを読み込む</label><input id="importStable" type="file" accept=".json,application/json" disabled></section><section class="panel"><h2>実績コレクション</h2><p id="achievementStatus" role="status">読み込み中…</p><div id="achievementList" class="stats"></div><h2>殿堂入り — Hall of Fame</h2><p class="muted">G1勝利、重賞3勝以上、または通算10勝以上の産駒を上位30頭まで表示。G1勝利数・重賞勝利数・通算勝利数の順で評価します。</p><div id="hallList"></div><p id="collectionStatus" class="muted" role="status"></p><button id="exportCollection" class="secondary" disabled>実績・殿堂データをバックアップ</button><label for="importCollection">実績・殿堂バックアップを読み込む</label><input id="importCollection" type="file" accept=".json,application/json" disabled></section><section class="panel" id="result" hidden aria-live="polite"></section></main><div id="racePlayback" role="dialog" aria-modal="true" aria-label="競走生活の再生" hidden><div class="play-shell"><div id="raceCounter" aria-live="off"></div><progress class="play-progress" id="raceProgress" value="0" max="1" aria-label="競走生活の進行"></progress><div id="raceStage" class="play-stage" data-stage="blackout" aria-live="polite"><div id="raceGrade" class="race-grade"></div><h2 id="raceTitle"></h2><p id="raceSub" class="play-sub"></p><p id="raceNote" class="play-note"></p></div><button id="racePush" hidden>PUSH — 結果を見る</button><div class="play-actions"><button id="raceSkipStage">次へ</button><button id="raceSkipAll">全演出をスキップ</button></div><p class="play-note">演出操作はシミュレーション結果に影響しません。</p></div></div>
 <script type="module">
 import {prepare,makeFoal,simulate,recommendPair,emptyStable,restoreStable,registerRetired,SAVE_KEY,STABLE_LIMIT,COLLECTION_KEY,COLLECTION_LIMIT,ACHIEVEMENTS,emptyCollection,collectionView,recordCareer} from './engine.mjs';
 import {playCareer,frameText} from './playback.mjs';
+import {RaceAudio,DEFAULT_AUDIO,AUDIO_KEY,normalizeAudio} from './audio.mjs';
+const raceAudio=new RaceAudio();
 const $=id=>document.getElementById(id);
 let db,base,stable=emptyStable(),stableHorses=[],saveBlocked=false,collection=emptyCollection(),collectionBlocked=false,view=null;
 const add=(el,tag,text,cls)=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;el.append(n);return n;};
@@ -84,6 +86,21 @@ function applyStable(next,restored){
 }
 
 
+
+const audioInputs={bgm:'Bgm',sfx:'Sfx',voice:'Voice'};
+let audioSettings={...DEFAULT_AUDIO};
+try{audioSettings=normalizeAudio(JSON.parse(localStorage.getItem(AUDIO_KEY)||'null'));}catch{}
+function setAudio(v,save=true){
+ audioSettings=normalizeAudio(v);raceAudio.setVolumes(audioSettings);
+ for(const [k,id] of Object.entries(audioInputs)){$('vol'+id).value=Math.round(audioSettings[k]*100);$('out'+id).textContent=Math.round(audioSettings[k]*100)+'%';}
+ if(save)try{localStorage.setItem(AUDIO_KEY,JSON.stringify(audioSettings));}catch{$('audioStatus').textContent='音量設定を保存できませんでした。';}
+}
+setAudio(audioSettings,false);
+for(const [k,id] of Object.entries(audioInputs))$('vol'+id).addEventListener('input',()=>setAudio({...audioSettings,[k]:Number($('vol'+id).value)/100}));
+$('muteAll').addEventListener('click',()=>{setAudio({bgm:0,sfx:0,voice:0});raceAudio.silence();});
+$('audioDefaults').addEventListener('click',()=>setAudio(DEFAULT_AUDIO));
+$('audioTest').addEventListener('click',async()=>{const ok=await raceAudio.unlock();raceAudio.silence();raceAudio.music('race');raceAudio.effect('opening');raceAudio.speak('最後の直線、ゴールイン！');$('audioStatus').textContent=ok?'音響テストを再生しました。実況は端末対応状況によります。':'この端末では合成音を再生できません。';});
+
 let playing=false,skipPlayback=false,advance=null;
 function waitFrame(ms,interactive){
  return new Promise(resolve=>{
@@ -102,22 +119,24 @@ function displayFrame(f,race,foal,total){
  $('raceTitle').textContent=t.title;$('raceSub').textContent=t.sub;$('raceNote').textContent=t.note;
 }
 async function presentCareer(c){
- const speed=Number($('raceSpeed').value);$('raceStage').dataset.quiet=String($('quietMotion').checked||speed===8||matchMedia('(prefers-reduced-motion: reduce)').matches);
+ raceAudio.silence();const speed=Number($('raceSpeed').value);$('raceStage').dataset.quiet=String($('quietMotion').checked||speed===8||matchMedia('(prefers-reduced-motion: reduce)').matches);
  if(speed===0){render(c);return;}
  if(playing)return;playing=true;skipPlayback=false;
  const overlay=$('racePlayback'),main=document.querySelector('main');
  const oldOverflow=document.body.style.overflow;
  $('result').hidden=true;$('run').disabled=true;main.inert=true;document.body.style.overflow='hidden';overlay.hidden=false;$('raceSkipAll').focus();
- try{await playCareer(c,{speed,display:(f,r,foal)=>displayFrame(f,r,foal,c.races.length),wait:waitFrame,shouldSkip:()=>skipPlayback});}
- finally{overlay.hidden=true;main.inert=false;document.body.style.overflow=oldOverflow;playing=false;advance=null;$('run').disabled=!$('sire').value||!$('dam').value;$('run').focus();}
+ try{await playCareer(c,{speed,display:(f,r,foal)=>{displayFrame(f,r,foal,c.races.length);raceAudio.frame(f,r,foal,speed);},wait:waitFrame,shouldSkip:()=>skipPlayback});}
+ finally{raceAudio.silence();overlay.hidden=true;main.inert=false;document.body.style.overflow=oldOverflow;playing=false;advance=null;$('run').disabled=!$('sire').value||!$('dam').value;$('run').focus();}
  render(c);
 }
 $('racePush').addEventListener('click',()=>advance?.());
 $('raceSkipStage').addEventListener('click',()=>advance?.());
-$('raceSkipAll').addEventListener('click',()=>{skipPlayback=true;advance?.();});
-document.addEventListener('keydown',e=>{if(!playing)return;if(e.key==='Escape'){e.preventDefault();skipPlayback=true;advance?.();}if(e.key==='Tab'){const controls=[$('racePush'),$('raceSkipStage'),$('raceSkipAll')].filter(x=>!x.hidden);if(e.shiftKey&&document.activeElement===controls[0]){e.preventDefault();controls.at(-1).focus();}else if(!e.shiftKey&&document.activeElement===controls.at(-1)){e.preventDefault();controls[0].focus();}}});
+$('raceSkipAll').addEventListener('click',()=>{raceAudio.silence();skipPlayback=true;advance?.();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)raceAudio.silence();});
+window.addEventListener('pagehide',()=>raceAudio.silence());
+document.addEventListener('keydown',e=>{if(!playing)return;if(e.key==='Escape'){e.preventDefault();raceAudio.silence();skipPlayback=true;advance?.();}if(e.key==='Tab'){const controls=[$('racePush'),$('raceSkipStage'),$('raceSkipAll')].filter(x=>!x.hidden);if(e.shiftKey&&document.activeElement===controls[0]){e.preventDefault();controls.at(-1).focus();}else if(!e.shiftKey&&document.activeElement===controls.at(-1)){e.preventDefault();controls[0].focus();}}});
 
-function render(c){const newly=saveCareer(c);const el=$('result');el.hidden=false;el.replaceChildren();if(newly.length)add(el,'p','実績解除！ '+newly.join('・'),'stat');add(el,'h2',c.foal.name+' '+(c.foal.sex==='M'?'牡':'牝'));add(el,'p',db.map.get(c.foal.sireId).name+' × '+db.map.get(c.foal.damId).name);const stats=add(el,'div','','stats');for(const [k,v] of [['戦績',c.summary.starts+'戦'+c.summary.wins+'勝'],['G1勝利',c.summary.gradedWins.G1],['G2勝利',c.summary.gradedWins.G2],['G3勝利',c.summary.gradedWins.G3],['主戦騎手',c.summary.mainJockey],['成長',c.foal.growth],['距離',c.foal.preferredDistance+'m']]){const x=add(stats,'div','','stat');add(x,'small',k);add(x,'b',String(v));}add(el,'p',c.summary.retirementAge+'歳引退：'+c.summary.retirementReason);const register=add(el,'button',c.foal.sex==='M'?'種牡馬として登録':'繁殖牝馬として登録');
+function render(c){const newly=saveCareer(c);const el=$('result');el.hidden=false;el.replaceChildren();if(newly.length){add(el,'p','実績解除！ '+newly.join('・'),'stat');if([1,2,4].includes(Number($('raceSpeed').value)))raceAudio.effect('achievement');}add(el,'h2',c.foal.name+' '+(c.foal.sex==='M'?'牡':'牝'));add(el,'p',db.map.get(c.foal.sireId).name+' × '+db.map.get(c.foal.damId).name);const stats=add(el,'div','','stats');for(const [k,v] of [['戦績',c.summary.starts+'戦'+c.summary.wins+'勝'],['G1勝利',c.summary.gradedWins.G1],['G2勝利',c.summary.gradedWins.G2],['G3勝利',c.summary.gradedWins.G3],['主戦騎手',c.summary.mainJockey],['成長',c.foal.growth],['距離',c.foal.preferredDistance+'m']]){const x=add(stats,'div','','stat');add(x,'small',k);add(x,'b',String(v));}add(el,'p',c.summary.retirementAge+'歳引退：'+c.summary.retirementReason);const register=add(el,'button',c.foal.sex==='M'?'種牡馬として登録':'繁殖牝馬として登録');
  const msg=add(el,'p','','muted');register.disabled=saveBlocked||stable.entries.length>=STABLE_LIMIT||stable.entries.some(e=>e.sireId===c.foal.sireId&&e.damId===c.foal.damId&&e.seed===c.foal.seed);
  register.addEventListener('click',()=>{try{const before=new Set(view?.unlocked||[]),next=registerRetired(base,stable,c);applyStable(next.save,next);register.disabled=true;const unlocked=ACHIEVEMENTS.filter(x=>view?.unlocked.includes(x[0])&&!before.has(x[0])).map(x=>x[1]);msg.textContent='繁殖登録・保存完了：第'+next.horse.generation+'世代'+(unlocked.length?' / 実績解除：'+unlocked.join('・'):'');}catch(e){msg.textContent=e.message;}});
  add(el,'h2','血統');const p=c.foal.pedigree;add(el,'p','5代血統 '+p.known+'/'+p.total+'枠確認。'+(p.complete?'登録上の全枠あり':'不明な祖先あり。アウトブリード確定ではありません。'));for(const x of p.crosses)add(el,'div',x.name+' '+x.sire.join('・')+' × '+x.dam.join('・'));if(!p.crosses.length)add(el,'p','確認できた共通祖先なし');add(el,'p','危険度：算出対象外（実際の遺伝リスクではありません）','muted');add(el,'h2','全戦績');const wrap=add(el,'div','','scroll'),table=add(wrap,'table',''),head=add(table,'tr','');for(const k of ['年月','競走','格','条件','馬場','人気','騎手','騎乗理由','結果'])add(head,'th',k);for(const x of c.races){const tr=add(table,'tr','',x.finish===1?'win':'');for(const v of [x.age+'歳 '+x.month+'月',x.name,x.grade,(x.surface==='turf'?'芝':'ダート')+x.distance+'m',x.condition,x.popularity+'人気',x.jockey,x.rideReason,x.finish+'/'+x.field+'着'])add(tr,'td',String(v));}el.scrollIntoView({behavior:'smooth'});}
@@ -136,6 +155,6 @@ try{
  for(const w of ['sire','dam']){$(w+'Query').addEventListener('input',()=>fill(w,$(w).value));$(w).addEventListener('change',()=>{$('recommendInfo').textContent='';source($(w+'Source'),db.map.get($(w).value));});}
  $('shuffle').addEventListener('click',()=>{for(const w of ['sire','dam']){$(w+'Query').value='';const list=w==='sire'?db.sires:db.dams;fill(w,list[Math.floor(Math.random()*list.length)].id);}});
  $('recommend').addEventListener('click',()=>{try{const p=recommendPair(db,crypto.getRandomValues(new Uint32Array(2)).join('-'),$('mode').value);for(const w of ['sire','dam']){$(w+'Query').value='';fill(w,p[w+'Id']);}$('recommendInfo').textContent='ゲーム用評価 '+p.score+'点（上限100ではありません） / 血統 '+p.known+'/'+p.total+'枠。実際の繁殖推奨・遺伝リスクではありません。';$('error').textContent='';}catch(e){$('error').textContent=e.message;}});
- $('run').addEventListener('click',async()=>{try{if(playing)return;$('error').textContent='';const seed=crypto.getRandomValues(new Uint32Array(2)).join('-');await presentCareer(simulate(makeFoal(db,$('sire').value,$('dam').value,$('name').value,seed)));}catch(e){$('error').textContent=e.message;}});
+ $('run').addEventListener('click',async()=>{try{if(playing)return;$('run').disabled=true;$('error').textContent='';const seed=crypto.getRandomValues(new Uint32Array(2)).join('-');const career=simulate(makeFoal(db,$('sire').value,$('dam').value,$('name').value,seed));if(Number($('raceSpeed').value)!==0&&Number($('raceSpeed').value)!==8)await raceAudio.unlock();await presentCareer(career);}catch(e){$('error').textContent=e.message;}finally{$('run').disabled=!$('sire').value||!$('dam').value;}});
 }catch(e){$('status').textContent='読み込み失敗';$('error').textContent=e.message;}
 </script></body></html>
