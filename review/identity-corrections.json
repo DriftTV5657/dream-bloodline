@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "status": "review_only_not_for_publication",
+  "publicationApproved": false,
+  "baseHashes": {
+    "data/horses.json": "8859b234c4056e103aac9005b471cf57c744385f5212d8777ef92df705f09f64",
+    "review/manual-horses.json": "3aa1cab7777963fea15e0430d0ef1e6f6fc52401369b1369bb69afda85ad9f73",
+    "data/wikidata-horses.json": "3e05162eb4421fe1ff1b6064f2cb7efe8da4a49377501ac07d1a99452e8e05f7"
+  },
+  "merges": [
+    {
+      "keep": "manual-bold-ruler-1954",
+      "remove": "wikidata-Q4939078",
+      "birthYear": 1954,
+      "sex": "M",
+      "english": "Bold Ruler",
+      "source": {
+        "url": "https://en.wikipedia.org/w/index.php?oldid=1379746723",
+        "license": "CC-BY-SA-4.0",
+        "checkedOn": "2026-12-04",
+        "status": "wikipedia_fact_check_only",
+        "publicationApproved": false
+      },
+      "identityUrl": "https://www.wikidata.org/wiki/Q4939078",
+      "parents": {
+        "sire": "manual-nasrullah-1940",
+        "dam": "review-miss-disco-1944"
+      }
+    },
+    {
+      "keep": "manual-smart-strike-1992",
+      "remove": "wikidata-Q6145306",
+      "birthYear": 1992,
+      "sex": "M",
+      "english": "Smart Strike",
+      "source": {
+        "url": "https://en.wikipedia.org/w/index.php?oldid=1361639596",
+        "license": "CC-BY-SA-4.0",
+        "checkedOn": "2026-12-04",
+        "status": "wikipedia_fact_check_only",
+        "publicationApproved": false
+      },
+      "identityUrl": "https://www.wikidata.org/wiki/Q6145306",
+      "parents": {
+        "sire": "manual-mr-prospector-1970",
+        "dam": "wikidata-Q5128464"
+      }
+    }
+  ],
+  "additions": [
+    {
+      "id": "review-imperatrice-1938",
+      "name": "インペラトリス（1938年）",
+      "english": "Imperatrice",
+      "sex": "F",
+      "birthYear": 1938,
+      "source": {
+        "url": "https://en.wikipedia.org/w/index.php?oldid=1277054650",
+        "license": "CC-BY-SA-4.0",
+        "checkedOn": "2026-12-04",
+        "status": "wikipedia_fact_check_only",
+        "publicationApproved": false
+      },
+      "parentHints": {
+        "sire": "Caruso",
+        "dam": "Cinquepace"
+      }
+    },
+    {
+      "id": "review-miss-disco-1944",
+      "name": "ミスディスコ",
+      "english": "Miss Disco",
+      "sex": "F",
+      "birthYear": 1944,
+      "source": {
+        "url": "https://en.wikipedia.org/w/index.php?oldid=1322036673",
+        "license": "CC-BY-SA-4.0",
+        "checkedOn": "2026-12-04",
+        "status": "wikipedia_fact_check_only",
+        "publicationApproved": false
+      },
+      "parentHints": {
+        "sire": "Discovery",
+        "dam": "Outdone"
+      }
+    }
+  ],
+  "corrections": [
+    {
+      "id": "manual-somethingroyal-1952",
+      "field": "dam",
+      "parent": "review-imperatrice-1938",
+      "reject": "wikidata-Q123412059",
+      "source": {
+        "url": "https://en.wikipedia.org/w/index.php?oldid=1333777637",
+        "license": "CC-BY-SA-4.0",
+        "checkedOn": "2026-12-04",
+        "status": "wikipedia_fact_check_only",
+        "publicationApproved": false
+      },
+      "reason": "Imperatrice (1938) is distinct from Imperatriz (2018)."
+    }
+  ],
+  "limitations": [
+    "Keep legacy dataset and IDs unchanged for deterministic saves.",
+    "Parent target identities in existing draft rows are provisional; reviewed Wikipedia facts do not establish upstream rights or full factual verification.",
+    "No JBIS sources used for corrections."
+  ]
+}
