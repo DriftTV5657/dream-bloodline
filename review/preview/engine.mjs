@@ -70,7 +70,7 @@ export const REGIONS=[
 const V8_ROUTES=[...V7_ROUTES,{id:'south-kanto-classic',label:'地方・南関東3歳路線',surface:'dirt',distance:1800,local:true,region:'south-kanto',targets:{3:{3:'南関東若駒杯',5:'南関東若駒王座',7:'南関東夏季優駿'},adult:{5:'地方中距離杯',12:'冬季ダート大賞'}}},{id:'regional-classic',label:'地方・地区3歳三冠',surface:'dirt',distance:1800,local:true,targets:{3:{4:'地区春季三冠',6:'地区初夏三冠',9:'地区秋季三冠'},adult:{5:'地方中距離杯',12:'冬季ダート大賞'}}}];
 export const ROUTES=[...V8_ROUTES,
  {id:'world-turf',label:'海外挑戦・芝中長距離',surface:'turf',distance:2400,international:true,targets:{adult:{3:'砂漠国際芝杯',6:'初夏グランプリ',10:'欧州国際大賞'}}},
- {id:'world-mile',label:'海外挑戦・芝短距離／マイル',surface:'turf',distance:1600,international:true,targets:{adult:{3:'砂漠国際マイル',6:'春季マイル王座',12:'香港国際マイル'}}},
+ {id:'world-mile',label:'海外挑戦・芝短距離／マイル',surface:'turf',distance:1600,international:true,targets:{adult:{3:'砂漠国際マイル',6:'英国国際マイル',12:'香港国際マイル'}}},
  {id:'world-dirt',label:'海外挑戦・ダート',surface:'dirt',distance:2000,international:true,targets:{adult:{3:'砂漠国際ダート杯',7:'夏季ダート王冠',11:'米国国際ダート大賞'}}}
 ];
 const routeById=id=>ROUTES.find(x=>x.id===id);
@@ -649,9 +649,10 @@ function simulateV9(foal){
    if(age>=4&&affiliation==='local'&&localWins>=3&&!returned&&(choice==='auto'||!route?.local)&&s.dirt>=65&&tr()<.08&&t>=restUntil){changeAffiliation('central',age,month,'地方で実績を積み中央へ再登録');returned=true;restUntil=t+1;route=routeById(foal.preferredDistance<=1700?'dirt-mile':'dirt-middle');targets=route.targets.adult||{};}
    if(affiliation==='local')surface='dirt';
    const overseasEligible=age>=4&&domesticTopWins>=1&&yearOverseas<2&&t-last>=3&&t>=restUntil&&s.durability>=45;
-   const internationalRace=overseasEligible?OVERSEAS.filter(x=>x.month===month&&x.surface===surface&&Math.abs(x.distance-foal.preferredDistance)<=600).sort((a,b)=>Math.abs(a.distance-foal.preferredDistance)-Math.abs(b.distance-foal.preferredDistance))[0]:null;
-   const overseasTarget=internationalRace&&(route?.international?(!targets[month]||targets[month]===internationalRace.name):choice==='auto'&&travelRng()<.14);
+   const internationalRace=overseasEligible?OVERSEAS.filter(x=>x.month===month&&x.surface===surface&&Math.abs(x.distance-foal.preferredDistance)<=600&&(!route?.international||!targets[month]||x.name===targets[month])).sort((a,b)=>Math.abs(a.distance-foal.preferredDistance)-Math.abs(b.distance-foal.preferredDistance))[0]:null;
+   const overseasTarget=internationalRace&&(route?.international?targets[month]===internationalRace.name:choice==='auto'&&!targets[month]&&travelRng()<.14);
    const target=targets[month]||(overseasTarget?internationalRace.name:null);
+   if(age>=4&&route?.international&&domesticTopWins>=1&&[month+1,month+2].some(m=>OVERSEAS.some(x=>x.name===targets[m]&&x.surface===surface&&Math.abs(x.distance-foal.preferredDistance)<=600)))continue;
    const qualified=age>=3&&(age===3?(affiliation==='local'?localWins>=2:centralWins>=2):level>=4);
    const adjacent=qualified&&target&&t-last===1&&(route?.id==='filly'&&age===3&&month===5&&races.at(-1)?.name==='春季牝馬クラシック'||route?.id==='autumn'&&age>=4&&[11,12].includes(month)&&Object.values(targets).includes(races.at(-1)?.name));
    if(age===2&&month<debut||(!adjacent&&t-last<(affiliation==='local'?1:2))||t<restUntil||yearRaces>=(age===2?4:affiliation==='local'?8:6))continue;
