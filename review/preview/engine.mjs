@@ -1,5 +1,5 @@
 // Fictional simulation engine, no historical results or legacy data.
-export const VERSION='development-v2';
+export const VERSION='development-v3';
 export function rng(seed){let x=2166136261;for(const c of String(seed)){x^=c.codePointAt(0);x=Math.imul(x,16777619);}return ()=>{x+=0x6D2B79F5;let t=x;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296;};}
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const pick=(r,a)=>a[Math.floor(r()*a.length)];
@@ -36,6 +36,29 @@ export function makeFoal(db,sireId,damId,name,seed){
  const distance=clamp(Math.round(((a.preferredDistance+b.preferredDistance)/2+(r()-.5)*600)/200)*200,1000,3200);
  return {name:n,sex:r()<.5?'M':'F',sireId,damId,seed:String(seed),stats,preferredDistance:distance,growth:pick(r,[a.growth,b.growth,'早熟','早め','遅め','晩成']),pedigree:pedigree(db,sireId,damId),origin:'fictional_gameplay'};
 }
+
+// Fictional jockeys and gameplay-only recommendations; never a real breeding assessment.
+export const JOCKEYS=['青葉 悠','白石 蓮','朝倉 誠','桐谷 翼','水瀬 晴','橘 颯太','高峰 陸','藤森 直','早瀬 蒼','神谷 奏','北原 航','森崎 遥'];
+export function recommendPair(db,seed,mode='balanced'){
+ if(!['balanced','turf','dirt','stamina','speed'].includes(mode))throw Error('Invalid recommendation mode');
+ if(!db.sires.length||!db.dams.length)throw Error('No pairing candidates');
+ const r=rng('recommend|'+seed),candidates=[],seen=new Set();
+ for(let i=0;i<128;i++){
+  const a=pick(r,db.sires),b=pick(r,db.dams),key=a.id+'|'+b.id;
+  if(seen.has(key))continue;seen.add(key);
+  const x=db.p.get(a.id),y=db.p.get(b.id),p=pedigree(db,a.id,b.id);
+  const mean=k=>(x[k]+y[k])/2;
+  const close=p.crosses.some(z=>Math.min(...z.sire)+Math.min(...z.dam)<=3);
+  if(close)continue;
+  const base=mode==='balanced'?(mean('speed')+mean('stamina')+mean('power')+mean('durability'))/4:mean(mode);
+  const score=base+mean('durability')*.15+p.known/p.total*12-Math.abs(x.preferredDistance-y.preferredDistance)/400;
+  candidates.push({sireId:a.id,damId:b.id,score:Math.round(score*10)/10,known:p.known,total:p.total,mode,origin:'fictional_gameplay_recommendation'});
+ }
+ if(!candidates.length)throw Error('No eligible sampled pair');
+ candidates.sort((a,b)=>b.score-a.score);
+ return candidates[Math.floor(r()*Math.min(8,candidates.length))];
+}
+
 const gradeScore={新馬:0,未勝利:0,'1勝クラス':1,'2勝クラス':2,'3勝クラス':3,OP:4,G3:5,G2:6,G1:7};
 // Original fictional calendar: not the official racing programme.
 const calendar=[
@@ -84,6 +107,8 @@ const calendar=[
 export function simulate(foal){
  const r=rng(foal.seed+'|career|'+foal.sireId+'|'+foal.damId),s=foal.stats;
  let wins=0,level=0,highest=0,last=-100,fatigue=0,restUntil=-100,injuryEvents=0,retire='年齢による引退',lastAge=2;
+ const jr=rng(foal.seed+'|jockey|'+foal.sireId+'|'+foal.damId);
+ let mainJockey=pick(jr,JOCKEYS),lastJockey=null,permanentChanges=0,temporaryRides=0,consecutiveLosses=0;
  const races=[],debut=foal.growth==='早熟'?6:foal.growth==='早め'?7:foal.growth==='遅め'?9:11;
  const maxAge=foal.sex==='F'?6:7;
  const surface=s.turf>=s.dirt?'turf':'dirt';
@@ -115,7 +140,15 @@ export function simulate(foal){
    const popularity=clamp(1+Math.floor((1-odds)*field),1,field);
    const finish=r()<odds*.6?1:clamp(2+Math.floor(r()*Math.max(1,Math.round((1-odds)*field))),2,field);
    if(finish===1){wins++;highest=Math.max(highest,gradeScore[race.grade]);level=Math.min(7,Math.max(level+1,gradeScore[race.grade]));}
-   races.push({age,month,name:race.name,grade:race.grade,surface:race.surface,distance:race.distance,condition,finish,field,popularity});
+   let jockey=mainJockey,rideReason=races.length?'主戦継続':'新馬からの主戦';
+   if(races.length){
+    if(consecutiveLosses>=4&&permanentChanges<2&&jr()<.10){
+     mainJockey=pick(jr,JOCKEYS.filter(j=>j!==mainJockey&&j!==lastJockey));jockey=mainJockey;permanentChanges++;consecutiveLosses=0;rideReason='主戦変更（成績を考慮）';
+    }else if(lastJockey!==mainJockey){rideReason='主戦復帰';}
+    else if(jr()<.035){jockey=pick(jr,JOCKEYS.filter(j=>j!==mainJockey));temporaryRides++;rideReason='一時的な代打';}
+   }
+   consecutiveLosses=finish===1?0:consecutiveLosses+1;lastJockey=jockey;
+   races.push({age,month,name:race.name,grade:race.grade,surface:race.surface,distance:race.distance,condition,finish,field,popularity,jockey,mainJockey,rideReason});
    yearRaces++;last=t;fatigue+=18;
    const injuryChance=clamp((100-s.durability)*.00032+fatigue*.00014,.002,.06);
    if(r()<injuryChance){injuryEvents++;if(r()<.24){retire='故障による引退（ゲーム内）';break outer;}restUntil=t+3+Math.floor(r()*4);}
@@ -123,5 +156,5 @@ export function simulate(foal){
   }
  }
  const g={G1:0,G2:0,G3:0};for(const x of races)if(x.finish===1&&x.grade in g)g[x.grade]++;
- return {version:VERSION,foal,races,summary:{starts:races.length,wins,gradedWins:g,retirementAge:lastAge,retirementReason:retire,injuryEvents},fictional:true};
+ return {version:VERSION,foal,races,summary:{starts:races.length,wins,gradedWins:g,retirementAge:lastAge,retirementReason:retire,injuryEvents,mainJockey,permanentChanges,temporaryRides},fictional:true};
 }
