@@ -1,0 +1,112 @@
+// Synthetic test calendar, not a reproduction of official JRA/NAR schedules.
+import {seededRandom,TRAITS} from "./genetics.mjs";
+import {initializeCondition,weeklyUpdate,afterRace,retirementDecision,maturity,planWithCondition} from "./condition.mjs";
+import {chooseRoute} from "./rotation.mjs";
+import {eligibility,transferToLocal} from "./race-eligibility.mjs";
+import {simulateRace,chooseJockey} from "./race.mjs";
+const clamp=(n)=>Math.max(0,Math.min(100,n));
+const grades=["DEBUT","MAIDEN","WIN","OP","G3","G2","G1"];
+const levels=[0,0,1,3,5,8,12];
+const powers=[38,42,51,59,66,73,81];
+const styles=["escape","front","stalk","close"];
+const growths=["early","earlyNormal","lateNormal","late"];
+export function syntheticCalendar(age,registry){
+ const races=[];
+ for(let w=0;w<52;w++){
+  if(age===2&&w<22)continue;
+  const month=Math.min(12,Math.floor(w*12/52)+1),week=(age-2)*52+w;
+  for(const surface of registry==="NAR"?["dirt"]:["turf","dirt"]){
+   for(const distance of [1200,1600,2000,2400,3000]){
+    if(surface==="dirt"&&distance>2400)continue;
+    for(let level=0;level<grades.length;level++){
+     if(level>=4&&(w%4!==level%4||age===2&&w<34))continue;
+     if(level===6&&age===2&&w<47)continue;
+     if(level===6&&age>=3&&![3,4,5,6,9,10,11,12].includes(month))continue;
+     races.push({id:[registry,age,w,surface,distance,level].join("-"),season:age,minAge:age,maxAge:age,registries:[registry],minEarnings:levels[level],capacity:registry==="NAR"?12:18,surface,distance,going:"good",month,week,grade:grades[level],level});
+    }
+   }
+  }
+ }
+ return races;
+}
+function classAllows(h,r){
+ if(h.starts===0)return r.level===0;
+ if(h.wins===0)return r.level===1;
+ if(r.level<2)return false;
+ if(h.hasG1Win&&r.level<4)return false;
+ if(r.level===2&&h.qualifyingEarnings>=5)return false;
+ if(r.level===3&&h.qualifyingEarnings>=12)return false;
+ return true;
+}
+function opponents(r,h,rng){
+ return Array.from({length:r.capacity-1},(_,i)=>{
+  const base=powers[r.level]+(rng()+rng()+rng()-1.5)*26;
+  const traits=Object.fromEntries(TRAITS.map(t=>[t,clamp(base+(rng()-.5)*20)]));
+  traits[r.surface]=clamp(65+rng()*30);
+  return {id:"opponent-"+i,age:h.age,sex:r.sex??(rng()<.5?"M":"F"),registry:h.registry,qualifyingEarnings:r.minEarnings,growthType:growths[Math.floor(rng()*4)],fitness:70+rng()*30,fatigue:rng()*20,style:styles[Math.floor(rng()*4)],optimalDistance:r.distance+(rng()-.5)*500,traits,jockeySkill:50+rng()*35};
+ });
+}
+export function achievements(career){
+ const a=[];
+ if(career.starts)a.push("debut");
+ if(career.wins)a.push("first-win");
+ if(career.gradedWins)a.push("graded-win");
+ if(career.g1Wins)a.push("g1-win");
+ if(career.g1Wins>=3)a.push("three-g1-wins");
+ if(career.g1Wins&&career.mutation==="exceptional")a.push("exceptional-g1");
+ if(career.g1Wins&&career.history.some(x=>x.registry==="NAR"))a.push("local-journey");
+ if(career.starts>=20)a.push("long-career");
+ return a;
+}
+export function hallOfFame(career){
+ return {eligible:career.g1Wins>=5,criterion:"five-g1-wins",id:career.id,g1Wins:career.g1Wins,wins:career.wins,starts:career.starts};
+}
+export function simulateCareer(foal,{seed=foal.seed,route="auto",allowLocal=true}={}){
+ const rng=seededRandom(seed),history=[],events=[];
+ let h=initializeCondition({...foal,age:2,registry:"JRA",qualifyingEarnings:0,wins:0,g1Wins:0,gradedWins:0,hasG1Win:false,style:styles[Math.floor(rng()*4)],optimalDistance:Math.round((1000+foal.traits.stamina*24)/100)*100,observed:{},priorityEntries:[]});
+ const observations={turf:[],dirt:[]},distances=[];
+ let calendar=[],calendarKey="",plan=null;
+ const jockeys=[{id:"fictional-a",skill:75},{id:"fictional-b",skill:65}];
+ for(let week=0;week<416&&!h.retired;week++){
+  const age=2+Math.floor(week/52),w=week%52,month=Math.min(12,Math.floor(w*12/52)+1);
+  h={...h,age};
+  const decline=maturity(h.growthType,age,month)<.83;
+  const reason=retirementDecision(h,{declining:decline,breedingInterest:true});
+  if(reason){h={...h,retired:true,retirementReason:reason};break;}
+  if(age===2&&w===51&&!h.routeDecision){h=chooseRoute(h,route,{age:2,month:12});events.push({week,type:"route",decision:h.routeDecision});plan=null;}
+  if(age===3&&w>=40&&h.registry==="JRA"&&!h.wins&&!h.injured){
+   if(!allowLocal){h={...h,retired:true,retirementReason:"no-win"};break;}
+   h=transferToLocal({...h,deregistered:true});events.push({week,type:"local-transfer"});plan=null;
+  }
+  const key=age+":"+h.registry;
+  if(key!==calendarKey){calendar=syntheticCalendar(age,h.registry);calendarKey=key;plan=null;}
+  h=weeklyUpdate(h,h.injured||h.fatigue>35?"rest":h.fitness<85?"normal":"light");
+  if(h.injured||h.fatigue>=70){plan=null;continue;}
+  if(!plan||plan.week<week){
+   const available=calendar.filter(r=>r.week>=week&&r.week<=week+16&&classAllows(h,r)&&eligibility(h,r).eligible);
+   const suited=available.filter(r=>Math.abs(r.distance-h.optimalDistance)<=600);
+   const pool=suited.length?suited:available;
+   const p=planWithCondition(h,pool,week,{horizon:16});
+   const chosen=p.prep[0]??p.target;
+   plan=chosen?pool.find(r=>r.id===chosen.id):null;
+   if(!plan)continue;
+  }
+  if(plan.week!==week)continue;
+  const r=plan;plan=null;
+  if(!classAllows(h,r)||!eligibility(h,r).eligible)continue;
+  const j=chooseJockey(h,jockeys);h={...h,jockeyId:j.id,jockeySkill:j.skill};
+  const out=simulateRace([h,...opponents(r,h,rng)],r,Math.floor(rng()*4294967296));
+  const result=out.results.find(x=>x.id===h.id),win=result.finish===1,graded=r.level>=4,g1=r.level===6;
+  const earnings=win?Math.max(1,Math.floor(r.level/2)+1):0;
+  h=afterRace(h,week,rng(),rng());
+  h={...h,wins:h.wins+Number(win),gradedWins:h.gradedWins+Number(win&&graded),g1Wins:h.g1Wins+Number(win&&g1),hasG1Win:h.hasG1Win||win&&g1,qualifyingEarnings:h.qualifyingEarnings+earnings};
+  const score=100*(r.capacity-result.finish)/(r.capacity-1);
+  observations[r.surface].push(score);distances.push({distance:r.distance,score});
+  const observed={};for(const surface of ["turf","dirt"]){const a=observations[surface];if(a.length)observed[surface]=a.reduce((s,x)=>s+x,0)/a.length;}
+  observed.distance=[...distances].sort((a,b)=>b.score-a.score)[0].distance;
+  h={...h,observed};
+  history.push({...result,raceId:r.id,week,age,month,grade:r.grade,registry:h.registry,surface:r.surface,distance:r.distance,earnings,pace:out.pace,jockeyId:j.id});
+ }
+ if(!h.retired)h={...h,retired:true,retirementReason:"age"};
+ const career={...h,history,events};return {...career,achievements:achievements(career),hallOfFame:hallOfFame(career)};
+}
