@@ -7,7 +7,7 @@ export function cardData(c,db){
  const counts=new Map();for(const r of wins){const key=r.grade+' '+r.name;counts.set(key,(counts.get(key)||0)+1);}
  const titles=[...counts].map(([name,n])=>name+(n>1?' ×'+n:''));
  const name=id=>db.map.get(id)?.name||'不明';
- return {name:f.name,sex:f.sex==='M'?'牡':'牝',sire:name(f.sireId),dam:name(f.damId),starts:s.starts,wins:s.wins,g1:s.gradedWins.G1,g2:s.gradedWins.G2,g3:s.gradedWins.G3,jpn:s.jpnWins||{},affiliation:s.finalAffiliation==='local'?'地方':'中央',age:s.retirementAge,reason:s.retirementReason,growth:f.growth,distance:f.preferredDistance,surface:c.races.at(-1)?.surface==='dirt'?'ダート':'芝',jockey:s.mainJockey||'不明',titles:titles.slice(0,3),extraTitles:Math.max(0,titles.length-3),pedigree:p.known+'/'+p.total,complete:p.complete};
+ return {name:f.name,sex:f.sex==='M'?'牡':'牝',sire:name(f.sireId),dam:name(f.damId),starts:s.starts,wins:s.wins,g1:s.gradedWins.G1,g2:s.gradedWins.G2,g3:s.gradedWins.G3,jpn:s.jpnWins||{},world:s.overseasWins||0,affiliation:s.finalAffiliation==='local'?'地方':'中央',age:s.retirementAge,reason:s.retirementReason,growth:f.growth,distance:f.preferredDistance,surface:c.races.at(-1)?.surface==='dirt'?'ダート':'芝',jockey:s.mainJockey||'不明',titles:titles.slice(0,3),extraTitles:Math.max(0,titles.length-3),pedigree:p.known+'/'+p.total,complete:p.complete};
 }
 export function shareText(d){
  const trim=(s,n)=>Array.from(String(s)).slice(0,n).join('');
@@ -43,7 +43,7 @@ export function paintCard(canvas,d){
  text('主な勝ち鞍',80,843,1040,27,gold,700);
  const titles=d.titles.length?d.titles:['重賞勝利なし'];titles.forEach((t,i)=>text(t,80,886+i*43,d.extraTitles&&i===2?730:1040,31,'#f1efe3',600));
  if(d.extraTitles)text('ほか '+d.extraTitles+'競走',1120,972,300,21,'#b9d4c8',500,'right');
- text(d.age+'歳引退 ｜ '+d.affiliation+' ｜ 主戦 '+d.jockey,80,1023,1040,28,'#e0ebe3',500);
+ text(d.age+'歳引退 ｜ '+d.affiliation+' ｜ 海外G1 '+d.world+'勝 ｜ 主戦 '+d.jockey,80,1023,1040,28,'#e0ebe3',500);
  text('JpnI '+(d.jpn.JpnI||0)+'勝 / JpnII '+(d.jpn.JpnII||0)+'勝 / JpnIII '+(d.jpn.JpnIII||0)+'勝 / 地方重賞 '+(d.jpn.地方重賞||0)+'勝',80,1064,1040,24,'#b9d4c8');
  text('架空のゲーム戦績・開発版',600,1127,1050,24,gold,600,'center');
  return canvas;
