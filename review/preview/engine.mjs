@@ -775,14 +775,30 @@ export const ACHIEVEMENTS=[
  ['turf-g1','緑の王者','芝G1に勝利'],
  ['winless','もうひとつの物語','未勝利で引退',true],
  ['comeback','不屈の魂','故障を経験し20戦以上で引退',true],
+ ['local-rescue','もう一度、夢を','中央登録抹消後に地方で初勝利'],
+ ['local-hero','地方の英雄','地方生え抜きのまま交流G1・JpnI勝利'],
+ ['local-upset','無名からの伝説','中央登録抹消後にG1・JpnI勝利',true],
+ ['world-win','世界の頂点','海外G1勝利'],
+ ['world-turf','世界を駆ける緑','海外芝G1勝利'],
+ ['world-dirt','世界の砂王','海外ダートG1勝利'],
+ ['triple-spring','春の覇者','同年の古馬春三冠を制覇'],
+ ['triple-autumn','秋の覇者','同年の古馬秋三冠を制覇'],
+ ['dominant','圧倒的な強さ','重賞で5馬身以上の勝利'],
 ];
 export function emptyCollection(){return {schemaVersion:1,engineVersion:VERSION,records:[]};}
 const canonicalAncestry=a=>a.map(e=>[e.id,e.name,e.sireId,e.damId,e.seed,e.version||LEGACY_VERSION,e.routeChoice||'auto',e.startChoice||'central',e.regionChoice||'auto']);
 const careerKey=f=>JSON.stringify([f.sireId,f.damId,f.seed]);
 const hallCompare=(a,b)=>(b.g1+(b.jpn1||0))-(a.g1+(a.jpn1||0))||b.graded-a.graded||b.wins-a.wins||a.starts-b.starts||a.order-b.order;
+export const ADULT_CROWNS={spring:['春季開幕王座','春季長距離杯','初夏グランプリ'],autumn:['秋季中距離王座','秋季国際杯','冬季グランプリ']};
+export function careerMilestones(c){
+ const drop=c.summary.transfers?.find(t=>t.reason.includes('登録抹消')),after=x=>drop&&x.age*12+x.month>=drop.age*12+drop.month;
+ const won=c.races.filter(x=>x.finish===1),top=x=>['G1','JpnI'].includes(x.grade);
+ const crown=kind=>[4,5,6,7].some(age=>ADULT_CROWNS[kind].every(name=>won.some(x=>x.age===age&&x.grade==='G1'&&x.name===name)));
+ return {localRescue:won.some(x=>after(x)&&x.affiliation==='local'),localHero:c.summary.originAffiliation==='local'&&won.some(x=>x.affiliation==='local'&&x.venue==='exchange'&&top(x)),localUpset:won.some(x=>after(x)&&top(x)),worldWin:won.some(x=>x.venue==='overseas'&&x.grade==='G1'),worldTurf:won.some(x=>x.venue==='overseas'&&x.grade==='G1'&&x.surface==='turf'),worldDirt:won.some(x=>x.venue==='overseas'&&x.grade==='G1'&&x.surface==='dirt'),spring:crown('spring'),autumn:crown('autumn'),dominant:won.some(x=>['G1','G2','G3','JpnI','JpnII','JpnIII','地方重賞'].includes(x.grade)&&x.margin>=5)};
+}
 function collectionRow(c,db,order){
  const f=c.foal,g=c.summary.gradedWins;
- return {key:careerKey(f),name:f.name,sire:db.map.get(f.sireId).name,dam:db.map.get(f.damId).name,sex:f.sex,starts:c.summary.starts,wins:c.summary.wins,g1:g.G1,jpn1:c.summary.jpnWins?.JpnI||0,graded:g.G1+g.G2+g.G3+Object.values(c.summary.jpnWins||{}).reduce((a,b)=>a+b,0),growth:f.growth,generation:1+Math.max(db.map.get(f.sireId).generation||0,db.map.get(f.damId).generation||0),turfG1:c.races.some(x=>x.finish===1&&x.grade==='G1'&&x.surface==='turf'),dirtG1:c.races.some(x=>x.finish===1&&x.grade==='G1'&&x.surface==='dirt'),comeback:c.summary.injuryEvents>0&&c.summary.starts>=20,order};
+ return {key:careerKey(f),name:f.name,sire:db.map.get(f.sireId).name,dam:db.map.get(f.damId).name,sex:f.sex,starts:c.summary.starts,wins:c.summary.wins,g1:g.G1,jpn1:c.summary.jpnWins?.JpnI||0,graded:g.G1+g.G2+g.G3+Object.values(c.summary.jpnWins||{}).reduce((a,b)=>a+b,0),growth:f.growth,generation:1+Math.max(db.map.get(f.sireId).generation||0,db.map.get(f.damId).generation||0),turfG1:c.races.some(x=>x.finish===1&&x.grade==='G1'&&x.surface==='turf'),dirtG1:c.races.some(x=>x.finish===1&&x.grade==='G1'&&x.surface==='dirt'),comeback:c.summary.injuryEvents>0&&c.summary.starts>=20,...careerMilestones(c),order};
 }
 export function collectionView(base,stable,collection){
  if(!collection||collection.schemaVersion!==1||!validVersion(collection.engineVersion)||!Array.isArray(collection.records)||collection.records.length>COLLECTION_LIMIT)throw Error('Unsupported collection save');
@@ -800,7 +816,7 @@ export function collectionView(base,stable,collection){
  }
  const owned=restoreStable(base,stable).horses;
  const any=fn=>rows.some(fn),unlocked=new Set();
- const checks={'first-career':rows.length>0,'first-win':any(x=>x.wins>0),graded:any(x=>x.graded>0),g1:any(x=>x.g1>0),'five-g1':any(x=>x.g1>=5),'ten-wins':any(x=>x.wins>=10),unbeaten:any(x=>x.starts>=5&&x.wins===x.starts),'late-bloom':any(x=>x.growth==='晩成'&&x.g1>0),'long-career':any(x=>x.starts>=25),'ten-careers':rows.length>=10,'hundred-careers':rows.length>=100,breeder:owned.length>0,'second-generation':any(x=>x.generation>=2&&x.g1>0),'five-generations':owned.some(x=>x.generation>=5),'dirt-g1':any(x=>x.dirtG1),'turf-g1':any(x=>x.turfG1),winless:any(x=>x.wins===0),comeback:any(x=>x.comeback)};
+ const checks={'first-career':rows.length>0,'first-win':any(x=>x.wins>0),graded:any(x=>x.graded>0),g1:any(x=>x.g1>0),'five-g1':any(x=>x.g1>=5),'ten-wins':any(x=>x.wins>=10),unbeaten:any(x=>x.starts>=5&&x.wins===x.starts),'late-bloom':any(x=>x.growth==='晩成'&&x.g1>0),'long-career':any(x=>x.starts>=25),'ten-careers':rows.length>=10,'hundred-careers':rows.length>=100,breeder:owned.length>0,'second-generation':any(x=>x.generation>=2&&x.g1>0),'five-generations':owned.some(x=>x.generation>=5),'dirt-g1':any(x=>x.dirtG1),'turf-g1':any(x=>x.turfG1),winless:any(x=>x.wins===0),comeback:any(x=>x.comeback),'local-rescue':any(x=>x.localRescue),'local-hero':any(x=>x.localHero),'local-upset':any(x=>x.localUpset),'world-win':any(x=>x.worldWin),'world-turf':any(x=>x.worldTurf),'world-dirt':any(x=>x.worldDirt),'triple-spring':any(x=>x.spring),'triple-autumn':any(x=>x.autumn),dominant:any(x=>x.dominant)};
  for(const [id] of ACHIEVEMENTS)if(checks[id])unlocked.add(id);
  return {unlocked:[...unlocked],total:ACHIEVEMENTS.length,careers:rows.length,hall:rows.filter(x=>x.g1>0||x.jpn1>0||x.graded>=3||x.wins>=10).sort(hallCompare).slice(0,HALL_LIMIT)};
 }
