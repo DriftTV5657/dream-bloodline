@@ -386,7 +386,7 @@ function simulateV7(foal){
  const changeAffiliation=(to,age,month,reason)=>{
   transfers.push({age,month,from:affiliation,to,reason});
   affiliation=to;mainJockey=pick(jr,to==='local'?LOCAL_JOCKEYS:JOCKEYS);lastJockey=null;consecutiveLosses=0;
-  level=to==='local'?0:Math.min(3,localWins);highest=0;
+  const elite=highest>=7;level=elite?7:to==='local'?Math.min(3,centralWins):Math.min(3,localWins);highest=elite?7:0;
  };
  if(affiliation==='local')mainJockey=pick(jr,LOCAL_JOCKEYS);
 
@@ -403,9 +403,9 @@ function simulateV7(foal){
    lastAge=age;fatigue=Math.max(0,fatigue-9);
    const t=age*12+month;
    if(age===2)surface=affiliation==='local'?'dirt':races.length===1&&highest<7?(firstSurface==='turf'?'dirt':'turf'):firstSurface;
-   if(age===3&&month===1&&affiliation==='central'&&route?.local&&highest<7){changeAffiliation('local',age,month,'地方路線への転籍');transferred=true;restUntil=Math.max(restUntil,t+1);}
+   if(age===3&&month===1&&affiliation==='central'&&route?.local){changeAffiliation('local',age,month,'地方路線への転籍');transferred=true;restUntil=Math.max(restUntil,t+1);}
    if(transferPending&&t>=restUntil){changeAffiliation('local',age,month,'中央登録抹消・地方へ転籍');transferred=true;transferPending=false;route=routeById(localRoute(foal));surface='dirt';targets=route.targets[age]||route.targets.adult||{};}
-   if(age>=4&&affiliation==='local'&&localWins>=3&&!returned&&!route?.local&&s.dirt>=65&&tr()<.08&&t>=restUntil){changeAffiliation('central',age,month,'地方で実績を積み中央へ再登録');returned=true;restUntil=t+1;route=routeById(foal.preferredDistance<=1700?'dirt-mile':'dirt-middle');targets=route.targets.adult||{};}
+   if(age>=4&&affiliation==='local'&&localWins>=3&&!returned&&(choice==='auto'||!route?.local)&&s.dirt>=65&&tr()<.08&&t>=restUntil){changeAffiliation('central',age,month,'地方で実績を積み中央へ再登録');returned=true;restUntil=t+1;route=routeById(foal.preferredDistance<=1700?'dirt-mile':'dirt-middle');targets=route.targets.adult||{};}
    if(affiliation==='local')surface='dirt';
    const target=targets[month];
    const qualified=age>=3&&(age===3?(affiliation==='local'?localWins>=2:centralWins>=2):level>=4);
@@ -414,7 +414,7 @@ function simulateV7(foal){
    // Skip the month before a planned target, allowing rest and preserving classic eligibility.
    if(qualified&&!target&&targets[month+1])continue;
    if(!target&&r()<.16&&races.length)continue;
-   const grade=races.length===0?'新馬':affiliation==='local'?(localWins===0?'地方C':localWins<3?'地方B':'地方A'):centralWins===0?'未勝利':level<4?['','1勝クラス','2勝クラス','3勝クラス'][level]:highest>=7?'G1':level>=5?'G2':'G3';
+   const grade=races.length===0?'新馬':affiliation==='local'?(localWins+Math.min(centralWins,2)===0?'地方C':localWins+Math.min(centralWins,2)<3?'地方B':'地方A'):centralWins===0&&!returned?'未勝利':level<4?['','1勝クラス','2勝クラス','3勝クラス'][level]:highest>=7?'G1':level>=5?'G2':'G3';
    let race=qualified&&target?calendarV7.find(x=>x.name===target&&age>=x.min&&(!x.max||age<=x.max)&&(!x.sex||x.sex===foal.sex)&&x.surface===surface&&eligibleAffiliation(x,affiliation)&&(highest<7||rankGrade(x.grade)===7)):null;
    if(!race&&(level>=4||age===2&&(affiliation==='local'?localWins:centralWins)>=1)){
     const eligible=calendarV7.filter(c=>c.month===month&&age>=c.min&&(!c.max||age<=c.max)&&(!c.sex||c.sex===foal.sex)&&c.surface===surface&&eligibleAffiliation(c,affiliation)&&(!Object.values(ROUTES.filter(x=>['classic','filly','dirt-classic'].includes(x.id)).flatMap(x=>Object.values(x.targets[3]||{}))).includes(c.name)||Object.values(targets).includes(c.name))&&Math.abs(c.distance-(age>=3?route.distance:foal.preferredDistance))<= (age>=3?600:800)&&rankGrade(c.grade)<= (age===2?(wins>=2?7:6):Math.max(level+2,highest))&&rankGrade(c.grade)>=(highest>=7?7:Math.max(4,highest-1)));
@@ -425,7 +425,7 @@ function simulateV7(foal){
    if(!race){
     if(level>=4&&age===2&&month<9)continue;
     const g=affiliation==='local'?grade:level>=4?'OP':grade;
-    if(highest>=5&&level>=4&&affiliation==='central')continue;
+    if(highest>=7||highest>=5&&level>=4&&affiliation==='central')continue;
     race={name:g+'競走',grade:g,venue:affiliation==='local'?'local':'central',surface,distance:age===2?Math.min(2000,foal.preferredDistance):route.distance};
    }
    const field=12+Math.floor(r()*7),condition=pick(r,['良','良','良','良','良','良','稍重','稍重','重','不良']);
