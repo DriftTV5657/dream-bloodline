@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {prepare,makeFoal,simulate,pedigree,rng,recommendPair,JOCKEYS,LOCAL_JOCKEYS,emptyStable,restoreStable,registerRetired,STABLE_LIMIT,VERSION,LEGACY_VERSION,V5_VERSION,V6_VERSION,V7_VERSION,V8_VERSION,V9_VERSION,V10_VERSION,V11_VERSION,paceImpact,paceResult,racePace,RUN_STYLES,PACES,PROGRAMME,TRIALS,entryDecision,earnedMoney,classForMoney,OVERSEAS,careerMilestones,ROUTES,REGIONS,availableRoutes,juvenileReport,emptyCollection,collectionView,recordCareer,ACHIEVEMENTS,HALL_LIMIT} from '../review/preview/engine.mjs';
+import {prepare,makeFoal,simulate,pedigree,rng,recommendPair,JOCKEYS,LOCAL_JOCKEYS,emptyStable,restoreStable,registerRetired,STABLE_LIMIT,VERSION,LEGACY_VERSION,V5_VERSION,V6_VERSION,V7_VERSION,V8_VERSION,V9_VERSION,V10_VERSION,V11_VERSION,V12_VERSION,individualTraits,aptitudeEffect,dayCondition,raceIncidents,adjustedStrength,paceImpact,paceResult,racePace,RUN_STYLES,PACES,PROGRAMME,TRIALS,entryDecision,earnedMoney,classForMoney,OVERSEAS,careerMilestones,ROUTES,REGIONS,availableRoutes,juvenileReport,emptyCollection,collectionView,recordCareer,ACHIEVEMENTS,HALL_LIMIT} from '../review/preview/engine.mjs';
 const read=p=>JSON.parse(readFileSync(p,'utf8'));
 const reg=read('review/generated/unified-registry.json'),db=prepare(reg,read('review/generated/game-profiles.json'));
 assert.equal(db.map.size,3000);
@@ -356,3 +356,51 @@ assert.equal(old11.version,V11_VERSION);assert(!('runningStyle' in old11.summary
 const save11={schemaVersion:1,engineVersion:V11_VERSION,entries:[{id:'bred-1',name:old11.foal.name,sireId:sire.id,damId:dam.id,seed:old11.foal.seed,routeChoice:'classic',startChoice:'central',regionChoice:'auto'}]};
 assert.deepEqual(restoreStable(db,save11).horses[0].career,old11.summary);
 console.log(JSON.stringify({pairedTrials,frontSlow,frontFast,closerSlow,closerFast,paceCareers,paceRaces,paceCounts,narratives,paceDominant,v11Replay:true}));
+
+// Compare identical horses and random rolls with only one race-day factor changed.
+const baseFoal=makeFoal(db,sire.id,dam.id,'適性試験','condition-fixture');
+const good={...baseFoal,stats:{...baseFoal.stats,temperament:95,turf:90,dirt:40,wet:95},preferredDistance:2000};
+const poor={...good,stats:{...good.stats,temperament:30,wet:30}};
+const tt=individualTraits(good),pt=individualTraits(poor);
+assert.deepEqual(tt,individualTraits(good));assert(tt.gate>pt.gate&&tt.consistency>pt.consistency);
+const race={surface:'turf',distance:2000};
+assert(aptitudeEffect(good,race,'重').ground>aptitudeEffect(poor,race,'重').ground);
+assert(aptitudeEffect(good,race,'良').ground===0);
+assert(aptitudeEffect(good,race,'良').surface>aptitudeEffect(good,{...race,surface:'dirt'},'良').surface);
+assert(aptitudeEffect(good,race,'良').distance>aptitudeEffect(good,{...race,distance:3200},'良').distance);
+assert(dayCondition(tt,0,4,.9).form>dayCondition(tt,50,1,.9).form);
+let incidentPairs=0,goodDelays=0,poorDelays=0,goodSettles=0,poorSettles=0,cleanWins=0,incidentWins=0;
+const ir=rng('incident-counterfactual');
+for(let i=0;i<10000;i++){
+ const gate=ir(),settle=ir(),roll=ir(),rank=ir();
+ const a=raceIncidents(tt,'逃げ','スロー',2400,gate,settle),b=raceIncidents(pt,'逃げ','スロー',2400,gate,settle);
+ goodDelays+=Number(a.delay);poorDelays+=Number(b.delay);goodSettles+=Number(a.unsettled);poorSettles+=Number(b.unsettled);
+ assert(!a.delay||b.delay);assert(!a.unsettled||b.unsettled);
+ const apt=aptitudeEffect(good,race,'良'),clean={gatePenalty:0,settlePenalty:0};
+ const cleanResult=paceResult(adjustedStrength(0,apt,0,clean),'逃げ','平均',65,2000,16,roll,rank);
+ const eventResult=paceResult(adjustedStrength(0,apt,0,b),'逃げ','平均',65,2000,16,roll,rank);
+ assert(cleanResult.finish<=eventResult.finish);cleanWins+=Number(cleanResult.finish===1);incidentWins+=Number(eventResult.finish===1);incidentPairs++;
+}
+assert(poorDelays>goodDelays&&poorSettles>goodSettles&&cleanWins>incidentWins);
+let conditionCareers=0,conditionRaces=0,delays=0,settling=0;const formCounts={};
+for(let i=0;i<1000;i++){
+ const f=makeFoal(db,db.sires[i*7%db.sires.length].id,db.dams[i*11%db.dams.length].id,'気性試験'+i,'condition-'+i),c=simulate(f);
+ assert.deepEqual(c.summary.traits,individualTraits(f));
+ assert.deepEqual(c,simulate(f));
+ for(const x of c.races){
+  assert.deepEqual(x.aptitude,aptitudeEffect(f,x,x.condition,c.summary.traits));
+  assert(x.formEffect>=-10&&x.formEffect<=9);
+  assert.equal(x.incidents.delay,x.incidents.gatePenalty<0);
+  assert.equal(x.incidents.unsettled,x.incidents.settlePenalty<0);
+  assert(x.narrative.includes('出遅れ')===x.incidents.delay);assert(x.narrative.includes('折り合いを欠く')===x.incidents.unsettled);
+  assert.equal(x.positions.at(-1),x.finish);
+  assert.equal(Math.round(x.lapTimes.reduce((a,b)=>a+b,0)*10),Math.round(x.finishTime*10));
+  delays+=Number(x.incidents.delay);settling+=Number(x.incidents.unsettled);formCounts[x.conditionLabel]=(formCounts[x.conditionLabel]||0)+1;conditionRaces++;
+ }conditionCareers++;
+}
+assert(delays>0&&settling>0&&Object.keys(formCounts).length===5);
+const old12=simulate(makeFoal(db,sire.id,dam.id,'旧v12','old12',V12_VERSION,'classic'));
+assert.equal(old12.version,V12_VERSION);assert(!('traits' in old12.summary));
+const save12={schemaVersion:1,engineVersion:V12_VERSION,entries:[{id:'bred-1',name:old12.foal.name,sireId:sire.id,damId:dam.id,seed:old12.foal.seed,routeChoice:'classic',startChoice:'central',regionChoice:'auto'}]};
+assert.deepEqual(restoreStable(db,save12).horses[0].career,old12.summary);
+console.log(JSON.stringify({incidentPairs,goodDelays,poorDelays,goodSettles,poorSettles,cleanWins,incidentWins,conditionCareers,conditionRaces,delays,settling,formCounts,v12Replay:true}));
