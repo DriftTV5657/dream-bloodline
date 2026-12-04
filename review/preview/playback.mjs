@@ -48,12 +48,12 @@ export function frameText(frame,race,foal){
  switch(frame.stage){
  case 'blackout':return {title:'',sub:'',note:''};
  case 'preview':return {title:'次回予告',sub:race.grade+' — '+(race.displayName||race.name),note:race.age+'歳 '+race.month+'月 / '+(race.track?(race.venue==='overseas'?race.country+'・':'')+race.track+(race.away?'（遠征）':'')+' / ':'')+surface+race.distance+'m'};
- case 'gate':return {title:'ゲートオープン',sub:'START',note:race.field+'頭立て / '+race.condition+'馬場'};
- case 'backstretch':return {title:'勝負の舞台',sub:foal.name,note:'主戦・騎乗 '+race.jockey+' / '+race.popularity+'番人気'};
- case 'cutin':return {title:'最後の直線へ',sub:foal.name,note:race.jockey+' 騎乗 / '+race.popularity+'番人気'};
+ case 'gate':return {title:'ゲートオープン',sub:'START',note:race.field+'頭立て / '+race.condition+'馬場'+(race.style?' / '+race.style:'')};
+ case 'backstretch':return {title:'勝負の舞台',sub:foal.name,note:race.positions?race.pace+'ペース / 道中 '+race.positions[1]+'番手':'主戦・騎乗 '+race.jockey+' / '+race.popularity+'番人気'};
+ case 'cutin':return {title:'最後の直線へ',sub:foal.name,note:race.positions?'4角付近 '+race.positions[2]+'番手 / '+race.style:race.jockey+' 騎乗 / '+race.popularity+'番人気'};
  case 'finishline':return {title:'ゴール前',sub:'FINISH',note:'結果発表へ'};
  case 'push':return {title:'運命のゴールへ',sub:'PUSH',note:'ボタンで結果を表示（結果は変わりません）'};
- case 'result':return {title:race.finish===1?'優勝！':race.finish+'着',sub:race.displayName||race.name,note:race.grade+' / '+race.jockey+' / '+race.field+'頭立て'};
+ case 'result':return {title:race.finish===1?'優勝！':race.finish+'着',sub:race.displayName||race.name,note:race.grade+' / '+race.jockey+' / '+race.field+'頭立て'+(race.narrative?' / '+race.narrative+' / '+race.marginLabel:'')};
  case 'celebration':return {title:frame.milestone==='firstG1'?'初G1制覇！':frame.milestone==='firstGraded'?'初重賞制覇！':['G1','JpnI'].includes(race.grade)?race.grade+'制覇！':'重賞制覇！',sub:foal.name,note:race.grade+' '+race.name+(frame.g1?' / 通算G1 '+frame.g1+'勝':'')};
  case 'crown':return {title:frame.crown==='spring'?'古馬春三冠達成！':frame.crown==='autumn'?'古馬秋三冠達成！':frame.crown==='regional'?'地区三冠達成！':frame.crown==='south-kanto'?'南関東三冠達成！':frame.crown==='dirt'?'ダート三冠達成！':frame.crown==='filly'?'牝馬三冠達成！':'クラシック三冠達成！',sub:foal.name,note:'架空番組の対象三冠競走をすべて制覇'};
  case 'dominant':return {title:'圧倒的勝利！！',sub:foal.name,note:frame.margin.toFixed(1)+'馬身差で重賞制覇'};
