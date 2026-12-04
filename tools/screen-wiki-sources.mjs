@@ -14,7 +14,7 @@ export function classify(links){
    const u=new URL(s.startsWith('//')?'https:'+s:s);
    const host=u.hostname.toLowerCase().replace(/\.$/,'');
    hosts.add(host);
-   if(host==='jbis.or.jp'||host.endsWith('.jbis.or.jp')||/jbis\.or\.jp/i.test(decodeURIComponent(s)))jbis=true;
+   if(host==='jbis.or.jp'||host.endsWith('.jbis.or.jp')||host==='jbis.jp'||host.endsWith('.jbis.jp')||/jbis\.(?:or\.)?jp/i.test(decodeURIComponent(s)))jbis=true;
   }catch{unparsed++;}
  }
  return {status:jbis?'jbis_reference_detected':'manual_review_required',jbisLinkDetected:jbis,externalHosts:[...hosts].sort(),unparsedLinks:unparsed,approved:false};
@@ -43,12 +43,13 @@ export async function selfTest(){
  assert.equal(classify(['https://example.org/?url=https%3A%2F%2Fjbis.or.jp']).jbisLinkDetected,true);
  assert.equal(classify(['https://example.org']).status,'manual_review_required');
  assert.equal(classify([]).approved,false);
+ assert.equal(classify(['https://www.jbis.jp/horse/1']).jbisLinkDetected,true);
  const data={status:'candidates_only_not_for_game_release',candidates:[{key:'Q1',articles:[{language:'ja',revision:123}]}]};
  const ok=await screen(data,{request:async()=>({parse:{revid:123,externallinks:[]}})});
  assert.equal(ok.nextOffset,1);
  const fail=await screen(data,{request:async()=>({parse:{revid:124,externallinks:[]}})});
  assert.equal(fail.nextOffset,0);assert.equal(fail.results[0].status,'fetch_failed');
- console.log('7 source screening assertions passed');
+ console.log('8 source screening assertions passed');
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  if(process.argv.includes('--self-test'))await selfTest();
