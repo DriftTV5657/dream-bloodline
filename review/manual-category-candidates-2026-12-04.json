@@ -1,0 +1,509 @@
+{
+  "schemaVersion": 1,
+  "status": "manual_category_candidates_only_not_for_game_release",
+  "reviewedOn": "2026-12-04",
+  "note": "Article titles observed in category listings only. Category membership is not independent evidence for any horse fact. Individual links, revisions, identity, cross-language duplicates, field sources and rights remain unverified. No data imported into horses.json. Not a complete category list.",
+  "attribution": "Wikipedia contributors; category links recorded per candidate; selected factual article titles only.",
+  "candidates": [
+    {
+      "title": "アークヴィグラス",
+      "language": "ja",
+      "categoryUrl": "https://ja.wikipedia.org/wiki/Category:日本調教の競走馬",
+      "articleUrl": "https://ja.wikipedia.org/wiki/%E3%82%A2%E3%83%BC%E3%82%AF%E3%83%B4%E3%82%A3%E3%82%B0%E3%83%A9%E3%82%B9",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "アースサウンド",
+      "language": "ja",
+      "categoryUrl": "https://ja.wikipedia.org/wiki/Category:日本調教の競走馬",
+      "articleUrl": "https://ja.wikipedia.org/wiki/%E3%82%A2%E3%83%BC%E3%82%B9%E3%82%B5%E3%82%A6%E3%83%B3%E3%83%89",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "アースソニック",
+      "language": "ja",
+      "categoryUrl": "https://ja.wikipedia.org/wiki/Category:日本調教の競走馬",
+      "articleUrl": "https://ja.wikipedia.org/wiki/%E3%82%A2%E3%83%BC%E3%82%B9%E3%82%BD%E3%83%8B%E3%83%83%E3%82%AF",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "アーネストリー",
+      "language": "ja",
+      "categoryUrl": "https://ja.wikipedia.org/wiki/Category:日本調教の競走馬",
+      "articleUrl": "https://ja.wikipedia.org/wiki/%E3%82%A2%E3%83%BC%E3%83%8D%E3%82%B9%E3%83%88%E3%83%AA%E3%83%BC",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "アーバニティ",
+      "language": "ja",
+      "categoryUrl": "https://ja.wikipedia.org/wiki/Category:日本調教の競走馬",
+      "articleUrl": "https://ja.wikipedia.org/wiki/%E3%82%A2%E3%83%BC%E3%83%90%E3%83%8B%E3%83%86%E3%82%A3",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "アーバンストリート",
+      "language": "ja",
+      "categoryUrl": "https://ja.wikipedia.org/wiki/Category:日本調教の競走馬",
+      "articleUrl": "https://ja.wikipedia.org/wiki/%E3%82%A2%E3%83%BC%E3%83%90%E3%83%B3%E3%82%B9%E3%83%88%E3%83%AA%E3%83%BC%E3%83%88",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "アーリーロブスト",
+      "language": "ja",
+      "categoryUrl": "https://ja.wikipedia.org/wiki/Category:日本調教の競走馬",
+      "articleUrl": "https://ja.wikipedia.org/wiki/%E3%82%A2%E3%83%BC%E3%83%AA%E3%83%BC%E3%83%AD%E3%83%96%E3%82%B9%E3%83%88",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "アールスター",
+      "language": "ja",
+      "categoryUrl": "https://ja.wikipedia.org/wiki/Category:日本調教の競走馬",
+      "articleUrl": "https://ja.wikipedia.org/wiki/%E3%82%A2%E3%83%BC%E3%83%AB%E3%82%B9%E3%82%BF%E3%83%BC",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "アイアムアクトレス",
+      "language": "ja",
+      "categoryUrl": "https://ja.wikipedia.org/wiki/Category:日本調教の競走馬",
+      "articleUrl": "https://ja.wikipedia.org/wiki/%E3%82%A2%E3%82%A4%E3%82%A2%E3%83%A0%E3%82%A2%E3%82%AF%E3%83%88%E3%83%AC%E3%82%B9",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "アイアムカミノマゴ",
+      "language": "ja",
+      "categoryUrl": "https://ja.wikipedia.org/wiki/Category:日本調教の競走馬",
+      "articleUrl": "https://ja.wikipedia.org/wiki/%E3%82%A2%E3%82%A4%E3%82%A2%E3%83%A0%E3%82%AB%E3%83%9F%E3%83%8E%E3%83%9E%E3%82%B4",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "アイアンテーラー",
+      "language": "ja",
+      "categoryUrl": "https://ja.wikipedia.org/wiki/Category:日本調教の競走馬",
+      "articleUrl": "https://ja.wikipedia.org/wiki/%E3%82%A2%E3%82%A4%E3%82%A2%E3%83%B3%E3%83%86%E3%83%BC%E3%83%A9%E3%83%BC",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "アイアンハート (競走馬)",
+      "language": "ja",
+      "categoryUrl": "https://ja.wikipedia.org/wiki/Category:日本調教の競走馬",
+      "articleUrl": "https://ja.wikipedia.org/wiki/%E3%82%A2%E3%82%A4%E3%82%A2%E3%83%B3%E3%83%8F%E3%83%BC%E3%83%88_(%E7%AB%B6%E8%B5%B0%E9%A6%AC)",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "アイアンバローズ",
+      "language": "ja",
+      "categoryUrl": "https://ja.wikipedia.org/wiki/Category:日本調教の競走馬",
+      "articleUrl": "https://ja.wikipedia.org/wiki/%E3%82%A2%E3%82%A4%E3%82%A2%E3%83%B3%E3%83%90%E3%83%AD%E3%83%BC%E3%82%BA",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "アイアンルック",
+      "language": "ja",
+      "categoryUrl": "https://ja.wikipedia.org/wiki/Category:日本調教の競走馬",
+      "articleUrl": "https://ja.wikipedia.org/wiki/%E3%82%A2%E3%82%A4%E3%82%A2%E3%83%B3%E3%83%AB%E3%83%83%E3%82%AF",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "アイオーユー (競走馬)",
+      "language": "ja",
+      "categoryUrl": "https://ja.wikipedia.org/wiki/Category:日本調教の競走馬",
+      "articleUrl": "https://ja.wikipedia.org/wiki/%E3%82%A2%E3%82%A4%E3%82%AA%E3%83%BC%E3%83%A6%E3%83%BC_(%E7%AB%B6%E8%B5%B0%E9%A6%AC)",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "アイコンテーラー",
+      "language": "ja",
+      "categoryUrl": "https://ja.wikipedia.org/wiki/Category:日本調教の競走馬",
+      "articleUrl": "https://ja.wikipedia.org/wiki/%E3%82%A2%E3%82%A4%E3%82%B3%E3%83%B3%E3%83%86%E3%83%BC%E3%83%A9%E3%83%BC",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "アイサンサン (競走馬)",
+      "language": "ja",
+      "categoryUrl": "https://ja.wikipedia.org/wiki/Category:日本調教の競走馬",
+      "articleUrl": "https://ja.wikipedia.org/wiki/%E3%82%A2%E3%82%A4%E3%82%B5%E3%83%B3%E3%82%B5%E3%83%B3_(%E7%AB%B6%E8%B5%B0%E9%A6%AC)",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "アイスジャイアント (競走馬)",
+      "language": "ja",
+      "categoryUrl": "https://ja.wikipedia.org/wiki/Category:日本調教の競走馬",
+      "articleUrl": "https://ja.wikipedia.org/wiki/%E3%82%A2%E3%82%A4%E3%82%B9%E3%82%B8%E3%83%A3%E3%82%A4%E3%82%A2%E3%83%B3%E3%83%88_(%E7%AB%B6%E8%B5%B0%E9%A6%AC)",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "アイテイオー",
+      "language": "ja",
+      "categoryUrl": "https://ja.wikipedia.org/wiki/Category:日本調教の競走馬",
+      "articleUrl": "https://ja.wikipedia.org/wiki/%E3%82%A2%E3%82%A4%E3%83%86%E3%82%A4%E3%82%AA%E3%83%BC",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "アイディンサマー",
+      "language": "ja",
+      "categoryUrl": "https://ja.wikipedia.org/wiki/Category:日本調教の競走馬",
+      "articleUrl": "https://ja.wikipedia.org/wiki/%E3%82%A2%E3%82%A4%E3%83%87%E3%82%A3%E3%83%B3%E3%82%B5%E3%83%9E%E3%83%BC",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "アイドルマリー",
+      "language": "ja",
+      "categoryUrl": "https://ja.wikipedia.org/wiki/Category:日本調教の競走馬",
+      "articleUrl": "https://ja.wikipedia.org/wiki/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E3%83%9E%E3%83%AA%E3%83%BC",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "アイネスフウジン",
+      "language": "ja",
+      "categoryUrl": "https://ja.wikipedia.org/wiki/Category:日本調教の競走馬",
+      "articleUrl": "https://ja.wikipedia.org/wiki/%E3%82%A2%E3%82%A4%E3%83%8D%E3%82%B9%E3%83%95%E3%82%A6%E3%82%B8%E3%83%B3",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "アイノクレスピン",
+      "language": "ja",
+      "categoryUrl": "https://ja.wikipedia.org/wiki/Category:日本調教の競走馬",
+      "articleUrl": "https://ja.wikipedia.org/wiki/%E3%82%A2%E3%82%A4%E3%83%8E%E3%82%AF%E3%83%AC%E3%82%B9%E3%83%94%E3%83%B3",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "アイフル (競走馬)",
+      "language": "ja",
+      "categoryUrl": "https://ja.wikipedia.org/wiki/Category:日本調教の競走馬",
+      "articleUrl": "https://ja.wikipedia.org/wiki/%E3%82%A2%E3%82%A4%E3%83%95%E3%83%AB_(%E7%AB%B6%E8%B5%B0%E9%A6%AC)",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "アイポッパー",
+      "language": "ja",
+      "categoryUrl": "https://ja.wikipedia.org/wiki/Category:日本調教の競走馬",
+      "articleUrl": "https://ja.wikipedia.org/wiki/%E3%82%A2%E3%82%A4%E3%83%9D%E3%83%83%E3%83%91%E3%83%BC",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "A.P. Indy",
+      "language": "en",
+      "categoryUrl": "https://en.wikipedia.org/wiki/Category:Racehorses_bred_in_Kentucky",
+      "articleUrl": "https://en.wikipedia.org/wiki/A.P._Indy",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "Abel Tasman (horse)",
+      "language": "en",
+      "categoryUrl": "https://en.wikipedia.org/wiki/Category:Racehorses_bred_in_Kentucky",
+      "articleUrl": "https://en.wikipedia.org/wiki/Abel_Tasman_(horse)",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "Accelerate (horse)",
+      "language": "en",
+      "categoryUrl": "https://en.wikipedia.org/wiki/Category:Racehorses_bred_in_Kentucky",
+      "articleUrl": "https://en.wikipedia.org/wiki/Accelerate_(horse)",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "Ack Ack (horse)",
+      "language": "en",
+      "categoryUrl": "https://en.wikipedia.org/wiki/Category:Racehorses_bred_in_Kentucky",
+      "articleUrl": "https://en.wikipedia.org/wiki/Ack_Ack_(horse)",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "Action This Day (horse)",
+      "language": "en",
+      "categoryUrl": "https://en.wikipedia.org/wiki/Category:Racehorses_bred_in_Kentucky",
+      "articleUrl": "https://en.wikipedia.org/wiki/Action_This_Day_(horse)",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "Admiral's Voyage",
+      "language": "en",
+      "categoryUrl": "https://en.wikipedia.org/wiki/Category:Racehorses_bred_in_Kentucky",
+      "articleUrl": "https://en.wikipedia.org/wiki/Admiral's_Voyage",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "Affectionately",
+      "language": "en",
+      "categoryUrl": "https://en.wikipedia.org/wiki/Category:Racehorses_bred_in_Kentucky",
+      "articleUrl": "https://en.wikipedia.org/wiki/Affectionately",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "Agnes Digital",
+      "language": "en",
+      "categoryUrl": "https://en.wikipedia.org/wiki/Category:Racehorses_bred_in_Kentucky",
+      "articleUrl": "https://en.wikipedia.org/wiki/Agnes_Digital",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "Agnes World",
+      "language": "en",
+      "categoryUrl": "https://en.wikipedia.org/wiki/Category:Racehorses_bred_in_Kentucky",
+      "articleUrl": "https://en.wikipedia.org/wiki/Agnes_World",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "Air Force Blue",
+      "language": "en",
+      "categoryUrl": "https://en.wikipedia.org/wiki/Category:Racehorses_bred_in_Kentucky",
+      "articleUrl": "https://en.wikipedia.org/wiki/Air_Force_Blue",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "Alkaased",
+      "language": "en",
+      "categoryUrl": "https://en.wikipedia.org/wiki/Category:Racehorses_bred_in_Kentucky",
+      "articleUrl": "https://en.wikipedia.org/wiki/Alkaased",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "Alleged (horse)",
+      "language": "en",
+      "categoryUrl": "https://en.wikipedia.org/wiki/Category:Racehorses_bred_in_Kentucky",
+      "articleUrl": "https://en.wikipedia.org/wiki/Alleged_(horse)",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "Allez France",
+      "language": "en",
+      "categoryUrl": "https://en.wikipedia.org/wiki/Category:Racehorses_bred_in_Kentucky",
+      "articleUrl": "https://en.wikipedia.org/wiki/Allez_France",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "Almahmoud",
+      "language": "en",
+      "categoryUrl": "https://en.wikipedia.org/wiki/Category:Racehorses_bred_in_Kentucky",
+      "articleUrl": "https://en.wikipedia.org/wiki/Almahmoud",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "Alydar",
+      "language": "en",
+      "categoryUrl": "https://en.wikipedia.org/wiki/Category:Racehorses_bred_in_Kentucky",
+      "articleUrl": "https://en.wikipedia.org/wiki/Alydar",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "Alysheba",
+      "language": "en",
+      "categoryUrl": "https://en.wikipedia.org/wiki/Category:Racehorses_bred_in_Kentucky",
+      "articleUrl": "https://en.wikipedia.org/wiki/Alysheba",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "Alzao",
+      "language": "en",
+      "categoryUrl": "https://en.wikipedia.org/wiki/Category:Racehorses_bred_in_Kentucky",
+      "articleUrl": "https://en.wikipedia.org/wiki/Alzao",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "American Pharoah",
+      "language": "en",
+      "categoryUrl": "https://en.wikipedia.org/wiki/Category:Racehorses_bred_in_Kentucky",
+      "articleUrl": "https://en.wikipedia.org/wiki/American_Pharoah",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "Animal Kingdom (horse)",
+      "language": "en",
+      "categoryUrl": "https://en.wikipedia.org/wiki/Category:Racehorses_bred_in_Kentucky",
+      "articleUrl": "https://en.wikipedia.org/wiki/Animal_Kingdom_(horse)",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "Arazi (horse)",
+      "language": "en",
+      "categoryUrl": "https://en.wikipedia.org/wiki/Category:Racehorses_bred_in_Kentucky",
+      "articleUrl": "https://en.wikipedia.org/wiki/Arazi_(horse)",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "Arcangues (horse)",
+      "language": "en",
+      "categoryUrl": "https://en.wikipedia.org/wiki/Category:Racehorses_bred_in_Kentucky",
+      "articleUrl": "https://en.wikipedia.org/wiki/Arcangues_(horse)",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "Arrogate",
+      "language": "en",
+      "categoryUrl": "https://en.wikipedia.org/wiki/Category:Racehorses_bred_in_Kentucky",
+      "articleUrl": "https://en.wikipedia.org/wiki/Arrogate",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "Azeri (horse)",
+      "language": "en",
+      "categoryUrl": "https://en.wikipedia.org/wiki/Category:Racehorses_bred_in_Kentucky",
+      "articleUrl": "https://en.wikipedia.org/wiki/Azeri_(horse)",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "Brian's Time",
+      "language": "en",
+      "categoryUrl": "https://en.wikipedia.org/wiki/Category:Racehorses_bred_in_Kentucky",
+      "articleUrl": "https://en.wikipedia.org/wiki/Brian's_Time",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    },
+    {
+      "title": "Bricks and Mortar",
+      "language": "en",
+      "categoryUrl": "https://en.wikipedia.org/wiki/Category:Racehorses_bred_in_Kentucky",
+      "articleUrl": "https://en.wikipedia.org/wiki/Bricks_and_Mortar",
+      "status": "pending_identity_revision_and_field_review",
+      "wikidataId": null,
+      "revision": null,
+      "fields": null
+    }
+  ]
+}
