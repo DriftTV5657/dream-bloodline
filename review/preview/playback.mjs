@@ -9,7 +9,7 @@ export function playbackPlan(career,speed=1){
  if(!SPEEDS.includes(speed)||!Array.isArray(career?.races))throw Error('Invalid playback');
  const scale=n=>speed===0?0:Math.round(n/speed);
  const frames=[];
- let g1=0,gradedWins=0,streak=0;const classicWins=new Set(),dirtWins=new Set(),completed=new Set();
+ let g1=0,gradedWins=0,streak=0;const classicWins=new Set(),dirtWins=new Set(),regionalWins=new Map(),completed=new Set();
  for(const [index,race] of career.races.entries()){
   const win=race.finish===1,firstG1=win&&race.grade==='G1'&&g1===0,firstGraded=win&&graded(race)&&gradedWins===0;
   if(win&&race.grade==='G1'){g1++;streak++;if(race.age===3)classicWins.add(race.name);}else streak=0;
@@ -17,6 +17,7 @@ export function playbackPlan(career,speed=1){
   if(win&&race.grade==='JpnI'&&race.age===3)dirtWins.add(race.name);
   const crowns=Object.entries(triples).filter(([k,names])=>!completed.has(k)&&names.every(n=>classicWins.has(n))&&(k!=='filly'||career.foal.sex==='F')).map(([k])=>k);
   if(!completed.has('dirt')&&['若駒ダート第一冠','若駒ダート優駿','若駒ダート王座'].every(n=>dirtWins.has(n)))crowns.push('dirt');
+  if(win&&race.age===3&&race.grade==='地方重賞'&&race.region){const won=regionalWins.get(race.region)||new Set();won.add(race.name);regionalWins.set(race.region,won);for(const [kind,names] of [['regional',['地区春季三冠','地区初夏三冠','地区秋季三冠']],['south-kanto',['南関東若駒杯','南関東若駒王座','南関東夏季優駿']]])if(!completed.has(kind)&&names.every(n=>won.has(n))&&(kind!=='south-kanto'||race.region==='south-kanto'))crowns.push(kind);}
   crowns.forEach(k=>completed.add(k));
   const add=(stage,ms,interactive=false,extra={})=>frames.push({index,stage,ms:scale(ms),interactive,...extra});
   if(!graded(race)||speed===0){add('result',260);continue;}
@@ -36,15 +37,15 @@ export function frameText(frame,race,foal){
  const surface=race.surface==='turf'?'芝':'ダート';
  switch(frame.stage){
  case 'blackout':return {title:'',sub:'',note:''};
- case 'preview':return {title:'次回予告',sub:race.grade+' — '+race.name,note:race.age+'歳 '+race.month+'月 / '+surface+race.distance+'m'};
+ case 'preview':return {title:'次回予告',sub:race.grade+' — '+(race.displayName||race.name),note:race.age+'歳 '+race.month+'月 / '+(race.track?race.track+(race.away?'（遠征）':'')+' / ':'')+surface+race.distance+'m'};
  case 'gate':return {title:'ゲートオープン',sub:'START',note:race.field+'頭立て / '+race.condition+'馬場'};
  case 'backstretch':return {title:'勝負の舞台',sub:foal.name,note:'主戦・騎乗 '+race.jockey+' / '+race.popularity+'番人気'};
  case 'cutin':return {title:'最後の直線へ',sub:foal.name,note:race.jockey+' 騎乗 / '+race.popularity+'番人気'};
  case 'finishline':return {title:'ゴール前',sub:'FINISH',note:'結果発表へ'};
  case 'push':return {title:'運命のゴールへ',sub:'PUSH',note:'ボタンで結果を表示（結果は変わりません）'};
- case 'result':return {title:race.finish===1?'優勝！':race.finish+'着',sub:race.name,note:race.grade+' / '+race.jockey+' / '+race.field+'頭立て'};
+ case 'result':return {title:race.finish===1?'優勝！':race.finish+'着',sub:race.displayName||race.name,note:race.grade+' / '+race.jockey+' / '+race.field+'頭立て'};
  case 'celebration':return {title:frame.milestone==='firstG1'?'初G1制覇！':frame.milestone==='firstGraded'?'初重賞制覇！':['G1','JpnI'].includes(race.grade)?race.grade+'制覇！':'重賞制覇！',sub:foal.name,note:race.grade+' '+race.name+(frame.g1?' / 通算G1 '+frame.g1+'勝':'')};
- case 'crown':return {title:frame.crown==='dirt'?'ダート三冠達成！':frame.crown==='filly'?'牝馬三冠達成！':'クラシック三冠達成！',sub:foal.name,note:'架空番組の3歳限定三冠競走をすべて制覇'};
+ case 'crown':return {title:frame.crown==='regional'?'地区三冠達成！':frame.crown==='south-kanto'?'南関東三冠達成！':frame.crown==='dirt'?'ダート三冠達成！':frame.crown==='filly'?'牝馬三冠達成！':'クラシック三冠達成！',sub:foal.name,note:'架空番組の3歳限定三冠競走をすべて制覇'};
  case 'streak':return {title:'G1 '+frame.streak+'連勝！',sub:foal.name,note:'連続出走したG1で勝利'};
  case 'legend':return {title:'G1 通算5勝達成！',sub:foal.name,note:'競走生活の節目'};
  case 'retirement':return {title:'お疲れさま、ありがとう。',sub:foal.name,note:frame.summary.retirementAge+'歳引退 / '+frame.summary.starts+'戦'+frame.summary.wins+'勝 / '+frame.summary.retirementReason};
