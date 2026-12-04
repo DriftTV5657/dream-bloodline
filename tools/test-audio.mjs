@@ -22,7 +22,7 @@ for(let i=0;i<1000;i++){
  const c=simulate(makeFoal(db,db.sires[i%db.sires.length].id,db.dams[(i*19)%db.dams.length].id,'音響試験'+i,'audio-'+i)),before=JSON.stringify(c);
  for(const speed of SPEEDS)for(const f of playbackPlan(c,speed)){
   const r=c.races[f.index],cue=audioCue(f,r,c.foal,speed);frames++;
-  if(speed===0||speed===8||!['G1','G2','G3'].includes(r.grade)){assert.deepEqual(cue,{music:null,effect:null,voice:null});silentFrames++;}
+  if(speed===0||speed===8||(!['G1','G2','G3'].includes(r.grade)&&f.stage!=='retirement')){assert.deepEqual(cue,{music:null,effect:null,voice:null});silentFrames++;}
   if(speed>=4)assert.equal(cue.voice,null);
   if(cue.voice)voiceFrames++;if(cue.music)musicFrames++;if(cue.effect)effectFrames++;
  }
@@ -30,3 +30,6 @@ for(let i=0;i<1000;i++){
 }
 assert(voiceFrames>0&&musicFrames>0&&effectFrames>0);
 console.log(JSON.stringify({audioCareers:1000,audioFrames:frames,silentFrames,voiceFrames,musicFrames,effectFrames,mockSpeechCalls:speeches,cleanupPassed:true}));
+
+for(const stage of ['crown','legend','streak','retirement']){const f={stage,crown:'classic',streak:2};const cue=audioCue(f,race,foal,1);assert(cue.effect&&cue.voice);assert.deepEqual(audioCue(f,race,foal,8),{music:null,effect:null,voice:null});}
+assert.equal(audioCue({stage:'retirement'},{...race,grade:'未勝利'},foal,1).music,'farewell');
