@@ -66,10 +66,14 @@ export function simulateCareer(foal,{seed=foal.seed,route="auto",allowLocal=true
  let h=initializeCondition({...foal,age:2,registry:"JRA",qualifyingEarnings:0,wins:0,g1Wins:0,gradedWins:0,hasG1Win:false,style:styles[Math.floor(rng()*4)],optimalDistance:Math.round((1000+foal.traits.stamina*24)/100)*100,observed:{},priorityEntries:[]});
  const observations={turf:[],dirt:[]},distances=[];
  let calendar=[],calendarKey="",plan=null;
+ let annualStarts=0,lastAge=2;
  const jockeys=[{id:"fictional-a",skill:75},{id:"fictional-b",skill:65}];
  for(let week=0;week<416&&!h.retired;week++){
   const age=2+Math.floor(week/52),w=week%52,month=Math.min(12,Math.floor(w*12/52)+1);
   h={...h,age};
+  if(age!==lastAge){annualStarts=0;lastAge=age;}
+  const local=h.registry==="NAR", limit=age===2?4:local?10:h.hasG1Win?5:6;
+  const rest=local?5:h.hasG1Win?9:7;
   const decline=maturity(h.growthType,age,month)<.83;
   const reason=retirementDecision(h,{declining:decline,breedingInterest:true});
   if(reason){h={...h,retired:true,retirementReason:reason};break;}
@@ -81,13 +85,14 @@ export function simulateCareer(foal,{seed=foal.seed,route="auto",allowLocal=true
   const key=age+":"+h.registry;
   if(key!==calendarKey){calendar=syntheticCalendar(age,h.registry);calendarKey=key;plan=null;}
   h=weeklyUpdate(h,h.injured||h.fatigue>35?"rest":h.fitness<85?"normal":"light");
-  if(h.injured||h.fatigue>=70){plan=null;continue;}
+  if(h.injured||h.fatigue>=70||annualStarts>=limit||(!local&&age>=4&&w>=26&&w<34)){plan=null;continue;}
+  if(h.lastRaceWeek!=null&&week-h.lastRaceWeek<rest){plan=null;continue;}
   if(!plan||plan.week<week){
    const available=calendar.filter(r=>r.week>=week&&r.week<=week+16&&classAllows(h,r)&&eligibility(h,r).eligible);
    const suited=available.filter(r=>Math.abs(r.distance-h.optimalDistance)<=600);
    const pool=suited.length?suited:available;
-   const p=planWithCondition(h,pool,week,{horizon:16});
-   const chosen=p.prep[0]??p.target;
+   const p=planWithCondition(h,pool,week,{horizon:16,minRest:rest});
+   const chosen=p.target;
    plan=chosen?pool.find(r=>r.id===chosen.id):null;
    if(!plan)continue;
   }
@@ -98,7 +103,7 @@ export function simulateCareer(foal,{seed=foal.seed,route="auto",allowLocal=true
   const out=simulateRace([h,...opponents(r,h,rng)],r,Math.floor(rng()*4294967296));
   const result=out.results.find(x=>x.id===h.id),win=result.finish===1,graded=r.level>=4,g1=r.level===6;
   const earnings=win?Math.max(1,Math.floor(r.level/2)+1):0;
-  h=afterRace(h,week,rng(),rng());
+  h=afterRace(h,week,rng(),rng());annualStarts++;
   h={...h,wins:h.wins+Number(win),gradedWins:h.gradedWins+Number(win&&graded),g1Wins:h.g1Wins+Number(win&&g1),hasG1Win:h.hasG1Win||win&&g1,qualifyingEarnings:h.qualifyingEarnings+earnings};
   const score=100*(r.capacity-result.finish)/(r.capacity-1);
   observations[r.surface].push(score);distances.push({distance:r.distance,score});
