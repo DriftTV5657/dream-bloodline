@@ -2,14 +2,26 @@
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>夢の産駒シミュレーター 開発プレビュー</title>
 <style>
 :root{color-scheme:light;font-family:system-ui,sans-serif;background:#edf2ed;color:#1c3025}*{box-sizing:border-box}body{margin:0}main{max-width:850px;margin:auto;padding:20px 14px 50px}header{border-radius:18px;background:#173c2b;color:white;padding:22px}h1{font-size:clamp(22px,5vw,34px);margin:8px 0}h2{font-size:19px}p{line-height:1.6}.muted{color:#4d6254;font-size:13px}.panel{background:white;border:1px solid #d7e0d8;border-radius:15px;margin-top:15px;padding:16px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}label{display:block;font-weight:bold;font-size:14px}input,select,button{font:inherit;border:1px solid #bccbc1;border-radius:8px;padding:10px;width:100%;min-width:0;margin:5px 0}button{background:#225c3d;color:white;border:none;cursor:pointer;font-weight:bold}button.secondary{background:#e7efe7;color:#204c33}button:disabled{opacity:.45;cursor:default}a{color:#245b3e;overflow-wrap:anywhere}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#edf3ec;padding:12px;border-radius:8px}.stat b{display:block;font-size:22px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}td,th{padding:8px;border-bottom:1px solid #ddd;text-align:left}tr.win{background:#f3ebcc}#error{color:#a61b29;white-space:pre-wrap}details{margin-top:10px}summary{cursor:pointer} @media(max-width:520px){.pair{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+
+#racePlayback[hidden]{display:none}#racePlayback{position:fixed;inset:0;z-index:50;background:#090d12;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:18px;overflow:auto}
+#racePlayback .play-shell{width:min(100%,680px);margin:auto;text-align:center}#racePlayback .play-stage{position:relative;isolation:isolate;overflow:hidden;min-height:240px;display:flex;flex-direction:column;justify-content:center;border:1px solid #394852;border-radius:14px;padding:22px;background:linear-gradient(145deg,#122a22,#131824)}
+#racePlayback h2{font-size:clamp(30px,8vw,66px);margin:12px 0;line-height:1.15;overflow-wrap:anywhere}#racePlayback .play-sub{font-size:clamp(20px,5vw,36px);font-weight:800;margin:8px 0;overflow-wrap:anywhere}#racePlayback .play-note{color:#d5dfdc;font-size:14px}
+#racePlayback .play-stage[data-stage="blackout"]{background:#000;border-color:#000}#racePlayback .play-stage[data-stage="preview"]{background:linear-gradient(140deg,#18191f,#303c48);border-color:#8897a2}
+#racePlayback .play-stage[data-stage="cutin"]{background:linear-gradient(125deg,#193827 15%,#244934 40%,#6c501f 100%)}#racePlayback .play-stage[data-stage="cutin"]::before{content:"";position:absolute;inset:-80%;z-index:-1;background:repeating-linear-gradient(120deg,transparent 0 25px,#ffffff12 26px 30px,transparent 31px 58px);animation:race-lines .7s ease-out both}
+#racePlayback .play-stage[data-stage="push"]{border-color:#b8974b;background:linear-gradient(150deg,#251c13,#4b361c)}#racePlayback .play-stage[data-win="true"]{border-color:#e1c36c;background:linear-gradient(145deg,#173d2a,#51401b)}#racePlayback .play-stage[data-win="true"] h2{color:#f6d986}
+#racePlayback .play-progress{height:6px;width:100%;margin:10px 0;accent-color:#d9bc65}#racePlayback .play-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}#racePlayback .play-actions button{background:#28343c}#racePlayback #racePush{background:linear-gradient(#e4c77e,#97743a);color:#17150d;font-size:24px;padding:16px;margin:14px 0;font-weight:900;border:2px solid #f6e0a5}
+#racePlayback #racePush[hidden]{display:none}#racePlayback .play-stage[data-stage="preview"] .play-sub,#racePlayback .play-stage[data-stage="cutin"] .play-sub{animation:race-enter .35s ease-out both}
+@keyframes race-lines{from{transform:translateX(-20%)}to{transform:translateX(20%)}}@keyframes race-enter{from{transform:translateX(20px);opacity:.3}to{transform:translateX(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){#racePlayback *{animation:none!important;scroll-behavior:auto!important}}
 </style></head><body><main><header><small>DEVELOPMENT PREVIEW / 非公開運用向け試作</small><h1>夢の産駒シミュレーター</h1><p>血統から、まだ見ぬ一頭へ。</p></header>
 <section class="panel"><p id="status" role="status">データを読み込み中…</p><p class="muted">能力・番組・騎手・戦績は架空のゲーム値。実馬の能力や実際の繁殖可否を示しません。血統未確認のデータを含みます。</p><p id="error" role="alert"></p>
 <div class="pair"><div><label for="sireQuery">父馬を検索</label><input id="sireQuery" placeholder="馬名で検索"><select id="sire" aria-label="父馬"></select><div id="sireSource" class="muted"></div></div><div><label for="damQuery">母馬を検索</label><input id="damQuery" placeholder="馬名で検索"><select id="dam" aria-label="母馬"></select><div id="damSource" class="muted"></div></div></div>
-<button id="shuffle" class="secondary" disabled>ランダム配合</button><label for="mode">おすすめ配合の方針</label><select id="mode"><option value="balanced">バランス</option><option value="turf">芝</option><option value="dirt">ダート</option><option value="speed">スピード</option><option value="stamina">スタミナ</option></select><button id="recommend" class="secondary" disabled>おすすめ配合シャッフル</button><p id="recommendInfo" class="muted" aria-live="polite"></p><label for="name">産駒名</label><input id="name" maxlength="40" placeholder="空欄なら自動命名"><button id="run" disabled>産駒を誕生させる</button>
+<button id="shuffle" class="secondary" disabled>ランダム配合</button><label for="mode">おすすめ配合の方針</label><select id="mode"><option value="balanced">バランス</option><option value="turf">芝</option><option value="dirt">ダート</option><option value="speed">スピード</option><option value="stamina">スタミナ</option></select><button id="recommend" class="secondary" disabled>おすすめ配合シャッフル</button><p id="recommendInfo" class="muted" aria-live="polite"></p><label for="name">産駒名</label><input id="name" maxlength="40" placeholder="空欄なら自動命名"><label for="raceSpeed">レース演出速度</label><select id="raceSpeed"><option value="1">x1（標準）</option><option value="2" selected>x2（早送り）</option><option value="4">x4（高速）</option><option value="0">演出なし</option></select><button id="run" disabled>産駒を誕生させる</button>
 <details><summary>データの出典・ライセンス</summary><p>Wikidata contributors — <a href="https://www.wikidata.org/wiki/Wikidata:Licensing">CC0</a>。各馬の出典は選択欄の下に表示。Wikipedia確認枠は項目別出典を表示し、手動入力枠は未確認と明示します。</p></details></section>
-<section class="panel"><h2>自家生産馬・繁殖登録</h2><p class="muted">引退した産駒を種牡馬・繁殖牝馬に登録できます。最大200頭。ブラウザ内の開発版専用セーブです。</p><p id="stableStatus" role="status"></p><div id="stableList"></div><button id="exportStable" class="secondary" disabled>繁殖データをバックアップ</button><label for="importStable">バックアップを読み込む</label><input id="importStable" type="file" accept=".json,application/json" disabled></section><section class="panel"><h2>実績コレクション</h2><p id="achievementStatus" role="status">読み込み中…</p><div id="achievementList" class="stats"></div><h2>殿堂入り — Hall of Fame</h2><p class="muted">G1勝利、重賞3勝以上、または通算10勝以上の産駒を上位30頭まで表示。G1勝利数・重賞勝利数・通算勝利数の順で評価します。</p><div id="hallList"></div><p id="collectionStatus" class="muted" role="status"></p><button id="exportCollection" class="secondary" disabled>実績・殿堂データをバックアップ</button><label for="importCollection">実績・殿堂バックアップを読み込む</label><input id="importCollection" type="file" accept=".json,application/json" disabled></section><section class="panel" id="result" hidden aria-live="polite"></section></main>
+<section class="panel"><h2>自家生産馬・繁殖登録</h2><p class="muted">引退した産駒を種牡馬・繁殖牝馬に登録できます。最大200頭。ブラウザ内の開発版専用セーブです。</p><p id="stableStatus" role="status"></p><div id="stableList"></div><button id="exportStable" class="secondary" disabled>繁殖データをバックアップ</button><label for="importStable">バックアップを読み込む</label><input id="importStable" type="file" accept=".json,application/json" disabled></section><section class="panel"><h2>実績コレクション</h2><p id="achievementStatus" role="status">読み込み中…</p><div id="achievementList" class="stats"></div><h2>殿堂入り — Hall of Fame</h2><p class="muted">G1勝利、重賞3勝以上、または通算10勝以上の産駒を上位30頭まで表示。G1勝利数・重賞勝利数・通算勝利数の順で評価します。</p><div id="hallList"></div><p id="collectionStatus" class="muted" role="status"></p><button id="exportCollection" class="secondary" disabled>実績・殿堂データをバックアップ</button><label for="importCollection">実績・殿堂バックアップを読み込む</label><input id="importCollection" type="file" accept=".json,application/json" disabled></section><section class="panel" id="result" hidden aria-live="polite"></section></main><div id="racePlayback" role="dialog" aria-modal="true" aria-label="競走生活の再生" hidden><div class="play-shell"><div id="raceCounter" aria-live="off"></div><progress class="play-progress" id="raceProgress" value="0" max="1" aria-label="競走生活の進行"></progress><div id="raceStage" class="play-stage" data-stage="blackout" aria-live="polite"><h2 id="raceTitle"></h2><p id="raceSub" class="play-sub"></p><p id="raceNote" class="play-note"></p></div><button id="racePush" hidden>PUSH — 結果を見る</button><div class="play-actions"><button id="raceSkipStage">次へ</button><button id="raceSkipAll">全演出をスキップ</button></div><p class="play-note">演出操作はシミュレーション結果に影響しません。</p></div></div>
 <script type="module">
 import {prepare,makeFoal,simulate,recommendPair,emptyStable,restoreStable,registerRetired,SAVE_KEY,STABLE_LIMIT,COLLECTION_KEY,COLLECTION_LIMIT,ACHIEVEMENTS,emptyCollection,collectionView,recordCareer} from './engine.mjs';
+import {playCareer,frameText} from './playback.mjs';
 const $=id=>document.getElementById(id);
 let db,base,stable=emptyStable(),stableHorses=[],saveBlocked=false,collection=emptyCollection(),collectionBlocked=false,view=null;
 const add=(el,tag,text,cls)=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;el.append(n);return n;};
@@ -53,6 +65,40 @@ function applyStable(next,restored){
  refreshStable();updateCollection();
 }
 
+
+let playing=false,skipPlayback=false,advance=null;
+function waitFrame(ms,interactive){
+ return new Promise(resolve=>{
+  let done=false;
+  const finish=()=>{if(done)return;done=true;clearTimeout(timer);advance=null;$('racePush').hidden=true;resolve();};
+  const timer=setTimeout(finish,ms);
+  advance=finish;$('racePush').hidden=!interactive;
+  if(interactive)$('racePush').focus();
+ });
+}
+function displayFrame(f,race,foal,total){
+ const t=frameText(f,race,foal);
+ $('raceCounter').textContent='第 '+(f.index+1)+' / '+total+' 戦　'+race.age+'歳 '+race.month+'月';
+ $('raceProgress').max=total;$('raceProgress').value=f.index+1;
+ $('raceStage').dataset.stage=f.stage;$('raceStage').dataset.win=String(f.stage==='result'&&race.finish===1&&['G1','G2','G3'].includes(race.grade));
+ $('raceTitle').textContent=t.title;$('raceSub').textContent=t.sub;$('raceNote').textContent=t.note;
+}
+async function presentCareer(c){
+ const speed=Number($('raceSpeed').value);
+ if(speed===0){render(c);return;}
+ if(playing)return;playing=true;skipPlayback=false;
+ const overlay=$('racePlayback'),main=document.querySelector('main');
+ const oldOverflow=document.body.style.overflow;
+ $('result').hidden=true;$('run').disabled=true;main.inert=true;document.body.style.overflow='hidden';overlay.hidden=false;$('raceSkipAll').focus();
+ try{await playCareer(c,{speed,display:(f,r,foal)=>displayFrame(f,r,foal,c.races.length),wait:waitFrame,shouldSkip:()=>skipPlayback});}
+ finally{overlay.hidden=true;main.inert=false;document.body.style.overflow=oldOverflow;playing=false;advance=null;$('run').disabled=!$('sire').value||!$('dam').value;$('run').focus();}
+ render(c);
+}
+$('racePush').addEventListener('click',()=>advance?.());
+$('raceSkipStage').addEventListener('click',()=>advance?.());
+$('raceSkipAll').addEventListener('click',()=>{skipPlayback=true;advance?.();});
+document.addEventListener('keydown',e=>{if(!playing)return;if(e.key==='Escape'){e.preventDefault();skipPlayback=true;advance?.();}if(e.key==='Tab'){const controls=[$('racePush'),$('raceSkipStage'),$('raceSkipAll')].filter(x=>!x.hidden);if(e.shiftKey&&document.activeElement===controls[0]){e.preventDefault();controls.at(-1).focus();}else if(!e.shiftKey&&document.activeElement===controls.at(-1)){e.preventDefault();controls[0].focus();}}});
+
 function render(c){const newly=saveCareer(c);const el=$('result');el.hidden=false;el.replaceChildren();if(newly.length)add(el,'p','実績解除！ '+newly.join('・'),'stat');add(el,'h2',c.foal.name+' '+(c.foal.sex==='M'?'牡':'牝'));add(el,'p',db.map.get(c.foal.sireId).name+' × '+db.map.get(c.foal.damId).name);const stats=add(el,'div','','stats');for(const [k,v] of [['戦績',c.summary.starts+'戦'+c.summary.wins+'勝'],['G1勝利',c.summary.gradedWins.G1],['G2勝利',c.summary.gradedWins.G2],['G3勝利',c.summary.gradedWins.G3],['主戦騎手',c.summary.mainJockey],['成長',c.foal.growth],['距離',c.foal.preferredDistance+'m']]){const x=add(stats,'div','','stat');add(x,'small',k);add(x,'b',String(v));}add(el,'p',c.summary.retirementAge+'歳引退：'+c.summary.retirementReason);const register=add(el,'button',c.foal.sex==='M'?'種牡馬として登録':'繁殖牝馬として登録');
  const msg=add(el,'p','','muted');register.disabled=saveBlocked||stable.entries.length>=STABLE_LIMIT||stable.entries.some(e=>e.sireId===c.foal.sireId&&e.damId===c.foal.damId&&e.seed===c.foal.seed);
  register.addEventListener('click',()=>{try{const before=new Set(view?.unlocked||[]),next=registerRetired(base,stable,c);applyStable(next.save,next);register.disabled=true;const unlocked=ACHIEVEMENTS.filter(x=>view?.unlocked.includes(x[0])&&!before.has(x[0])).map(x=>x[1]);msg.textContent='繁殖登録・保存完了：第'+next.horse.generation+'世代'+(unlocked.length?' / 実績解除：'+unlocked.join('・'):'');}catch(e){msg.textContent=e.message;}});
@@ -72,6 +118,6 @@ try{
  for(const w of ['sire','dam']){$(w+'Query').addEventListener('input',()=>fill(w,$(w).value));$(w).addEventListener('change',()=>{$('recommendInfo').textContent='';source($(w+'Source'),db.map.get($(w).value));});}
  $('shuffle').addEventListener('click',()=>{for(const w of ['sire','dam']){$(w+'Query').value='';const list=w==='sire'?db.sires:db.dams;fill(w,list[Math.floor(Math.random()*list.length)].id);}});
  $('recommend').addEventListener('click',()=>{try{const p=recommendPair(db,crypto.getRandomValues(new Uint32Array(2)).join('-'),$('mode').value);for(const w of ['sire','dam']){$(w+'Query').value='';fill(w,p[w+'Id']);}$('recommendInfo').textContent='ゲーム用評価 '+p.score+'点（上限100ではありません） / 血統 '+p.known+'/'+p.total+'枠。実際の繁殖推奨・遺伝リスクではありません。';$('error').textContent='';}catch(e){$('error').textContent=e.message;}});
- $('run').addEventListener('click',()=>{try{$('error').textContent='';const seed=crypto.getRandomValues(new Uint32Array(2)).join('-');render(simulate(makeFoal(db,$('sire').value,$('dam').value,$('name').value,seed)));}catch(e){$('error').textContent=e.message;}});
+ $('run').addEventListener('click',async()=>{try{if(playing)return;$('error').textContent='';const seed=crypto.getRandomValues(new Uint32Array(2)).join('-');await presentCareer(simulate(makeFoal(db,$('sire').value,$('dam').value,$('name').value,seed)));}catch(e){$('error').textContent=e.message;}});
 }catch(e){$('status').textContent='読み込み失敗';$('error').textContent=e.message;}
 </script></body></html>
