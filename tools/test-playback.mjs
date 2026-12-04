@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {prepare,makeFoal,simulate} from '../review/preview/engine.mjs';
 import {playbackPlan,playCareer,frameText,SPEEDS} from '../review/preview/playback.mjs';
 const db=prepare(JSON.parse(readFileSync('review/generated/unified-registry.json')),JSON.parse(readFileSync('review/generated/game-profiles.json')));
-let frames=0,graded=0,normal=0,skips=0,celebrations=0,firstG1=0,firstGraded=0;const milestones={crown:0,streak:0,legend:0,retirement:0};
+let frames=0,graded=0,normal=0,skips=0,celebrations=0,firstG1=0,firstGraded=0;const milestones={crown:0,streak:0,legend:0,retirement:0,dominant:0,hero:0};
 for(let i=0;i<1000;i++){
  const c=simulate(makeFoal(db,db.sires[i%db.sires.length].id,db.dams[(i*19)%db.dams.length].id,'演出試験'+i,'visual-'+i));
  const before=JSON.stringify(c);
@@ -18,7 +18,7 @@ for(let i=0;i<1000;i++){
     assert(speed!==0);assert(frameText(x,r,c.foal).title);
     if(speed===1)milestones[x.stage]++;
     if(x.stage==='retirement'){assert.equal(j,c.races.length-1);assert.deepEqual(x.summary,c.summary);}
-    else {assert.equal(r.finish,1);assert(['G1','JpnI','地方重賞'].includes(r.grade));}
+    else {assert.equal(r.finish,1);assert(x.stage==='dominant'?r.margin>=5:['G1','JpnI','地方重賞'].includes(r.grade));}
    }
    if(speed===1){for(const x of f.filter(x=>x.stage==='celebration')){celebrations++;if(x.milestone==='firstG1')firstG1++;if(x.milestone==='firstGraded')firstGraded++;assert.equal(r.finish,1);}}
    if(speed===8)assert(f.every(x=>x.ms<=275));
@@ -68,3 +68,9 @@ console.log(JSON.stringify({milestoneFixtures:'passed',classic:true,filly:true,n
 const dirt=fixture(['若駒ダート第一冠','若駒ダート優駿','若駒ダート王座'].map(n=>race(n,3,1,'JpnI')));assert.equal(playbackPlan(dirt).find(x=>x.stage==='crown').crown,'dirt');
 
 const regional=['地区春季三冠','地区初夏三冠','地区秋季三冠'].map(n=>({...race(n,3,1,'地方重賞'),region:'iwate'}));assert.equal(playbackPlan(fixture(regional)).find(x=>x.stage==='crown').crown,'regional');assert(!playbackPlan(fixture(regional.map((r,i)=>i===1?{...r,region:'saga'}:r))).some(x=>x.stage==='crown'));const sk=['南関東若駒杯','南関東若駒王座','南関東夏季優駿'].map(n=>({...race(n,3,1,'地方重賞'),region:'south-kanto'}));assert.equal(playbackPlan(fixture(sk)).find(x=>x.stage==='crown').crown,'south-kanto');
+
+for(const [kind,names] of [['spring',['春季開幕王座','春季長距離杯','初夏グランプリ']],['autumn',['秋季中距離王座','秋季国際杯','冬季グランプリ']]]){
+ const rs=names.map(n=>race(n,4));assert.equal(playbackPlan(fixture(rs)).find(x=>x.stage==='crown').crown,kind);
+ assert(!playbackPlan(fixture(rs.map((x,i)=>i===1?{...x,age:5}:x))).some(x=>x.stage==='crown'));
+}
+const world=fixture([{...race('海外杯',4),venue:'overseas',margin:5}]);assert(playbackPlan(world).some(x=>x.stage==='hero'&&x.kind==='world'));assert(playbackPlan(world).some(x=>x.stage==='dominant'));assert(!playbackPlan(fixture([{...world.races[0],finish:2}])).some(x=>['hero','dominant'].includes(x.stage)));
