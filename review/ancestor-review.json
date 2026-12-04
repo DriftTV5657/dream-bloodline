@@ -1,0 +1,252 @@
+{
+  "schemaVersion": 1,
+  "status": "review_only_not_for_publication",
+  "publicationApproved": false,
+  "checkedOn": "2026-12-04",
+  "license": "CC-BY-SA-4.0",
+  "additions": [
+    {
+      "id": "review-lady-angela-1944",
+      "name": "レディアンジェラ",
+      "english": "Lady Angela",
+      "sex": "F",
+      "birthYear": 1944,
+      "parentHints": {
+        "sire": "Hyperion",
+        "dam": "Sister Sarah"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Lady_Angela"
+      ],
+      "note": "Hyperion and Sister Sarah; foaled 1944"
+    },
+    {
+      "id": "review-selene-1919",
+      "name": "セレーネ",
+      "english": "Selene",
+      "sex": "F",
+      "birthYear": 1919,
+      "parentHints": {
+        "sire": "Chaucer",
+        "dam": "Serenissima"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Sickle_(horse)",
+        "https://en.wikipedia.org/wiki/Hyperion_(horse)"
+      ],
+      "note": "Sickle pedigree identifies the 1919 dam and her parents"
+    },
+    {
+      "id": "review-scapa-flow-1914",
+      "name": "スカパフロー",
+      "english": "Scapa Flow",
+      "sex": "F",
+      "birthYear": 1914,
+      "parentHints": {
+        "sire": "Chaucer",
+        "dam": "Anchora"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Fairway_(horse)",
+        "https://en.wikipedia.org/wiki/Fair_Isle_(horse)"
+      ],
+      "note": "British broodmare born 1914; not the American 1924 colt"
+    },
+    {
+      "id": "review-flower-bowl-1952",
+      "name": "フラワーボウル",
+      "english": "Flower Bowl",
+      "sex": "F",
+      "birthYear": 1952,
+      "parentHints": {
+        "sire": "Alibhai",
+        "dam": "Flower Bed"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Flower_Bowl_(horse)"
+      ],
+      "note": "Identity and parents; dam of Graustark and His Majesty"
+    },
+    {
+      "id": "review-bold-reasoning-1968",
+      "name": "ボールドリーズニング",
+      "english": "Bold Reasoning",
+      "sex": "M",
+      "birthYear": 1968,
+      "parentHints": {
+        "sire": "Boldnesian",
+        "dam": "Reason To Earn"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Bold_Reasoning"
+      ],
+      "note": "Identity and parents; sire of Seattle Slew"
+    },
+    {
+      "id": "review-my-charmer-1969",
+      "name": "マイチャーマー",
+      "english": "My Charmer",
+      "sex": "F",
+      "birthYear": 1969,
+      "parentHints": {
+        "sire": "Poker",
+        "dam": "Fair Charmer"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/My_Charmer"
+      ],
+      "note": "Identity and parents; dam of Seattle Slew"
+    },
+    {
+      "id": "review-ballade-1972",
+      "name": "バラード",
+      "english": "Ballade",
+      "sex": "F",
+      "birthYear": 1972,
+      "parentHints": {
+        "sire": "Herbager",
+        "dam": null
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Herbager",
+        "https://en.wikipedia.org/wiki/Glorious_Song"
+      ],
+      "note": "Birth year and sire; dam of Glorious Song and Devil's Bag"
+    },
+    {
+      "id": "review-princess-olivia-1995",
+      "name": "プリンセスオリビア",
+      "english": "Princess Olivia",
+      "sex": "F",
+      "birthYear": 1995,
+      "parentHints": {
+        "sire": "Lycius",
+        "dam": "Dance Image"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Cyberknife_(horse)",
+        "https://en.wikipedia.org/wiki/Flower_Alley"
+      ],
+      "note": "Birth year and parents in Cyberknife pedigree; dam of Flower Alley"
+    },
+    {
+      "id": "review-nothirdchance",
+      "name": "ノーサードチャンス",
+      "english": "Nothirdchance",
+      "sex": "F",
+      "birthYear": null,
+      "parentHints": {
+        "sire": "Blue Swords",
+        "dam": null
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Hail_To_Reason"
+      ],
+      "note": "Dam of Hail to Reason; birth year and maternal parent not established in selected source"
+    }
+  ],
+  "links": [
+    {
+      "child": "manual-nearctic-1954",
+      "side": "dam",
+      "parent": "review-lady-angela-1944",
+      "source": "https://en.wikipedia.org/wiki/Nearctic_(horse)"
+    },
+    {
+      "child": "review-lady-angela-1944",
+      "side": "sire",
+      "parent": "manual-hyperion-1930",
+      "source": "https://en.wikipedia.org/wiki/Lady_Angela"
+    },
+    {
+      "child": "manual-hyperion-1930",
+      "side": "dam",
+      "parent": "review-selene-1919",
+      "source": "https://en.wikipedia.org/wiki/Hyperion_(horse)"
+    },
+    {
+      "child": "manual-sickle-1924",
+      "side": "dam",
+      "parent": "review-selene-1919",
+      "source": "https://en.wikipedia.org/wiki/Sickle_(horse)"
+    },
+    {
+      "child": "manual-pharos-1920",
+      "side": "dam",
+      "parent": "review-scapa-flow-1914",
+      "source": "https://en.wikipedia.org/wiki/Pharos_(horse)"
+    },
+    {
+      "child": "manual-fairway-1925",
+      "side": "dam",
+      "parent": "review-scapa-flow-1914",
+      "source": "https://en.wikipedia.org/wiki/Fairway_(horse)"
+    },
+    {
+      "child": "manual-his-majesty-1968",
+      "side": "dam",
+      "parent": "review-flower-bowl-1952",
+      "source": "https://en.wikipedia.org/wiki/Flower_Bowl_(horse)"
+    },
+    {
+      "child": "manual-graustark-1963",
+      "side": "dam",
+      "parent": "review-flower-bowl-1952",
+      "source": "https://en.wikipedia.org/wiki/Flower_Bowl_(horse)"
+    },
+    {
+      "child": "review-flower-bowl-1952",
+      "side": "sire",
+      "parent": "wikidata-Q4725645",
+      "source": "https://en.wikipedia.org/wiki/Flower_Bowl_(horse)"
+    },
+    {
+      "child": "manual-seattle-slew-1974",
+      "side": "sire",
+      "parent": "review-bold-reasoning-1968",
+      "source": "https://en.wikipedia.org/wiki/Seattle_Slew"
+    },
+    {
+      "child": "manual-seattle-slew-1974",
+      "side": "dam",
+      "parent": "review-my-charmer-1969",
+      "source": "https://en.wikipedia.org/wiki/My_Charmer"
+    },
+    {
+      "child": "review-bold-reasoning-1968",
+      "side": "sire",
+      "parent": "wikidata-Q4939122",
+      "source": "https://en.wikipedia.org/wiki/Bold_Reasoning"
+    },
+    {
+      "child": "manual-devils-bag-1981",
+      "side": "dam",
+      "parent": "review-ballade-1972",
+      "source": "https://en.wikipedia.org/wiki/Herbager"
+    },
+    {
+      "child": "manual-glorious-song-1976",
+      "side": "dam",
+      "parent": "review-ballade-1972",
+      "source": "https://en.wikipedia.org/wiki/Glorious_Song"
+    },
+    {
+      "child": "manual-flower-alley-2002",
+      "side": "dam",
+      "parent": "review-princess-olivia-1995",
+      "source": "https://en.wikipedia.org/wiki/Flower_Alley"
+    },
+    {
+      "child": "manual-hail-to-reason-1958",
+      "side": "dam",
+      "parent": "review-nothirdchance",
+      "source": "https://en.wikipedia.org/wiki/Hail_To_Reason"
+    }
+  ],
+  "limitations": [
+    "Wikipedia page URLs checked; permanent revision IDs and upstream rights not independently established.",
+    "No direct JBIS data retrieved. Do not infer independent provenance of every Wikipedia assertion.",
+    "Unconfirmed parents and birth years remain unknown. Existing target identities are still draft records.",
+    "Princess Olivia links for Tosen Ra and Spielberg remain deferred because the retrieved Wikipedia article directly cites JBIS; seek independent evidence."
+  ]
+}
