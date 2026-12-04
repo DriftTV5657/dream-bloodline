@@ -18,10 +18,12 @@ for(let i=0;i<1000;i++){
  assert(d.titles.length<=3);assert.equal(paintCard(cv,d),cv);assert.equal(cv.width,CARD_WIDTH);assert.equal(cv.height,CARD_HEIGHT);assert(cv.labels.includes('架空のゲーム戦績・開発版'));
  const blob=await pngBlob(cv);assert.equal(blob.type,'image/png');
  const url=new URL(xIntent(d));assert.equal(url.origin,'https://twitter.com');assert.equal(url.pathname,'/intent/tweet');assert.equal(url.searchParams.get('text'),shareText(d));assert(shareText(d).includes('#夢の産駒シミュレーター'));
- assert.equal(JSON.stringify(c),before);cards++;texts++;
+ assert(Array.from(shareText(d)).length<=140);assert.equal(JSON.stringify(c),before);cards++;texts++;
  if(d.wins===0)winless++;if(d.g1+d.g2+d.g3>0)graded++;
 }
 assert(!/[\\/:*?"<>|]/.test(cardFilename({name:'悪い/名前?<>|'})));
+const long={...cardData(simulate(makeFoal(db,db.sires[0].id,db.dams[0].id,'長い名前'.repeat(10),'long')),db),name:'長'.repeat(40),sire:'父'.repeat(70),dam:'母'.repeat(70)};
+assert(Array.from(shareText(long)).length<=140);assert(shareText(long).includes('#夢の産駒シミュレーター'));
 await assert.rejects(pngBlob({toBlob(cb){cb(null);}}),/PNG生成失敗/);
 const html=readFileSync('review/preview/index.html','utf8');
 for(const token of ['showShareCard(el,c)','navigator.canShare','navigator.clipboard','xIntent(d)','share-card.mjs','PNG画像を保存'])assert(html.includes(token));
