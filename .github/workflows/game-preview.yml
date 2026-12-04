@@ -2,7 +2,7 @@ name: Development game preview integration
 on:
   push:
     branches: [wiki-discovery-run]
-    paths: ['.github/workflows/game-preview.yml','review/preview/**','tools/test-preview-engine.mjs','tools/test-playback.mjs','tools/test-audio.mjs','tools/test-share-card.mjs']
+    paths: ['.github/workflows/game-preview.yml','review/preview/**','tools/test-preview-engine.mjs','tools/test-playback.mjs','tools/test-audio.mjs','tools/test-share-card.mjs','tools/audit-registry-final.mjs']
 permissions:
   contents: read
 jobs:
@@ -20,6 +20,7 @@ jobs:
         run: |
           node tools/build-unified-registry.mjs
           node tools/build-game-profiles.mjs
+          node tools/audit-registry-final.mjs
           node tools/test-preview-engine.mjs
           node tools/test-playback.mjs
           node tools/test-audio.mjs
