@@ -37,8 +37,20 @@ try{
   await nav('result').click();await assertPage('result');
   await nav('breed').click();await assertPage('breed');
   await page.reload();await page.locator('#run:enabled').waitFor();await nav('stable').click();await assertPage('stable');assert.equal(await page.locator('.stable-row').count(),1);
-  assert.deepEqual(errors,[]);
-  console.log(JSON.stringify({width,navigation:true,png:true,saveRestore:true,overflow:false,pageErrors:errors.length}));
+  await nav('breed').click();await page.locator('#routeMode').selectOption('manual');await page.locator('#raceSpeed').selectOption('0');
+ // Fix the simulation seed for repeatable browser testing, while leaving browser APIs unchanged otherwise.
+ await page.evaluate(()=>{const original=crypto.getRandomValues.bind(crypto);crypto.getRandomValues=a=>a instanceof Uint32Array&&a.length===2?(a.set([123,456]),a):original(a);});
+ await page.locator('#run').click();
+ const dialog=page.locator('#routeDialog');await dialog.waitFor();
+ assert(await dialog.locator('#routeReport table tr').count()>=2);
+ assert(await dialog.locator('#routeChoice option').count()>=11);
+ await dialog.locator('#routeChoice').selectOption('dirt-mile');
+ assert((await dialog.locator('#routeTargets').textContent()).includes('春季ダート王座'));
+ await page.screenshot({path:'browser-review/'+width+'-route.png',fullPage:true});
+ await dialog.locator('#routeConfirm').click();await page.locator('#result canvas').waitFor();
+ await assertPage('result');assert((await page.locator('#result').textContent()).includes('ダート・マイル'));
+ assert.deepEqual(errors,[]);
+  console.log(JSON.stringify({width,navigation:true,manualRoute:true,png:true,saveRestore:true,overflow:false,pageErrors:errors.length}));
   await context.close();
  }
 }finally{await browser.close();}
