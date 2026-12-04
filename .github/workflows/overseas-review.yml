@@ -1,0 +1,33 @@
+name: Overseas candidate discovery (review only)
+on:
+  push:
+    branches: [wiki-discovery-run]
+    paths: ['.github/workflows/overseas-review.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  overseas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: wiki-discovery-review
+          run-id: 47278674545
+          github-token: ${{ github.token }}
+      - name: Collect supplemental candidates
+        run: node tools/discover-overseas-review.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wiki-overseas-review
+          path: wiki-overseas-review.json
+          if-no-files-found: error
+          retention-days: 30
