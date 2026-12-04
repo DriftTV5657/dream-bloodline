@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {prepare,makeFoal,simulate} from '../review/preview/engine.mjs';
 import {playbackPlan,playCareer,frameText,SPEEDS} from '../review/preview/playback.mjs';
 const db=prepare(JSON.parse(readFileSync('review/generated/unified-registry.json')),JSON.parse(readFileSync('review/generated/game-profiles.json')));
-let frames=0,graded=0,normal=0,skips=0,celebrations=0,firstG1=0,firstGraded=0;
+let frames=0,graded=0,normal=0,skips=0,celebrations=0,firstG1=0,firstGraded=0;const milestones={crown:0,streak:0,legend:0,retirement:0};
 for(let i=0;i<1000;i++){
  const c=simulate(makeFoal(db,db.sires[i%db.sires.length].id,db.dams[(i*19)%db.dams.length].id,'演出試験'+i,'visual-'+i));
  const before=JSON.stringify(c);
@@ -13,7 +13,13 @@ for(let i=0;i<1000;i++){
   for(const [j,r] of c.races.entries()){
    const f=p.filter(x=>x.index===j),g=['G1','G2','G3'].includes(r.grade);
    const expected=g&&speed!==0?['blackout','preview','gate',...(['G1','G2'].includes(r.grade)?['backstretch']:[]),'cutin','finishline','push','result',...(r.finish===1?['celebration']:[])]:['result'];
-   assert.deepEqual(f.map(x=>x.stage),expected);
+   assert.deepEqual(f.filter(x=>!Object.hasOwn(milestones,x.stage)).map(x=>x.stage),expected);
+   for(const x of f.filter(x=>Object.hasOwn(milestones,x.stage))){
+    assert(speed!==0);assert(frameText(x,r,c.foal).title);
+    if(speed===1)milestones[x.stage]++;
+    if(x.stage==='retirement'){assert.equal(j,c.races.length-1);assert.deepEqual(x.summary,c.summary);}
+    else {assert.equal(r.finish,1);assert.equal(r.grade,'G1');}
+   }
    if(speed===1){for(const x of f.filter(x=>x.stage==='celebration')){celebrations++;if(x.milestone==='firstG1')firstG1++;if(x.milestone==='firstGraded')firstGraded++;assert.equal(r.finish,1);}}
    if(speed===8)assert(f.every(x=>x.ms<=275));
    assert.equal(f.filter(x=>x.interactive).length,g&&speed!==0?1:0);
@@ -33,4 +39,28 @@ assert(celebrations>0&&firstG1>0&&firstGraded>0);
 const html=readFileSync('review/preview/index.html','utf8');
 for(const id of ['racePlayback','raceSpeed','racePush','raceSkipAll','raceSkipStage','raceProgress','raceGrade','quietMotion'])assert(html.includes('id="'+id+'"'));
 assert(html.includes('value="8"'));
-console.log(JSON.stringify({careers:1000,speedVariants:5000,celebrations,firstG1,firstGraded,frames,graded,normal,skips,resultsUnchanged:true}));
+console.log(JSON.stringify({careers:1000,speedVariants:5000,milestones,celebrations,firstG1,firstGraded,frames,graded,normal,skips,resultsUnchanged:true}));
+
+const race=(name,age=3,finish=1,grade='G1')=>({name,age,finish,grade,surface:'turf',month:4,distance:2000,jockey:'架空騎手',field:16,popularity:1});
+const fixture=races=>({foal:{name:'試験馬',sex:'F'},races,summary:{starts:races.length,wins:races.filter(x=>x.finish===1).length,retirementAge:3,retirementReason:'試験'}});
+const classic=['春のクラシック','若駒ダービー','秋のクラシック'];
+const filly=['春季牝馬クラシック','春季牝馬優駿','秋季牝馬クラシック'];
+for(const [names,type] of [[classic,'classic'],[filly,'filly']]){
+ const f=fixture(names.map(n=>race(n)));
+ const p=playbackPlan(f);
+ assert.equal(p.filter(x=>x.stage==='crown').length,1);
+ assert.equal(p.find(x=>x.stage==='crown').crown,type);
+ assert.deepEqual(p.filter(x=>x.stage==='streak').map(x=>x.streak),[2,3]);
+ assert.equal(p.at(-1).stage,'retirement');
+ assert(!playbackPlan(f,0).some(x=>x.stage!=='result'));
+ for(const invalid of [names.map((n,i)=>race(n,i===1?4:3)),names.map((n,i)=>race(n,3,i===1?2:1)),names.map((n,i)=>race(n,3,1,i===1?'G2':'G1'))])assert(!playbackPlan(fixture(invalid)).some(x=>x.stage==='crown'));
+}
+assert(!playbackPlan({...fixture(filly.map(n=>race(n))),foal:{name:'牡馬',sex:'M'}}).some(x=>x.stage==='crown'));
+const five=playbackPlan(fixture(Array.from({length:6},(_,i)=>race('G1試験'+i))));
+assert.equal(five.filter(x=>x.stage==='legend').length,1);
+assert.deepEqual(five.filter(x=>x.stage==='streak').map(x=>x.streak),[2,3,4,5,6]);
+const interrupted=playbackPlan(fixture([race('A'),race('B',3,2),race('C'),race('D')]));
+assert.deepEqual(interrupted.filter(x=>x.stage==='streak').map(x=>x.index),[3]);
+const normalEnd=playbackPlan(fixture([race('未勝利',3,2,'未勝利')]));
+assert.deepEqual(normalEnd.map(x=>x.stage),['result','retirement']);
+console.log(JSON.stringify({milestoneFixtures:'passed',classic:true,filly:true,negativeConditions:true,streakReset:true,fifthG1Once:true,normalRetirement:true}));
