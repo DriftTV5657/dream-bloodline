@@ -32,7 +32,7 @@ try{
   await page.screenshot({path:'browser-review/'+width+'-stable.png',fullPage:true});
   await page.getByRole('button',{name:'この馬を配合に使う'}).click();await assertPage('breed');
   assert(await page.evaluate(()=>['sire','dam'].some(id=>document.getElementById(id).value.startsWith('bred-'))));
-  await nav('collection').click();await assertPage('collection');assert.equal(await page.locator('.achievement-tile').count(),18);assert(await page.locator('.achievement-tile[data-unlocked=true]').count()>=2);
+  await nav('collection').click();await assertPage('collection');assert.equal(await page.locator('.achievement-tile').count(),27);assert(await page.locator('.achievement-tile[data-unlocked=true]').count()>=2);
   await page.screenshot({path:'browser-review/'+width+'-collection.png',fullPage:true});
   await nav('result').click();await assertPage('result');
   await nav('breed').click();await assertPage('breed');
@@ -51,7 +51,7 @@ try{
  await assertPage('result');assert((await page.locator('#result').textContent()).includes('ダート・マイル'));
  await nav('breed').click();await page.locator('#startChoice').selectOption('local');await page.locator('#regionChoice').selectOption('south-kanto');await page.locator('#run').click();await dialog.waitFor();
  assert((await dialog.locator('#routeReport').textContent()).includes('所属：地方'));
- assert.equal(await dialog.locator('#routeChoice option[value=classic]').count(),0);assert.equal(await dialog.locator('#routeChoice option[value=south-kanto-classic]').count(),1);assert((await dialog.locator('#routeReport').textContent()).includes('南関東'));
+ assert.equal(await dialog.locator('#routeChoice option[value=classic]').count(),0);assert.equal(await dialog.locator('#routeChoice option[value=world-dirt]').count(),1);assert.equal(await dialog.locator('#routeChoice option[value=south-kanto-classic]').count(),1);assert((await dialog.locator('#routeReport').textContent()).includes('南関東'));
  await dialog.locator('#routeChoice').selectOption('local-middle');await dialog.locator('#routeConfirm').click();
  await page.locator('#result canvas').waitFor();await assertPage('result');
  assert((await page.locator('#result').textContent()).includes('JpnI'));
