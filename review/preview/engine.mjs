@@ -195,3 +195,68 @@ export function registerRetired(base,save,career){
  if(JSON.stringify(replay)!==JSON.stringify(career))throw Error('Career replay mismatch');
  return {save:next,...restored,horse};
 }
+
+// Collection schema is independent of the stable/engine version; no career RNG changes.
+export const COLLECTION_KEY='dream-bloodline-dev-collection-v1';
+export const COLLECTION_LIMIT=5000;
+export const HALL_LIMIT=30;
+export const ACHIEVEMENTS=[
+ ['first-career','夢の第一歩','初めて産駒の競走生活を完了'],
+ ['first-win','はじめての栄光','産駒が初勝利'],
+ ['graded','重賞への扉','G1・G2・G3のいずれかに勝利'],
+ ['g1','頂点への到達','G1初勝利'],
+ ['five-g1','伝説の名馬','一頭でG1を5勝'],
+ ['ten-wins','勝利の軌跡','一頭で10勝'],
+ ['unbeaten','無敗の輝き','5戦以上して全勝'],
+ ['late-bloom','遅咲きの花','晩成タイプでG1勝利'],
+ ['long-career','走り続けた証','一頭で25戦以上'],
+ ['ten-careers','夢をつなぐ者','10頭の競走生活を完了'],
+ ['hundred-careers','百の夢','100頭の競走生活を完了'],
+ ['breeder','血統の始まり','初めて繁殖登録'],
+ ['second-generation','父母の夢の続きを','第2世代の産駒でG1勝利'],
+ ['five-generations','受け継がれる夢','第5世代の産駒を繁殖登録'],
+ ['dirt-g1','砂の王者','ダートG1に勝利'],
+ ['turf-g1','緑の王者','芝G1に勝利'],
+ ['winless','もうひとつの物語','未勝利で引退',true],
+ ['comeback','不屈の魂','故障を経験し20戦以上で引退',true],
+];
+export function emptyCollection(){return {schemaVersion:1,engineVersion:VERSION,records:[]};}
+const careerKey=f=>JSON.stringify([f.sireId,f.damId,f.seed]);
+const hallCompare=(a,b)=>b.g1-a.g1||b.graded-a.graded||b.wins-a.wins||a.starts-b.starts||a.order-b.order;
+function collectionRow(c,db,order){
+ const f=c.foal,g=c.summary.gradedWins;
+ return {key:careerKey(f),name:f.name,sire:db.map.get(f.sireId).name,dam:db.map.get(f.damId).name,sex:f.sex,starts:c.summary.starts,wins:c.summary.wins,g1:g.G1,graded:g.G1+g.G2+g.G3,growth:f.growth,generation:1+Math.max(db.map.get(f.sireId).generation||0,db.map.get(f.damId).generation||0),turfG1:c.races.some(x=>x.finish===1&&x.grade==='G1'&&x.surface==='turf'),dirtG1:c.races.some(x=>x.finish===1&&x.grade==='G1'&&x.surface==='dirt'),comeback:c.summary.injuryEvents>0&&c.summary.starts>=20,order};
+}
+export function collectionView(base,stable,collection){
+ if(!collection||collection.schemaVersion!==1||collection.engineVersion!==VERSION||!Array.isArray(collection.records)||collection.records.length>COLLECTION_LIMIT)throw Error('Unsupported collection save');
+ // Each recipe retains its own ancestry snapshot so stable backup replacement cannot corrupt history.
+ const seen=new Set(),rows=[],cache=new Map();
+ for(const [i,e] of collection.records.entries()){
+  if(!e||typeof e.name!=='string'||!e.name.trim()||e.name.length>40||typeof e.seed!=='string'||!e.seed||e.seed.length>128||typeof e.sireId!=='string'||typeof e.damId!=='string'||!Array.isArray(e.ancestry)||e.ancestry.length>STABLE_LIMIT)throw Error('Invalid collection recipe');
+  const ancestryKey=JSON.stringify(e.ancestry);
+  let db=cache.get(ancestryKey);
+  if(!db){db=e.ancestry.length?restoreStable(base,{...emptyStable(),entries:e.ancestry}).db:base;if(cache.size>=8)cache.delete(cache.keys().next().value);cache.set(ancestryKey,db);}
+  const c=simulate(makeFoal(db,e.sireId,e.damId,e.name,e.seed));
+  // Different local stable lineages can use the same bred-N IDs.
+  const row=collectionRow(c,db,i);row.key=JSON.stringify([e.sireId,e.damId,e.seed,e.ancestry]);
+  if(seen.has(row.key))throw Error('Duplicate collection career');seen.add(row.key);rows.push(row);
+ }
+ const owned=restoreStable(base,stable).horses;
+ const any=fn=>rows.some(fn),unlocked=new Set();
+ const checks={'first-career':rows.length>0,'first-win':any(x=>x.wins>0),graded:any(x=>x.graded>0),g1:any(x=>x.g1>0),'five-g1':any(x=>x.g1>=5),'ten-wins':any(x=>x.wins>=10),unbeaten:any(x=>x.starts>=5&&x.wins===x.starts),'late-bloom':any(x=>x.growth==='晩成'&&x.g1>0),'long-career':any(x=>x.starts>=25),'ten-careers':rows.length>=10,'hundred-careers':rows.length>=100,breeder:owned.length>0,'second-generation':any(x=>x.generation>=2&&x.g1>0),'five-generations':owned.some(x=>x.generation>=5),'dirt-g1':any(x=>x.dirtG1),'turf-g1':any(x=>x.turfG1),winless:any(x=>x.wins===0),comeback:any(x=>x.comeback)};
+ for(const [id] of ACHIEVEMENTS)if(checks[id])unlocked.add(id);
+ return {unlocked:[...unlocked],total:ACHIEVEMENTS.length,careers:rows.length,hall:rows.filter(x=>x.g1>0||x.graded>=3||x.wins>=10).sort(hallCompare).slice(0,HALL_LIMIT)};
+}
+export function recordCareer(base,stable,collection,career){
+ if(career?.version!==VERSION||!career.foal||!career.fictional)throw Error('Invalid career');
+ const f=career.foal,db=restoreStable(base,stable).db;
+ const replay=simulate(makeFoal(db,f.sireId,f.damId,f.name,f.seed));
+ if(JSON.stringify(replay)!==JSON.stringify(career))throw Error('Career replay mismatch');
+ const required=Math.max(...[f.sireId,f.damId].map(id=>/^bred-\d+$/.test(id)?Number(id.slice(5)):0));
+ const ancestry=stable.entries.slice(0,required);
+ const key=JSON.stringify([f.sireId,f.damId,f.seed,ancestry]);
+ if(collection.records.some(e=>JSON.stringify([e.sireId,e.damId,e.seed,e.ancestry])===key))return {collection,view:collectionView(base,stable,collection),added:false};
+ if(collection.records.length>=COLLECTION_LIMIT)throw Error('競走記録は最大5000頭です');
+ const next={...collection,records:[...collection.records,{name:f.name,sireId:f.sireId,damId:f.damId,seed:f.seed,ancestry}]};
+ return {collection:next,view:collectionView(base,stable,next),added:true};
+}
