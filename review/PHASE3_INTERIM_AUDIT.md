@@ -1,0 +1,8 @@
+# Phase 3 interim audit — 2026-12-04
+Verified GitHub Actions runs 47279273906 and 47279524334 both completed successfully. Candidate total 4,661 distinct keys (3,000 original + 1,661 supplemental). Wikidata field artifact 15814696491 was downloaded and inspected locally: all 2,976 requested entities received. Statement presence, not confirmation: sex 2,958 entities, birth 2,972, sire 2,694, dam 374, all four 362. Claims may be contradictory or unreferenced.
+## Provenance audit
+Original screening missed jbis.jp in addition to jbis.or.jp. Expanded pattern applied to downloaded references: direct JBIS flagged statements: sex 115, birth 224 (120 more than original), sire 31, dam 6. No automatic approvals were made by either version. Other source identifiers, indirect Wikipedia imports, and missing references are not independent-source evidence.
+Of statements with no direct JBIS match, explicit source URL or stated-in property candidates: sex 2, birth 79, sire 19, dam 1. These are candidates only; source contents and rights not reviewed. Most remaining referenced statements have indirect or other metadata.
+## Corrections and next run
+Corrected UK category to Category:Racehorses bred in the United Kingdom, and widened both source screening tools to include jbis.jp. Run 47280427589 started to collect UK supplement and obtain structured claims for overseas candidates. It also runs updated screening self-tests. Outputs are review-only artifacts. Existing production data remains five records; main and publication status untouched.
+References: https://en.wikipedia.org/wiki/Category:Racehorses_bred_in_the_United_Kingdom ; https://www.wikidata.org/wiki/Property:P25
