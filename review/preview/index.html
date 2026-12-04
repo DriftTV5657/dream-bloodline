@@ -31,6 +31,14 @@
 @keyframes race-title{from{transform:scale(.86);opacity:.3}to{transform:scale(1);opacity:1}}@keyframes race-reveal{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
 #racePlayback .play-stage[data-quiet="true"] *,#racePlayback .play-stage[data-quiet="true"]::before,#racePlayback .play-stage[data-quiet="true"]::after{animation:none!important;transition:none!important}
 @media(max-width:520px){#racePlayback .play-stage{min-height:245px;padding:14px}#racePlayback .race-grade{font-size:12px}}
+
+#racePlayback .play-stage[data-stage="crown"],#racePlayback .play-stage[data-stage="legend"]{--race-accent:#f5d48a;background:radial-gradient(ellipse at 50% 35%,#594320,#16141b 75%);border:3px double var(--race-accent)}
+#racePlayback .play-stage[data-stage="crown"]::before,#racePlayback .play-stage[data-stage="legend"]::before{content:"";position:absolute;inset:8px;border:1px solid #e2bf745c;z-index:-1;animation:race-reveal .65s ease-out both}
+#racePlayback .play-stage[data-stage="crown"] h2,#racePlayback .play-stage[data-stage="legend"] h2{font-size:clamp(28px,7vw,55px);color:#ffdf91;text-shadow:0 3px 12px #0009;animation:race-title .6s ease-out both}
+#racePlayback .play-stage[data-stage="streak"]{border:2px solid #c9a76c;background:linear-gradient(145deg,#3b2920,#1e2830)}
+#racePlayback .play-stage[data-stage="streak"] h2{color:#f1d48b}
+#racePlayback .play-stage[data-stage="retirement"]{background:linear-gradient(160deg,#3b3d49,#162a28);border-color:#adb7b1}
+#racePlayback .play-stage[data-stage="retirement"] h2{font-size:clamp(25px,6vw,42px);font-weight:600;line-height:1.5}
 </style></head><body><main><header><small>DEVELOPMENT PREVIEW / 非公開運用向け試作</small><h1>夢の産駒シミュレーター</h1><p>血統から、まだ見ぬ一頭へ。</p></header>
 <section class="panel"><p id="status" role="status">データを読み込み中…</p><p class="muted">能力・番組・騎手・戦績は架空のゲーム値。実馬の能力や実際の繁殖可否を示しません。血統未確認のデータを含みます。</p><p id="error" role="alert"></p>
 <div class="pair"><div><label for="sireQuery">父馬を検索</label><input id="sireQuery" placeholder="馬名で検索"><select id="sire" aria-label="父馬"></select><div id="sireSource" class="muted"></div></div><div><label for="damQuery">母馬を検索</label><input id="damQuery" placeholder="馬名で検索"><select id="dam" aria-label="母馬"></select><div id="damSource" class="muted"></div></div></div>
@@ -115,7 +123,7 @@ function displayFrame(f,race,foal,total){
  const t=frameText(f,race,foal);
  $('raceCounter').textContent='第 '+(f.index+1)+' / '+total+' 戦　'+race.age+'歳 '+race.month+'月';
  $('raceProgress').max=total;$('raceProgress').value=f.index+1;
- $('raceStage').dataset.grade=race.grade;$('raceGrade').textContent=['G1','G2','G3'].includes(race.grade)?race.grade:'';$('raceStage').dataset.stage=f.stage;$('raceStage').dataset.win=String(['result','celebration'].includes(f.stage)&&race.finish===1&&['G1','G2','G3'].includes(race.grade));
+ $('raceStage').dataset.grade=race.grade;$('raceGrade').textContent=f.stage==='retirement'?'LAST MEMORY':f.stage==='crown'?'TRIPLE CROWN':f.stage==='legend'?'CAREER MILESTONE':['G1','G2','G3'].includes(race.grade)?race.grade:'';$('raceStage').dataset.stage=f.stage;$('raceStage').dataset.win=String(['result','celebration'].includes(f.stage)&&race.finish===1&&['G1','G2','G3'].includes(race.grade));
  $('raceTitle').textContent=t.title;$('raceSub').textContent=t.sub;$('raceNote').textContent=t.note;
 }
 async function presentCareer(c){
