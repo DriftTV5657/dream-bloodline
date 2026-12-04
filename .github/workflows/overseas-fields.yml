@@ -1,0 +1,59 @@
+name: Overseas field review and UK correction
+on:
+  push:
+    branches: [wiki-discovery-run]
+    paths: ['.github/workflows/overseas-fields.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  fields:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: wiki-discovery-review
+          run-id: 47278674545
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: wiki-overseas-review
+          run-id: 47279524334
+          github-token: ${{ github.token }}
+      - name: Collect UK supplement and combine overseas candidates
+        run: |
+          node --input-type=module <<'JS'
+          import {discover} from './tools/discover-wiki-candidates.mjs';
+          import {readFileSync,writeFileSync,renameSync} from 'node:fs';
+          const domestic=JSON.parse(readFileSync('wiki-discovery-review.json'));
+          const overseas=JSON.parse(readFileSync('wiki-overseas-review.json'));
+          const uk=await discover({seeds:[['en','Category:Racehorses bred in the United Kingdom']],limit:350,maxRequests:40});
+          const excluded=new Set(domestic.candidates.map(c=>c.key));
+          const map=new Map(overseas.candidates.map(c=>[c.key,c]));
+          const before=map.size;
+          for(const c of uk.candidates)if(!excluded.has(c.key)&&!map.has(c.key))map.set(c.key,c);
+          const combined={...overseas,candidates:[...map.values()],uk:{found:uk.candidates.length,additional:map.size-before}};
+          console.log(JSON.stringify({uk:combined.uk,overseasTotal:map.size}));
+          renameSync('wiki-discovery-review.json','domestic-original.json');
+          writeFileSync('wiki-discovery-review.json',JSON.stringify(combined,null,2));
+          JS
+      - name: Verify screening and collect overseas statements
+        run: |
+          node tools/screen-wiki-sources.mjs --self-test
+          node tools/collect-wikidata-review.mjs --self-test
+          node tools/collect-wikidata-review.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: overseas-expanded-field-review
+          path: |
+            wiki-discovery-review.json
+            wikidata-review.json
+          if-no-files-found: error
+          retention-days: 30
