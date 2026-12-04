@@ -143,6 +143,321 @@
         "https://en.wikipedia.org/wiki/Hail_To_Reason"
       ],
       "note": "Dam of Hail to Reason; birth year and maternal parent not established in selected source"
+    },
+    {
+      "id": "review-understanding-1963",
+      "name": "アンダースタンディング",
+      "english": "Understanding",
+      "sex": "M",
+      "birthYear": 1963,
+      "parentHints": {
+        "sire": "Promised Land",
+        "dam": "Pretty Ways"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Sunday_Silence"
+      ],
+      "note": "Candidate from referenced Wikipedia pedigree/identity facts; upstream rights and exact revision pending."
+    },
+    {
+      "id": "review-mountain-flower-1964",
+      "name": "マウンテンフラワー",
+      "english": "Mountain Flower",
+      "sex": "F",
+      "birthYear": 1964,
+      "parentHints": {
+        "sire": "Montparnasse",
+        "dam": "Edelweiss"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Sunday_Silence"
+      ],
+      "note": "Candidate from referenced Wikipedia pedigree/identity facts; upstream rights and exact revision pending."
+    },
+    {
+      "id": "review-cosmic-bomb-1944",
+      "name": "コズミックボム",
+      "english": "Cosmic Bomb",
+      "sex": "M",
+      "birthYear": 1944,
+      "parentHints": {
+        "sire": "Pharamond",
+        "dam": "Banish Fear"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Cosmic_Bomb_(horse)"
+      ],
+      "note": "Candidate from referenced Wikipedia pedigree/identity facts; upstream rights and exact revision pending."
+    },
+    {
+      "id": "review-promised-land-1954",
+      "name": "プロミストランド",
+      "english": "Promised Land",
+      "sex": "M",
+      "birthYear": 1954,
+      "parentHints": {
+        "sire": "Palestinian",
+        "dam": "Mahmoudess"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Sunday_Silence"
+      ],
+      "note": "Candidate from referenced Wikipedia pedigree/identity facts; upstream rights and exact revision pending."
+    },
+    {
+      "id": "review-pretty-ways-1953",
+      "name": "プリティウェイズ",
+      "english": "Pretty Ways",
+      "sex": "F",
+      "birthYear": 1953,
+      "parentHints": {
+        "sire": "Stymie",
+        "dam": "Pretty Jo"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Sunday_Silence"
+      ],
+      "note": "Candidate from referenced Wikipedia pedigree/identity facts; upstream rights and exact revision pending."
+    },
+    {
+      "id": "review-montparnasse-1956",
+      "name": "モンパルナス",
+      "english": "Montparnasse",
+      "sex": "M",
+      "birthYear": 1956,
+      "parentHints": {
+        "sire": "Gulf Stream",
+        "dam": "Mignon"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Sunday_Silence"
+      ],
+      "note": "Candidate from referenced Wikipedia pedigree/identity facts; upstream rights and exact revision pending."
+    },
+    {
+      "id": "review-edelweiss-1959",
+      "name": "エーデルワイス",
+      "english": "Edelweiss",
+      "sex": "F",
+      "birthYear": 1959,
+      "parentHints": {
+        "sire": "Hillary",
+        "dam": "Dowager"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Sunday_Silence"
+      ],
+      "note": "Candidate from referenced Wikipedia pedigree/identity facts; upstream rights and exact revision pending."
+    },
+    {
+      "id": "review-raise-you-1946",
+      "name": "レイズユー",
+      "english": "Raise You",
+      "sex": "F",
+      "birthYear": 1946,
+      "parentHints": {
+        "sire": "Case Ace",
+        "dam": "Lady Glory"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Raise_a_Native"
+      ],
+      "note": "Candidate from referenced Wikipedia pedigree/identity facts; upstream rights and exact revision pending."
+    },
+    {
+      "id": "review-sequence-1946",
+      "name": "シークエンス",
+      "english": "Sequence",
+      "sex": "F",
+      "birthYear": 1946,
+      "parentHints": {
+        "sire": "Count Fleet",
+        "dam": "Miss Dogwood"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Gold_Digger_(horse)"
+      ],
+      "note": "Candidate from referenced Wikipedia pedigree/identity facts; upstream rights and exact revision pending."
+    },
+    {
+      "id": "review-prove-out-1969",
+      "name": "プロヴェ",
+      "english": "Prove Out",
+      "sex": "M",
+      "birthYear": 1969,
+      "parentHints": {
+        "sire": "Graustark",
+        "dam": "Equal Venture"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Prove_Out"
+      ],
+      "note": "Candidate from referenced Wikipedia pedigree/identity facts; upstream rights and exact revision pending."
+    },
+    {
+      "id": "review-santa-quilla-1970",
+      "name": "サンタキラ",
+      "english": "Santa Quilla",
+      "sex": "F",
+      "birthYear": 1970,
+      "parentHints": {
+        "sire": "Sanctus",
+        "dam": "Neriad"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Miesque"
+      ],
+      "note": "Candidate from referenced Wikipedia pedigree/identity facts; upstream rights and exact revision pending."
+    },
+    {
+      "id": "review-thong-1964",
+      "name": "ソング",
+      "english": "Thong",
+      "sex": "F",
+      "birthYear": 1964,
+      "parentHints": {
+        "sire": "Nantallah",
+        "dam": "Rough Shod"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Sadler's_Wells_(horse)"
+      ],
+      "note": "Candidate from referenced Wikipedia pedigree/identity facts; upstream rights and exact revision pending."
+    },
+    {
+      "id": "review-bramalea",
+      "name": "ブラマリー",
+      "english": "Bramalea",
+      "sex": "F",
+      "birthYear": null,
+      "parentHints": {
+        "sire": "Nashua",
+        "dam": "Rarelea"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Roberto_(horse)"
+      ],
+      "note": "Candidate from referenced Wikipedia pedigree/identity facts; upstream rights and exact revision pending."
+    },
+    {
+      "id": "review-rarelea",
+      "name": "レアレア",
+      "english": "Rarelea",
+      "sex": "F",
+      "birthYear": null,
+      "parentHints": {
+        "sire": "Bull Lea",
+        "dam": "Bleebok"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Roberto_(horse)"
+      ],
+      "note": "Candidate from referenced Wikipedia pedigree/identity facts; upstream rights and exact revision pending."
+    },
+    {
+      "id": "review-source-sucree",
+      "name": "ソーススクリー",
+      "english": "Source Sucree",
+      "sex": "F",
+      "birthYear": null,
+      "parentHints": {
+        "sire": "Admiral Drake",
+        "dam": "Lavendula"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Roberto_(horse)"
+      ],
+      "note": "Candidate from referenced Wikipedia pedigree/identity facts; upstream rights and exact revision pending."
+    },
+    {
+      "id": "review-south-ocean-1967",
+      "name": "サウスオーシャン",
+      "english": "South Ocean",
+      "sex": "F",
+      "birthYear": 1967,
+      "parentHints": {
+        "sire": "New Providence",
+        "dam": "Shining Sun"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/South_Ocean_(horse)"
+      ],
+      "note": "Candidate from referenced Wikipedia pedigree/identity facts; upstream rights and exact revision pending."
+    },
+    {
+      "id": "review-new-providence-1956",
+      "name": "ニュープロヴィデンス",
+      "english": "New Providence",
+      "sex": "M",
+      "birthYear": 1956,
+      "parentHints": {
+        "sire": "Bull Page",
+        "dam": "Fair Colleen"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/New_Providence_(horse)"
+      ],
+      "note": "Candidate from referenced Wikipedia pedigree/identity facts; upstream rights and exact revision pending."
+    },
+    {
+      "id": "review-shining-sun-1962",
+      "name": "シャイニングサン",
+      "english": "Shining Sun",
+      "sex": "F",
+      "birthYear": 1962,
+      "parentHints": {
+        "sire": "Chop Chop",
+        "dam": "Solar Display"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Storm_Bird"
+      ],
+      "note": "Candidate from referenced Wikipedia pedigree/identity facts; upstream rights and exact revision pending."
+    },
+    {
+      "id": "review-crimson-saint-1969",
+      "name": "クリムゾンセイント",
+      "english": "Crimson Saint",
+      "sex": "F",
+      "birthYear": 1969,
+      "parentHints": {
+        "sire": "Crimson Satan",
+        "dam": "Bolero Rose"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Terlingua_(horse)"
+      ],
+      "note": "Candidate from referenced Wikipedia pedigree/identity facts; upstream rights and exact revision pending."
+    },
+    {
+      "id": "review-crimson-satan-1959",
+      "name": "クリムゾンサタン",
+      "english": "Crimson Satan",
+      "sex": "M",
+      "birthYear": 1959,
+      "parentHints": {
+        "sire": "Spy Song",
+        "dam": "Papila"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Terlingua_(horse)"
+      ],
+      "note": "Candidate from referenced Wikipedia pedigree/identity facts; upstream rights and exact revision pending."
+    },
+    {
+      "id": "review-bolero-rose-1958",
+      "name": "ボレロローズ",
+      "english": "Bolero Rose",
+      "sex": "F",
+      "birthYear": 1958,
+      "parentHints": {
+        "sire": "Bolero",
+        "dam": "First Rose"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Terlingua_(horse)"
+      ],
+      "note": "Candidate from referenced Wikipedia pedigree/identity facts; upstream rights and exact revision pending."
     }
   ],
   "links": [
@@ -241,12 +556,163 @@
       "side": "dam",
       "parent": "review-nothirdchance",
       "source": "https://en.wikipedia.org/wiki/Hail_To_Reason"
+    },
+    {
+      "child": "manual-wishing-well-1975",
+      "side": "sire",
+      "parent": "review-understanding-1963",
+      "source": "https://en.wikipedia.org/wiki/Sunday_Silence"
+    },
+    {
+      "child": "manual-wishing-well-1975",
+      "side": "dam",
+      "parent": "review-mountain-flower-1964",
+      "source": "https://en.wikipedia.org/wiki/Sunday_Silence"
+    },
+    {
+      "child": "manual-cosmah-1953",
+      "side": "sire",
+      "parent": "review-cosmic-bomb-1944",
+      "source": "https://en.wikipedia.org/wiki/Cosmah"
+    },
+    {
+      "child": "review-understanding-1963",
+      "side": "sire",
+      "parent": "review-promised-land-1954",
+      "source": "https://en.wikipedia.org/wiki/Sunday_Silence"
+    },
+    {
+      "child": "review-understanding-1963",
+      "side": "dam",
+      "parent": "review-pretty-ways-1953",
+      "source": "https://en.wikipedia.org/wiki/Sunday_Silence"
+    },
+    {
+      "child": "review-mountain-flower-1964",
+      "side": "sire",
+      "parent": "review-montparnasse-1956",
+      "source": "https://en.wikipedia.org/wiki/Sunday_Silence"
+    },
+    {
+      "child": "review-mountain-flower-1964",
+      "side": "dam",
+      "parent": "review-edelweiss-1959",
+      "source": "https://en.wikipedia.org/wiki/Sunday_Silence"
+    },
+    {
+      "child": "manual-raise-a-native-1961",
+      "side": "dam",
+      "parent": "review-raise-you-1946",
+      "source": "https://en.wikipedia.org/wiki/Raise_a_Native"
+    },
+    {
+      "child": "manual-gold-digger-1962",
+      "side": "dam",
+      "parent": "review-sequence-1946",
+      "source": "https://en.wikipedia.org/wiki/Gold_Digger_(horse)"
+    },
+    {
+      "child": "review-sequence-1946",
+      "side": "sire",
+      "parent": "wikidata-Q2998880",
+      "source": "https://en.wikipedia.org/wiki/Gold_Digger_(horse)"
+    },
+    {
+      "child": "manual-monevassia-dam-1979",
+      "side": "sire",
+      "parent": "review-prove-out-1969",
+      "source": "https://en.wikipedia.org/wiki/Miesque"
+    },
+    {
+      "child": "manual-monevassia-dam-1979",
+      "side": "dam",
+      "parent": "review-santa-quilla-1970",
+      "source": "https://en.wikipedia.org/wiki/Miesque"
+    },
+    {
+      "child": "review-prove-out-1969",
+      "side": "sire",
+      "parent": "manual-graustark-1963",
+      "source": "https://en.wikipedia.org/wiki/Prove_Out"
+    },
+    {
+      "child": "manual-special-1969",
+      "side": "dam",
+      "parent": "review-thong-1964",
+      "source": "https://en.wikipedia.org/wiki/Sadler's_Wells_(horse)"
+    },
+    {
+      "child": "manual-roberto-1969",
+      "side": "dam",
+      "parent": "review-bramalea",
+      "source": "https://en.wikipedia.org/wiki/Roberto_(horse)"
+    },
+    {
+      "child": "review-bramalea",
+      "side": "sire",
+      "parent": "manual-nashua-1952",
+      "source": "https://en.wikipedia.org/wiki/Roberto_(horse)"
+    },
+    {
+      "child": "review-bramalea",
+      "side": "dam",
+      "parent": "review-rarelea",
+      "source": "https://en.wikipedia.org/wiki/Roberto_(horse)"
+    },
+    {
+      "child": "review-rarelea",
+      "side": "sire",
+      "parent": "wikidata-Q4996587",
+      "source": "https://en.wikipedia.org/wiki/Roberto_(horse)"
+    },
+    {
+      "child": "manual-turn-to-1951",
+      "side": "dam",
+      "parent": "review-source-sucree",
+      "source": "https://en.wikipedia.org/wiki/Roberto_(horse)"
+    },
+    {
+      "child": "manual-storm-bird-1978",
+      "side": "dam",
+      "parent": "review-south-ocean-1967",
+      "source": "https://en.wikipedia.org/wiki/South_Ocean_(horse)"
+    },
+    {
+      "child": "review-south-ocean-1967",
+      "side": "sire",
+      "parent": "review-new-providence-1956",
+      "source": "https://en.wikipedia.org/wiki/South_Ocean_(horse)"
+    },
+    {
+      "child": "review-south-ocean-1967",
+      "side": "dam",
+      "parent": "review-shining-sun-1962",
+      "source": "https://en.wikipedia.org/wiki/Storm_Bird"
+    },
+    {
+      "child": "manual-terlingua-1976",
+      "side": "dam",
+      "parent": "review-crimson-saint-1969",
+      "source": "https://en.wikipedia.org/wiki/Terlingua_(horse)"
+    },
+    {
+      "child": "review-crimson-saint-1969",
+      "side": "sire",
+      "parent": "review-crimson-satan-1959",
+      "source": "https://en.wikipedia.org/wiki/Terlingua_(horse)"
+    },
+    {
+      "child": "review-crimson-saint-1969",
+      "side": "dam",
+      "parent": "review-bolero-rose-1958",
+      "source": "https://en.wikipedia.org/wiki/Terlingua_(horse)"
     }
   ],
   "limitations": [
     "Wikipedia page URLs checked; permanent revision IDs and upstream rights not independently established.",
     "No direct JBIS data retrieved. Do not infer independent provenance of every Wikipedia assertion.",
     "Unconfirmed parents and birth years remain unknown. Existing target identities are still draft records.",
-    "Princess Olivia links for Tosen Ra and Spielberg remain deferred because the retrieved Wikipedia article directly cites JBIS; seek independent evidence."
+    "Princess Olivia links for Tosen Ra and Spielberg remain deferred because the retrieved Wikipedia article directly cites JBIS; seek independent evidence.",
+    "Sunday Silence pedigree is cited to Classic Winner: Sunday Silence (Chef-de-race), not its unrelated JBIS references; the Wishing Well article's JBIS-linked pedigree was excluded. Source-level review is provisional."
   ]
 }
