@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {prepare,makeFoal,simulate,pedigree,rng} from '../review/preview/engine.mjs';
+import {prepare,makeFoal,simulate,pedigree,rng,recommendPair,JOCKEYS} from '../review/preview/engine.mjs';
 const read=p=>JSON.parse(readFileSync(p,'utf8'));
 const reg=read('review/generated/unified-registry.json'),db=prepare(reg,read('review/generated/game-profiles.json'));
 assert.equal(db.map.size,3000);
@@ -12,6 +12,16 @@ assert.equal(p.complete,false);assert.equal(p.riskPercent,null);
 assert.throws(()=>makeFoal(db,dam.id,sire.id,'逆','seed'),/Invalid pairing/);
 const gelding=reg.horses.find(h=>h.sex==='G');assert.throws(()=>makeFoal(db,gelding.id,dam.id,'test','seed'),/Invalid pairing/);
 const r=rng('regression-v1');
+let recommendations=0,recommendationScore=0,randomScore=0;
+for(const mode of ['balanced','turf','dirt','speed','stamina'])for(let i=0;i<200;i++){
+ const p=recommendPair(db,i,mode);
+ assert.deepEqual(p,recommendPair(db,i,mode));
+ assert.equal(db.map.get(p.sireId).sex,'M');assert.equal(db.map.get(p.damId).sex,'F');
+ assert(!pedigree(db,p.sireId,p.damId).crosses.some(z=>Math.min(...z.sire)+Math.min(...z.dam)<=3));
+ assert(p.known<=p.total);assert(Number.isFinite(p.score));recommendations++;
+}
+assert.throws(()=>recommendPair(db,1,'invalid'),/Invalid/);
+let rides=0,changes=0,substitutions=0,permanent=0,stableCareers=0;
 let starts=0,wins=0,g1=0,injuries=0,maxStarts=0,unbeaten=0,winless=0,injuryEvents=0,injuredCareers=0;const routes={turf:0,dirt:0},gradeStarts={};
 for(let i=0;i<10000;i++){
  const a=db.sires[Math.floor(r()*db.sires.length)],b=db.dams[Math.floor(r()*db.dams.length)];
@@ -19,8 +29,13 @@ for(let i=0;i<10000;i++){
  assert.deepEqual(c,simulate(makeFoal(db,a.id,b.id,'試験'+i,String(i))));
  assert(c.fictional);assert(c.races.length>=1);assert.equal(c.races[0].grade,'新馬');
  assert.equal(c.summary.starts,c.races.length);assert.equal(c.summary.wins,c.races.filter(x=>x.finish===1).length);
- let prev=-Infinity,priorG1=false,winCount=0;const byYear={};
+ let prev=-Infinity,priorG1=false,winCount=0,priorRide=null,priorMain=null,localChanges=0,localTemp=0,localPermanent=0;const byYear={};
  for(const x of c.races){
+  assert(JOCKEYS.includes(x.jockey)&&JOCKEYS.includes(x.mainJockey));
+  if(priorRide&&x.jockey!==priorRide)localChanges++;
+  if(priorMain&&x.mainJockey!==priorMain){localPermanent++;assert.equal(x.rideReason,'主戦変更（成績を考慮）');}
+  if(x.jockey!==x.mainJockey){localTemp++;assert.equal(x.rideReason,'一時的な代打');assert(!priorRide||priorRide===priorMain);}
+  priorRide=x.jockey;priorMain=x.mainJockey;
   const t=x.age*12+x.month;assert(t-prev>=2);prev=t;
   byYear[x.age]=(byYear[x.age]||0)+1;assert(byYear[x.age]<=(x.age===2?4:6));gradeStarts[x.grade]=(gradeStarts[x.grade]||0)+1;
   assert(x.finish>=1&&x.finish<=x.field&&x.popularity>=1&&x.popularity<=x.field);
@@ -30,9 +45,11 @@ for(let i=0;i<10000;i++){
   if(x.name.includes('女王杯')||x.name.includes('牝馬'))assert.equal(f.sex,'F');
   if(x.finish===1){winCount++;if(x.grade==='G1')priorG1=true;}
  }
+ assert(localPermanent<=2);assert.equal(c.summary.permanentChanges,localPermanent);assert.equal(c.summary.temporaryRides,localTemp);assert.equal(c.summary.mainJockey,priorMain);rides+=c.races.length;changes+=localChanges;substitutions+=localTemp;permanent+=localPermanent;if(localChanges===0)stableCareers++;
  assert(c.summary.retirementAge<=(f.sex==='F'?6:7));
  for(const g of ['G1','G2','G3'])assert.equal(c.summary.gradedWins[g],c.races.filter(x=>x.grade===g&&x.finish===1).length);
  assert(Number.isInteger(c.summary.injuryEvents)&&c.summary.injuryEvents>=0);injuryEvents+=c.summary.injuryEvents;if(c.summary.injuryEvents>0)injuredCareers++;routes[c.races[0].surface]++;starts+=c.summary.starts;wins+=c.summary.wins;g1+=c.summary.gradedWins.G1;maxStarts=Math.max(maxStarts,c.summary.starts);if(c.summary.retirementReason.includes('故障'))injuries++;if(c.summary.wins===c.summary.starts)unbeaten++;if(c.summary.wins===0)winless++;
 }
 assert(injuries/10000>=.03&&injuries/10000<=.20,'Fictional injury retirement balance outside provisional target');
-console.log(JSON.stringify({injuryEvents,injuredCareers,routes,gradeStarts,careers:10000,starts,wins,g1,injuries,maxStarts,unbeaten,winless,meanStarts:starts/10000,winRate:wins/starts}));
+assert(changes/(rides-10000)<.18,'Too frequent jockey changes');
+console.log(JSON.stringify({recommendations,rides,changes,substitutions,permanent,stableCareers,jockeyContinuation:1-changes/(rides-10000),injuryEvents,injuredCareers,routes,gradeStarts,careers:10000,starts,wins,g1,injuries,maxStarts,unbeaten,winless,meanStarts:starts/10000,winRate:wins/starts}));
