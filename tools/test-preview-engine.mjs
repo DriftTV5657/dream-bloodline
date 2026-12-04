@@ -408,9 +408,9 @@ console.log(JSON.stringify({incidentPairs,goodDelays,poorDelays,goodSettles,poor
 const peakTypes=['早熟','早め','遅め','晩成'];
 for(const type of peakTypes){
  const p=growthProfile({...baseFoal,growth:type});
- assert.equal(growthAt(p,p.peak).effect,0);assert.equal(growthAt(p,p.peak).stage,'全盛期');
+ assert(growthAt(p,p.peak).effect===0);assert.equal(growthAt(p,p.peak).stage,'全盛期');
  assert(growthAt(p,p.peak-12).effect<0);
- assert.equal(growthAt(p,p.peak+p.plateau).effect,0);
+ assert(growthAt(p,p.peak+p.plateau).effect===0);
  assert(growthAt(p,p.peak+p.plateau+12).effect<0);
  assert.equal(growthAt(p,p.peak+p.plateau+12).stage,'衰え');
 }
