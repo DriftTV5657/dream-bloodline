@@ -1,0 +1,104 @@
+// Fictional simulation engine, no historical results or legacy data.
+export const VERSION='development-v1';
+export function rng(seed){let x=2166136261;for(const c of String(seed)){x^=c.codePointAt(0);x=Math.imul(x,16777619);}return ()=>{x+=0x6D2B79F5;let t=x;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296;};}
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const pick=(r,a)=>a[Math.floor(r()*a.length)];
+const fields=['speed','stamina','power','temperament','durability','turf','dirt','wet'];
+export function prepare(reg,profiles){
+ if(reg.status!=='development_only_not_for_publication'||profiles.status!=='fictional_draft_not_for_publication')throw Error('Development data required');
+ const map=new Map(reg.horses.map(h=>[h.id,h])),p=new Map(profiles.profiles.map(h=>[h.id,h]));
+ if(map.size!==reg.horses.length||p.size!==map.size||[...map.keys()].some(id=>!p.has(id)))throw Error('Registry/profile mismatch');
+ return {map,p,sires:reg.horses.filter(h=>h.simulationRole==='hypothetical_sire'),dams:reg.horses.filter(h=>h.simulationRole==='hypothetical_dam')};
+}
+export function pedigree(db,sireId,damId,depth=5){
+ if(!Number.isInteger(depth)||depth<1||depth>5)throw Error('Invalid depth');
+ const lists=[[],[]];
+ function visit(id,g,i,path){
+  if(!id||!db.map.has(id)||path.has(id))return;
+  lists[i].push({id,g});if(g>=depth)return;
+  const h=db.map.get(id),next=new Set([...path,id]);
+  visit(h.parents.sire,g+1,i,next);visit(h.parents.dam,g+1,i,next);
+ }
+ visit(sireId,1,0,new Set());visit(damId,1,1,new Set());
+ const crosses=[];
+ for(const id of new Set(lists[0].map(x=>x.id))){
+  const a=lists[0].filter(x=>x.id===id),b=lists[1].filter(x=>x.id===id);
+  if(b.length)crosses.push({id,name:db.map.get(id).name,sire:a.map(x=>x.g),dam:b.map(x=>x.g)});
+ }
+ const known=lists[0].length+lists[1].length,total=2**(depth+1)-2;
+ return {crosses,known,total,complete:known===total,riskPercent:null};
+}
+export function makeFoal(db,sireId,damId,name,seed){
+ if(db.map.get(sireId)?.simulationRole!=='hypothetical_sire'||db.map.get(damId)?.simulationRole!=='hypothetical_dam')throw Error('Invalid pairing');
+ const r=rng(seed+'|'+sireId+'|'+damId),a=db.p.get(sireId),b=db.p.get(damId);
+ const stats={};for(const k of fields)stats[k]=Math.round(clamp((a[k]+b[k])/2+(r()-.5)*24,25,100));
+ const n=String(name||'').trim().slice(0,40)||'夢の産駒';
+ const distance=clamp(Math.round(((a.preferredDistance+b.preferredDistance)/2+(r()-.5)*600)/200)*200,1000,3200);
+ return {name:n,sex:r()<.5?'M':'F',sireId,damId,seed:String(seed),stats,preferredDistance:distance,growth:pick(r,[a.growth,b.growth,'早熟','早め','遅め','晩成']),pedigree:pedigree(db,sireId,damId),origin:'fictional_gameplay'};
+}
+const gradeScore={新馬:0,未勝利:0,'1勝クラス':1,'2勝クラス':2,'3勝クラス':3,OP:4,G3:5,G2:6,G1:7};
+// Original fictional calendar: not the official racing programme.
+const calendar=[
+ {month:2,name:'冬季ダート杯',grade:'G3',surface:'dirt',distance:1800,min:4},
+ {month:3,name:'春風スプリント',grade:'G2',surface:'turf',distance:1200,min:4},
+ {month:4,name:'春のクラシック',grade:'G1',surface:'turf',distance:2000,min:3,max:3},
+ {month:4,name:'春季長距離杯',grade:'G1',surface:'turf',distance:3200,min:4},
+ {month:5,name:'若駒マイル杯',grade:'G1',surface:'turf',distance:1600,min:3,max:3},
+ {month:5,name:'春季女王杯',grade:'G1',surface:'turf',distance:1600,min:4,sex:'F'},
+ {month:6,name:'初夏グランプリ',grade:'G1',surface:'turf',distance:2200,min:3},
+ {month:6,name:'若駒ダービー',grade:'G1',surface:'turf',distance:2400,min:3,max:3},
+ {month:7,name:'夏季ダート王冠',grade:'G1',surface:'dirt',distance:2000,min:3},
+ {month:8,name:'夏の短距離杯',grade:'G3',surface:'turf',distance:1200,min:3},
+ {month:9,name:'秋季トライアル',grade:'G2',surface:'turf',distance:2400,min:3},
+ {month:10,name:'秋のクラシック',grade:'G1',surface:'turf',distance:3000,min:3,max:3},
+ {month:10,name:'秋季マイル杯',grade:'G1',surface:'turf',distance:1600,min:3},
+ {month:11,name:'秋季チャンピオン杯',grade:'G1',surface:'turf',distance:2000,min:3},
+ {month:11,name:'秋季女王杯',grade:'G1',surface:'turf',distance:2200,min:3,sex:'F'},
+ {month:12,name:'冬季グランプリ',grade:'G1',surface:'turf',distance:2500,min:3},
+ {month:12,name:'冬季ダート大賞',grade:'G1',surface:'dirt',distance:2000,min:3},
+ {month:12,name:'二歳王者決定戦',grade:'G1',surface:'turf',distance:1600,min:2,max:2},
+];
+export function simulate(foal){
+ const r=rng(foal.seed+'|career|'+foal.sireId+'|'+foal.damId),s=foal.stats;
+ let wins=0,level=0,highest=0,last=-100,fatigue=0,retire='年齢による引退',lastAge=2;
+ const races=[],debut=foal.growth==='早熟'?6:foal.growth==='早め'?7:foal.growth==='遅め'?9:11;
+ const maxAge=foal.sex==='F'?6:7;
+ const surface=s.turf>=s.dirt?'turf':'dirt';
+ const growthPeak={'早熟':3,'早め':4,'遅め':5,'晩成':6}[foal.growth];
+ outer:for(let age=2;age<=maxAge;age++){
+  let yearRaces=0;
+  for(let month=1;month<=12;month++){
+   lastAge=age;fatigue=Math.max(0,fatigue-12);
+   const t=age*12+month;
+   if(age===2&&month<debut||t-last<2||yearRaces>=6)continue;
+   if(r()<.16&&races.length)continue;
+   const grade=races.length===0?'新馬':wins===0?'未勝利':level<4?['','1勝クラス','2勝クラス','3勝クラス'][level]:highest>=7?'G1':level>=5?'G2':'G3';
+   let race=null;
+   if(level>=4){
+    const eligible=calendar.filter(c=>c.month===month&&age>=c.min&&(!c.max||age<=c.max)&&(!c.sex||c.sex===foal.sex)&&c.surface===surface&&Math.abs(c.distance-foal.preferredDistance)<=800&&gradeScore[c.grade]<=Math.max(level+2,highest)&&gradeScore[c.grade]>=Math.max(4,highest-1));
+    if(eligible.length)race=eligible.sort((a,b)=>Math.abs(a.distance-foal.preferredDistance)-Math.abs(b.distance-foal.preferredDistance))[0];
+    else if(highest>=7){if(age===maxAge&&month>=10)break;continue;}
+    else if(r()<.4)continue;
+   }
+   if(!race){
+    const g=level>=4?(highest>=6?'G2':highest>=5?'G3':'OP'):grade;
+    race={name:g+'競走',grade:g,surface,distance:age===2?Math.min(2000,foal.preferredDistance):foal.preferredDistance};
+   }
+   const field=12+Math.floor(r()*7),condition=pick(r,['良','稍重','重','不良']);
+   const ability=s.speed*.42+s.stamina*.23+s.power*.15+s[surface]*.2;
+   const perf=ability-Math.abs(age-growthPeak)*3-Math.abs(race.distance-foal.preferredDistance)/100-(condition==='良'?0:(100-s.wet)*.08)-fatigue*.2;
+   const difficulty=51+gradeScore[race.grade]*4;
+   const odds=clamp(.5+(perf-difficulty)/45,.04,.92);
+   const popularity=clamp(1+Math.floor((1-odds)*field),1,field);
+   const finish=r()<odds*.6?1:clamp(2+Math.floor(r()*Math.max(1,Math.round((1-odds)*field))),2,field);
+   if(finish===1){wins++;highest=Math.max(highest,gradeScore[race.grade]);level=Math.min(7,Math.max(level+1,gradeScore[race.grade]));}
+   races.push({age,month,name:race.name,grade:race.grade,surface:race.surface,distance:race.distance,condition,finish,field,popularity});
+   yearRaces++;last=t;fatigue+=18;
+   const injuryChance=(100-s.durability)*.00055+fatigue*.0004;
+   if(r()<injuryChance){retire='故障による引退（ゲーム内）';break outer;}
+   if(age>=4&&wins===0&&races.length>=12){retire='成績による引退';break outer;}
+  }
+ }
+ const g={G1:0,G2:0,G3:0};for(const x of races)if(x.finish===1&&x.grade in g)g[x.grade]++;
+ return {version:VERSION,foal,races,summary:{starts:races.length,wins,gradedWins:g,retirementAge:lastAge,retirementReason:retire},fictional:true};
+}
