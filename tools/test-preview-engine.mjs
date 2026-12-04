@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {prepare,makeFoal,simulate,pedigree,rng,recommendPair,JOCKEYS,LOCAL_JOCKEYS,emptyStable,restoreStable,registerRetired,STABLE_LIMIT,VERSION,LEGACY_VERSION,V5_VERSION,V6_VERSION,ROUTES,availableRoutes,juvenileReport,emptyCollection,collectionView,recordCareer,ACHIEVEMENTS,HALL_LIMIT} from '../review/preview/engine.mjs';
+import {prepare,makeFoal,simulate,pedigree,rng,recommendPair,JOCKEYS,LOCAL_JOCKEYS,emptyStable,restoreStable,registerRetired,STABLE_LIMIT,VERSION,LEGACY_VERSION,V5_VERSION,V6_VERSION,V7_VERSION,ROUTES,REGIONS,availableRoutes,juvenileReport,emptyCollection,collectionView,recordCareer,ACHIEVEMENTS,HALL_LIMIT} from '../review/preview/engine.mjs';
 const read=p=>JSON.parse(readFileSync(p,'utf8'));
 const reg=read('review/generated/unified-registry.json'),db=prepare(reg,read('review/generated/game-profiles.json'));
 assert.equal(db.map.size,3000);
@@ -144,7 +144,7 @@ for(let i=0;i<200;i++){
  const report=juvenileReport(f);
  if(new Set(report.races.map(x=>x.surface)).size===2)dualSurface++;
  if(report.retired)retiredBeforeDecision++;
- for(const route of ROUTES.filter(x=>!x.sex||x.sex===f.sex)){
+ for(const route of availableRoutes(f)){
   const c=simulate({...f,routeChoice:route.id});
   assert.deepEqual(c.races.filter(x=>x.age===2),report.races);
   if(!report.retired){if(!c.summary.transfers.length){assert.equal(c.summary.route,route.id);assert(c.races.filter(x=>x.age>=3).every(x=>x.surface===route.surface));}}
@@ -193,3 +193,35 @@ const lsave=registerRetired(db,emptyStable(),localCareer);assert.equal(lsave.sav
 const lcollection=recordCareer(db,emptyStable(),emptyCollection(),localCareer);assert.equal(lcollection.collection.records[0].startChoice,'local');assert.deepEqual(collectionView(db,emptyStable(),lcollection.collection),lcollection.view);
 const old6=simulate(makeFoal(db,sire.id,dam.id,'旧v6','old6',V6_VERSION,'dirt-mile'));assert.equal(old6.version,V6_VERSION);assert(!('startChoice' in old6.foal));
 console.log(JSON.stringify({localTrials:10000,localDebuts,demotions,comebacks,returns,localWinners,exchangeWins,localStarts,localGradeWins,localSave:true,v6Replay:true}));
+
+const regionalStats={};let regionalTrials=0,awayTrials=0,regionalCrownEntries=0;
+for(const region of REGIONS){
+ const stats={starts:0,homeStarts:0,awayStarts:0,tracks:new Set(),regionalStarts:0};
+ for(let i=0;i<200;i++){
+  const f=makeFoal(db,db.sires[i*7%db.sires.length].id,db.dams[i*11%db.dams.length].id,'地区試験'+i,region.id+'-'+i,VERSION,region.id==='south-kanto'?'south-kanto-classic':'regional-classic','local',region.id);
+  const c=simulate(f);assert.equal(c.summary.homeRegion,region.id);
+  assert.deepEqual(c.races.filter(x=>x.age===2),juvenileReport(f).races);
+  assert.equal(c.summary.awayStarts,c.races.filter(x=>x.away).length);
+  for(const x of c.races){
+   stats.starts++;if(x.venue==='local'){assert.equal(x.region,region.id);assert(region.tracks.includes(x.track));assert(region.distances.includes(x.distance));stats.homeStarts++;stats.tracks.add(x.track);}
+   if(x.away){assert.equal(x.venue,'exchange');assert.equal(x.affiliation,'local');assert.notEqual(x.region,region.id);stats.awayStarts++;}
+   if(x.name.startsWith('南関東')){assert.equal(region.id,'south-kanto');assert.equal(x.age,3);stats.regionalStarts++;}
+   if(['地区春季三冠','地区初夏三冠','地区秋季三冠'].includes(x.name)){assert.equal(x.age,3);assert.equal(x.region,region.id);stats.regionalStarts++;}
+  }regionalTrials++;
+ }
+ assert(stats.homeStarts>0&&stats.regionalStarts>0);assert.equal(stats.tracks.size,region.tracks.length);
+ awayTrials+=stats.awayStarts;regionalCrownEntries+=stats.regionalStarts;
+ regionalStats[region.id]={...stats,tracks:[...stats.tracks]};
+}
+assert(awayTrials>0);
+const regionFoal=makeFoal(db,sire.id,dam.id,'南関東試験','region-save',VERSION,'south-kanto-classic','local','south-kanto');
+const regionCareer=simulate(regionFoal),regionSave=registerRetired(db,emptyStable(),regionCareer);
+assert.equal(regionSave.save.entries[0].regionChoice,'south-kanto');assert.deepEqual(restoreStable(db,regionSave.save).horses[0].career,regionCareer.summary);
+const regionCollection=recordCareer(db,emptyStable(),emptyCollection(),regionCareer);assert.deepEqual(collectionView(db,emptyStable(),regionCollection.collection),regionCollection.view);
+assert.throws(()=>simulate({...regionFoal,regionChoice:'kochi'}),/Invalid route/);
+assert.throws(()=>simulate({...regionFoal,routeChoice:'auto',regionChoice:'unknown'}),/Invalid region/);
+const v7=simulate(makeFoal(db,sire.id,dam.id,'v7','legacy-v7',V7_VERSION,'local-middle','local'));
+assert.equal(v7.version,V7_VERSION);assert(!('regionChoice' in v7.foal));
+const v7save={schemaVersion:1,engineVersion:V7_VERSION,entries:[{id:'bred-1',name:v7.foal.name,sireId:sire.id,damId:dam.id,seed:v7.foal.seed,routeChoice:'local-middle',startChoice:'local'}]};
+assert.deepEqual(restoreStable(db,v7save).horses[0].career,v7.summary);
+console.log(JSON.stringify({regionalTrials,awayTrials,regionalCrownEntries,regionalStats,regionalSave:true,v7Replay:true}));
