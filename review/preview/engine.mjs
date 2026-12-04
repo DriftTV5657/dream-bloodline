@@ -502,7 +502,7 @@ function simulateV8(foal){
  let affiliation=initialAffiliation(foal),localWins=0,localStarts=0,centralWins=0,transferred=false,returned=false,transferPending=false;
  const origin=affiliation,transfers=[];const home=homeRegion(foal),homeData=regionById(home);if(!homeData)throw Error('Invalid region');
  const trackRng=rng(foal.seed+'|track|'+foal.sireId+'|'+foal.damId);
- const regionalEligible=x=>!x.region||x.region===home;
+ const regionalEligible=x=>(!x.region||x.region===home)&&(!['地区春季三冠','地区初夏三冠','地区秋季三冠','南関東若駒杯','南関東若駒王座','南関東夏季優駿'].includes(x.name)||Object.values(targets).includes(x.name));
  let awayStarts=0;
  const tr=rng(foal.seed+'|transfer|'+foal.sireId+'|'+foal.damId);
  const changeAffiliation=(to,age,month,reason)=>{
@@ -574,7 +574,7 @@ function simulateV8(foal){
     else if(jr()<.035){jockey=pick(jr,(affiliation==='local'?LOCAL_JOCKEYS:JOCKEYS).filter(j=>j!==mainJockey));temporaryRides++;rideReason='一時的な代打';}
    }
    consecutiveLosses=finish===1?0:consecutiveLosses+1;lastJockey=jockey;
-   races.push({age,month,name:race.name,grade:race.grade,surface:race.surface,distance:race.distance,condition,finish,field,popularity,jockey,mainJockey,rideReason,margin,final3f,affiliation,venue:race.venue||'central',track,region,homeRegion:affiliation==='local'?home:null,away});
+   races.push({age,month,name:race.name,grade:race.grade,surface:race.surface,distance:race.distance,condition,finish,field,popularity,jockey,mainJockey,rideReason,margin,final3f,affiliation,venue:race.venue||'central',track,region,homeRegion:affiliation==='local'?home:null,away,displayName:race.venue==='local'&&!race.name.startsWith('南関東')?homeData.label+' '+race.name:race.name});
    yearRaces++;if(affiliation==='local')localStarts++;last=t;fatigue+=18;
    const injuryChance=clamp((100-s.durability)*.00032+fatigue*.00014,.002,.06);
    if(r()<injuryChance){injuryEvents++;if(r()<.24){retire='故障による引退（ゲーム内）';break outer;}restUntil=t+3+Math.floor(r()*4);}
@@ -590,7 +590,7 @@ function simulateV8(foal){
 }
 
 export function simulate(foal){return foal.modelVersion===VERSION?simulateV8(foal):foal.modelVersion===V7_VERSION?simulateV7(foal):foal.modelVersion===V6_VERSION?simulateV6(foal):foal.modelVersion===V5_VERSION?simulateV5(foal):simulateV4(foal);}
-export function juvenileReport(foal){const c=simulate({...foal,routeChoice:'auto'}),races=c.races.filter(x=>x.age===2);return {races,retired:c.summary.retirementAge===2,recommended:[VERSION,V7_VERSION].includes(foal.modelVersion)&&initialAffiliation(foal)==='local'?localRoute(foal):recommendRoute(foal,races),affiliation:[VERSION,V7_VERSION].includes(foal.modelVersion)?initialAffiliation(foal):'central',region:foal.modelVersion===VERSION?homeRegion(foal):null,distance:foal.preferredDistance,growth:foal.growth};}
+export function juvenileReport(foal){const c=simulate({...foal,routeChoice:'auto'}),races=c.races.filter(x=>x.age===2);return {races,retired:c.summary.retirementAge===2,recommended:[VERSION,V7_VERSION].includes(foal.modelVersion)&&initialAffiliation(foal)==='local'?(foal.modelVersion===VERSION&&foal.growth!=='晩成'&&foal.preferredDistance>=1600&&foal.preferredDistance<=2200?'regional-classic':localRoute(foal)):recommendRoute(foal,races),affiliation:[VERSION,V7_VERSION].includes(foal.modelVersion)?initialAffiliation(foal):'central',region:foal.modelVersion===VERSION?homeRegion(foal):null,distance:foal.preferredDistance,growth:foal.growth};}
 // Local breeding stable. Save only recipes, reconstruct careers and inherited attributes.
 export const STABLE_LIMIT=200;
 export const SAVE_KEY='dream-bloodline-dev-stable-v1';
