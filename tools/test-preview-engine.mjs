@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {prepare,makeFoal,simulate,pedigree,rng,recommendPair,JOCKEYS,emptyStable,restoreStable,registerRetired,STABLE_LIMIT,VERSION,LEGACY_VERSION,emptyCollection,collectionView,recordCareer,ACHIEVEMENTS,HALL_LIMIT} from '../review/preview/engine.mjs';
+import {prepare,makeFoal,simulate,pedigree,rng,recommendPair,JOCKEYS,emptyStable,restoreStable,registerRetired,STABLE_LIMIT,VERSION,LEGACY_VERSION,V5_VERSION,ROUTES,juvenileReport,emptyCollection,collectionView,recordCareer,ACHIEVEMENTS,HALL_LIMIT} from '../review/preview/engine.mjs';
 const read=p=>JSON.parse(readFileSync(p,'utf8'));
 const reg=read('review/generated/unified-registry.json'),db=prepare(reg,read('review/generated/game-profiles.json'));
 assert.equal(db.map.size,3000);
@@ -36,7 +36,7 @@ for(let i=0;i<10000;i++){
   if(priorMain&&x.mainJockey!==priorMain){localPermanent++;assert.equal(x.rideReason,'主戦変更（成績を考慮）');}
   if(x.jockey!==x.mainJockey){localTemp++;assert.equal(x.rideReason,'一時的な代打');assert(!priorRide||priorRide===priorMain);}
   priorRide=x.jockey;priorMain=x.mainJockey;
-  const t=x.age*12+x.month;assert(t-prev>=2||(t-prev===1&&x.age===3&&x.name==='春季牝馬優駿'));prev=t;
+  const t=x.age*12+x.month;assert(t-prev>=2||(t-prev===1&&((x.age===3&&x.name==='春季牝馬優駿')||(x.age>=4&&c.summary.route==='autumn'&&['秋季国際杯','冬季グランプリ'].includes(x.name)))));prev=t;
   assert(Number.isFinite(x.margin)&&x.margin>=.1&&x.margin<=18);assert(Number.isFinite(x.final3f)&&x.final3f>=31&&x.final3f<=45);
   byYear[x.age]=(byYear[x.age]||0)+1;assert(byYear[x.age]<=(x.age===2?4:6));gradeStarts[x.grade]=(gradeStarts[x.grade]||0)+1;
   assert(x.finish>=1&&x.finish<=x.field&&x.popularity>=1&&x.popularity<=x.field);
@@ -48,6 +48,7 @@ for(let i=0;i<10000;i++){
  }
  assert(localPermanent<=2);assert.equal(c.summary.permanentChanges,localPermanent);assert.equal(c.summary.temporaryRides,localTemp);assert.equal(c.summary.mainJockey,priorMain);rides+=c.races.length;changes+=localChanges;substitutions+=localTemp;permanent+=localPermanent;if(localChanges===0)stableCareers++;
  const won=new Set(c.races.filter(x=>x.age===3&&x.grade==='G1'&&x.finish===1).map(x=>x.name));if(['春のクラシック','若駒ダービー','秋のクラシック'].every(x=>won.has(x)))crowns++;if(['春季牝馬クラシック','春季牝馬優駿','秋季牝馬クラシック'].every(x=>won.has(x)))fillyCrowns++;classicStarts+=c.races.filter(x=>x.age===3&&['春のクラシック','若駒ダービー','秋のクラシック','春季牝馬クラシック','春季牝馬優駿','秋季牝馬クラシック'].includes(x.name)).length;
+ if(c.summary.route){const route=ROUTES.find(x=>x.id===c.summary.route);assert(route);assert(c.races.filter(x=>x.age>=3).every(x=>x.surface===route.surface));}
  assert(c.summary.retirementAge<=(f.sex==='F'?6:7));
  for(const g of ['G1','G2','G3'])assert.equal(c.summary.gradedWins[g],c.races.filter(x=>x.grade===g&&x.finish===1).length);
  assert(Number.isInteger(c.summary.injuryEvents)&&c.summary.injuryEvents>=0);injuryEvents+=c.summary.injuryEvents;if(c.summary.injuryEvents>0)injuredCareers++;routes[c.races[0].surface]++;starts+=c.summary.starts;wins+=c.summary.wins;g1+=c.summary.gradedWins.G1;maxStarts=Math.max(maxStarts,c.summary.starts);if(c.summary.retirementReason.includes('故障'))injuries++;if(c.summary.wins===c.summary.starts)unbeaten++;if(c.summary.wins===0)winless++;
@@ -135,3 +136,34 @@ const updated=recordCareer(db,mixed.save,legacyCollection,newChild);
 assert.equal(updated.view.careers,2);assert.equal(recordCareer(db,mixed.save,updated.collection,oldChild).added,false);
 assert.deepEqual(collectionView(db,mixed.save,legacyCollection),before);
 console.log(JSON.stringify({legacyMigration:true,mixedVersionReplay:true,oldCareerPreserved:true}));
+
+let routeTrials=0,dualSurface=0,retiredBeforeDecision=0;
+const routeCounts={};
+for(let i=0;i<200;i++){
+ const f=makeFoal(db,db.sires[i*7%db.sires.length].id,db.dams[i*11%db.dams.length].id,'方針試験'+i,'route-'+i);
+ const report=juvenileReport(f);
+ if(new Set(report.races.map(x=>x.surface)).size===2)dualSurface++;
+ if(report.retired)retiredBeforeDecision++;
+ for(const route of ROUTES.filter(x=>!x.sex||x.sex===f.sex)){
+  const c=simulate({...f,routeChoice:route.id});
+  assert.deepEqual(c.races.filter(x=>x.age===2),report.races);
+  if(!report.retired){assert.equal(c.summary.route,route.id);assert(c.races.filter(x=>x.age>=3).every(x=>x.surface===route.surface));}
+  const targets=Object.values(route.targets).flatMap(x=>Object.values(x));
+  routeCounts[route.id]=(routeCounts[route.id]||0)+c.races.filter(x=>x.age>=3&&targets.includes(x.name)).length;
+  routeTrials++;
+ }
+ assert.throws(()=>simulate({...f,routeChoice:'not-a-route'}),/Invalid route/);
+}
+assert(Object.values(routeCounts).every(x=>x>0));
+const manual=simulate({...makeFoal(db,sire.id,dam.id,'手動路線','manual-route'),routeChoice:'dirt-mile'});
+const registered=registerRetired(db,emptyStable(),manual);
+assert.equal(registered.save.entries[0].routeChoice,'dirt-mile');
+assert.deepEqual(restoreStable(db,registered.save).horses[0].career,manual.summary);
+const manualCollection=recordCareer(db,emptyStable(),emptyCollection(),manual);
+assert.equal(manualCollection.collection.records[0].routeChoice,'dirt-mile');
+assert.deepEqual(collectionView(db,emptyStable(),manualCollection.collection),manualCollection.view);
+const prior=simulate(makeFoal(db,sire.id,dam.id,'v5','legacy-v5',V5_VERSION));
+assert.equal(prior.version,V5_VERSION);assert(!('routeChoice' in prior.foal));
+const priorStable={schemaVersion:1,engineVersion:V5_VERSION,entries:[{id:'bred-1',name:prior.foal.name,sireId:sire.id,damId:dam.id,seed:prior.foal.seed}]};
+assert.deepEqual(restoreStable(db,priorStable).horses[0].career,prior.summary);
+console.log(JSON.stringify({routeTrials,dualSurface,retiredBeforeDecision,routeCounts,manualRouteReplay:true,v5Replay:true}));
