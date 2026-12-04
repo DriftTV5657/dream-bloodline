@@ -49,15 +49,15 @@ try{
  await page.screenshot({path:'browser-review/'+width+'-route.png',fullPage:true});
  await dialog.locator('#routeConfirm').click();await page.locator('#result canvas').waitFor();
  await assertPage('result');assert((await page.locator('#result').textContent()).includes('ダート・マイル'));
- await nav('breed').click();await page.locator('#startChoice').selectOption('local');await page.locator('#run').click();await dialog.waitFor();
+ await nav('breed').click();await page.locator('#startChoice').selectOption('local');await page.locator('#regionChoice').selectOption('south-kanto');await page.locator('#run').click();await dialog.waitFor();
  assert((await dialog.locator('#routeReport').textContent()).includes('所属：地方'));
- assert.equal(await dialog.locator('#routeChoice option[value=classic]').count(),0);
+ assert.equal(await dialog.locator('#routeChoice option[value=classic]').count(),0);assert.equal(await dialog.locator('#routeChoice option[value=south-kanto-classic]').count(),1);assert((await dialog.locator('#routeReport').textContent()).includes('南関東'));
  await dialog.locator('#routeChoice').selectOption('local-middle');await dialog.locator('#routeConfirm').click();
  await page.locator('#result canvas').waitFor();await assertPage('result');
  assert((await page.locator('#result').textContent()).includes('JpnI'));
- assert((await page.locator('#result').textContent()).includes('地方・中長距離'));
+ assert((await page.locator('#result').textContent()).includes('地方・中長距離'));assert((await page.locator('#result').textContent()).includes('競馬場'));
  assert.deepEqual(errors,[]);
-  console.log(JSON.stringify({width,navigation:true,manualRoute:true,localRoute:true,png:true,saveRestore:true,overflow:false,pageErrors:errors.length}));
+  console.log(JSON.stringify({width,navigation:true,manualRoute:true,localRoute:true,regionSelection:true,png:true,saveRestore:true,overflow:false,pageErrors:errors.length}));
   await context.close();
  }
 }finally{await browser.close();}
