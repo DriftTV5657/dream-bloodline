@@ -6,7 +6,7 @@ if(original.status!=='candidates_only_not_for_game_release')throw Error('Invalid
 const prior=new Set(original.candidates.map(c=>c.key));
 const groups=[
  ['United States','Category:Racehorses bred in the United States',500],
- ['Great Britain','Category:Racehorses bred in Great Britain',350],
+ ['Great Britain','Category:Racehorses bred in the United Kingdom',350],
  ['Ireland','Category:Racehorses bred in Ireland',300],
  ['France','Category:Racehorses bred in France',300],
  ['Australia','Category:Racehorses bred in Australia',250],
