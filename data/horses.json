@@ -282,6 +282,108 @@
           "reviewedOn": "2026-12-04"
         }
       }
+    },
+    {
+      "id": "wiki-en-sunday-silence-1986",
+      "name": "サンデーサイレンス",
+      "sex": "M",
+      "birthYear": 1986,
+      "coat": null,
+      "sire": "ヘイロー",
+      "dam": "ウィッシングウェル",
+      "sources": {
+        "name": {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1388514435",
+          "license": "CC-BY-SA-4.0",
+          "review": "approved",
+          "independentOfJBIS": true,
+          "evidence": "English Wikipedia Early years and infobox; independently corroborated by National Museum of Racing and Hall of Fame https://www.racingmuseum.org/node/649 (name, year, parents, male champion). Coat omitted because registered and actual description differ. Revision ID from article footer; direct fixed-revision retrieval failed.",
+          "reviewedOn": "2026-12-04"
+        },
+        "sex": {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1388514435",
+          "license": "CC-BY-SA-4.0",
+          "review": "approved",
+          "independentOfJBIS": true,
+          "evidence": "English Wikipedia Early years and infobox; independently corroborated by National Museum of Racing and Hall of Fame https://www.racingmuseum.org/node/649 (name, year, parents, male champion). Coat omitted because registered and actual description differ. Revision ID from article footer; direct fixed-revision retrieval failed.",
+          "reviewedOn": "2026-12-04"
+        },
+        "birthYear": {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1388514435",
+          "license": "CC-BY-SA-4.0",
+          "review": "approved",
+          "independentOfJBIS": true,
+          "evidence": "English Wikipedia Early years and infobox; independently corroborated by National Museum of Racing and Hall of Fame https://www.racingmuseum.org/node/649 (name, year, parents, male champion). Coat omitted because registered and actual description differ. Revision ID from article footer; direct fixed-revision retrieval failed.",
+          "reviewedOn": "2026-12-04"
+        },
+        "sire": {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1388514435",
+          "license": "CC-BY-SA-4.0",
+          "review": "approved",
+          "independentOfJBIS": true,
+          "evidence": "English Wikipedia Early years and infobox; independently corroborated by National Museum of Racing and Hall of Fame https://www.racingmuseum.org/node/649 (name, year, parents, male champion). Coat omitted because registered and actual description differ. Revision ID from article footer; direct fixed-revision retrieval failed.",
+          "reviewedOn": "2026-12-04"
+        },
+        "dam": {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1388514435",
+          "license": "CC-BY-SA-4.0",
+          "review": "approved",
+          "independentOfJBIS": true,
+          "evidence": "English Wikipedia Early years and infobox; independently corroborated by National Museum of Racing and Hall of Fame https://www.racingmuseum.org/node/649 (name, year, parents, male champion). Coat omitted because registered and actual description differ. Revision ID from article footer; direct fixed-revision retrieval failed.",
+          "reviewedOn": "2026-12-04"
+        }
+      }
+    },
+    {
+      "id": "wiki-en-stay-gold-1994",
+      "name": "ステイゴールド",
+      "sex": "M",
+      "birthYear": 1994,
+      "coat": null,
+      "sire": "サンデーサイレンス",
+      "dam": "ゴールデンサッシュ",
+      "sources": {
+        "name": {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1387868072",
+          "license": "CC-BY-SA-4.0",
+          "review": "approved",
+          "independentOfJBIS": true,
+          "evidence": "English Wikipedia infobox, Background and Pedigree; pedigree reference 22 is Equineline, dated 2026-11-24. No racing stats taken. Exact Japanese coat category omitted; source database terms not independently audited. Revision ID from article footer; direct fixed-revision retrieval failed.",
+          "reviewedOn": "2026-12-04"
+        },
+        "sex": {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1387868072",
+          "license": "CC-BY-SA-4.0",
+          "review": "approved",
+          "independentOfJBIS": true,
+          "evidence": "English Wikipedia infobox, Background and Pedigree; pedigree reference 22 is Equineline, dated 2026-11-24. No racing stats taken. Exact Japanese coat category omitted; source database terms not independently audited. Revision ID from article footer; direct fixed-revision retrieval failed.",
+          "reviewedOn": "2026-12-04"
+        },
+        "birthYear": {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1387868072",
+          "license": "CC-BY-SA-4.0",
+          "review": "approved",
+          "independentOfJBIS": true,
+          "evidence": "English Wikipedia infobox, Background and Pedigree; pedigree reference 22 is Equineline, dated 2026-11-24. No racing stats taken. Exact Japanese coat category omitted; source database terms not independently audited. Revision ID from article footer; direct fixed-revision retrieval failed.",
+          "reviewedOn": "2026-12-04"
+        },
+        "sire": {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1387868072",
+          "license": "CC-BY-SA-4.0",
+          "review": "approved",
+          "independentOfJBIS": true,
+          "evidence": "English Wikipedia infobox, Background and Pedigree; pedigree reference 22 is Equineline, dated 2026-11-24. No racing stats taken. Exact Japanese coat category omitted; source database terms not independently audited. Revision ID from article footer; direct fixed-revision retrieval failed.",
+          "reviewedOn": "2026-12-04"
+        },
+        "dam": {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1387868072",
+          "license": "CC-BY-SA-4.0",
+          "review": "approved",
+          "independentOfJBIS": true,
+          "evidence": "English Wikipedia infobox, Background and Pedigree; pedigree reference 22 is Equineline, dated 2026-11-24. No racing stats taken. Exact Japanese coat category omitted; source database terms not independently audited. Revision ID from article footer; direct fixed-revision retrieval failed.",
+          "reviewedOn": "2026-12-04"
+        }
+      }
     }
   ]
 }
