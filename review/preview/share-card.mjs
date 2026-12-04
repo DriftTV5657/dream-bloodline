@@ -1,17 +1,17 @@
 // Original result-card artwork rendered locally; no external images or fonts.
 export const CARD_WIDTH=1200,CARD_HEIGHT=1200;
-const gradeRank={G1:3,G2:2,G3:1};
+const gradeRank={G1:3,G2:2,G3:1,JpnI:3,JpnII:2,JpnIII:1,地方重賞:1};
 export function cardData(c,db){
  const f=c.foal,s=c.summary,p=f.pedigree;
  const wins=c.races.filter(r=>r.finish===1&&gradeRank[r.grade]).sort((a,b)=>gradeRank[b.grade]-gradeRank[a.grade]);
  const counts=new Map();for(const r of wins){const key=r.grade+' '+r.name;counts.set(key,(counts.get(key)||0)+1);}
  const titles=[...counts].map(([name,n])=>name+(n>1?' ×'+n:''));
  const name=id=>db.map.get(id)?.name||'不明';
- return {name:f.name,sex:f.sex==='M'?'牡':'牝',sire:name(f.sireId),dam:name(f.damId),starts:s.starts,wins:s.wins,g1:s.gradedWins.G1,g2:s.gradedWins.G2,g3:s.gradedWins.G3,age:s.retirementAge,reason:s.retirementReason,growth:f.growth,distance:f.preferredDistance,surface:c.races.at(-1)?.surface==='dirt'?'ダート':'芝',jockey:s.mainJockey||'不明',titles:titles.slice(0,3),extraTitles:Math.max(0,titles.length-3),pedigree:p.known+'/'+p.total,complete:p.complete};
+ return {name:f.name,sex:f.sex==='M'?'牡':'牝',sire:name(f.sireId),dam:name(f.damId),starts:s.starts,wins:s.wins,g1:s.gradedWins.G1,g2:s.gradedWins.G2,g3:s.gradedWins.G3,jpn:s.jpnWins||{},affiliation:s.finalAffiliation==='local'?'地方':'中央',age:s.retirementAge,reason:s.retirementReason,growth:f.growth,distance:f.preferredDistance,surface:c.races.at(-1)?.surface==='dirt'?'ダート':'芝',jockey:s.mainJockey||'不明',titles:titles.slice(0,3),extraTitles:Math.max(0,titles.length-3),pedigree:p.known+'/'+p.total,complete:p.complete};
 }
 export function shareText(d){
  const trim=(s,n)=>Array.from(String(s)).slice(0,n).join('');
- const suffix='\n'+d.starts+'戦'+d.wins+'勝｜G1 '+d.g1+'勝・G2 '+d.g2+'勝・G3 '+d.g3+'勝\n'+d.age+'歳引退 / '+d.growth+'\n架空のゲーム戦績（開発版）\n#夢の産駒シミュレーター';
+ const suffix='\n'+d.starts+'戦'+d.wins+'勝｜G1 '+d.g1+'勝・G2 '+d.g2+'勝・G3 '+d.g3+'勝'+(d.jpn.JpnI?'・JpnI '+d.jpn.JpnI+'勝':'')+'\n'+d.age+'歳引退 / '+d.growth+'\n架空のゲーム戦績（開発版）\n#夢の産駒シミュレーター';
  let n=40,p=30,result;
  do{result=trim(d.name,n)+'（'+d.sex+'）\n父 '+trim(d.sire,p)+' × 母 '+trim(d.dam,p)+suffix;if(n>16)n--;else if(p>4)p--;else n--; }while(Array.from(result).length>140&&n>0);
  return result;
@@ -20,7 +20,7 @@ export function xIntent(d){const u=new URL('https://twitter.com/intent/tweet');u
 export function cardFilename(d){return 'dream-bloodline-'+String(d.name).replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').trim().slice(0,40)+'.png';}
 export function paintCard(canvas,d){
  canvas.width=CARD_WIDTH;canvas.height=CARD_HEIGHT;const g=canvas.getContext('2d');if(!g)throw Error('画像を生成できません');
- const gold=d.g1?'#f1d184':d.g2?'#c4d8f1':d.g3?'#9dd6bc':'#c5c9bb';
+ const gold=d.g1||d.jpn.JpnI?'#f1d184':d.g2?'#c4d8f1':d.g3?'#9dd6bc':'#c5c9bb';
  const font=(size,weight=500)=>weight+' '+size+'px "Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif';
  function text(s,x,y,w,size,color='#f7f5eb',weight=500,align='left'){
   s=String(s);g.textAlign=align;g.textBaseline='middle';g.fillStyle=color;g.font=font(size,weight);
@@ -43,8 +43,8 @@ export function paintCard(canvas,d){
  text('主な勝ち鞍',80,843,1040,27,gold,700);
  const titles=d.titles.length?d.titles:['重賞勝利なし'];titles.forEach((t,i)=>text(t,80,886+i*43,d.extraTitles&&i===2?730:1040,31,'#f1efe3',600));
  if(d.extraTitles)text('ほか '+d.extraTitles+'競走',1120,972,300,21,'#b9d4c8',500,'right');
- text(d.age+'歳引退 ｜ 主戦 '+d.jockey,80,1023,1040,28,'#e0ebe3',500);
- text('5代血統 '+d.pedigree+'枠'+(d.complete?'確認':'・未確認祖先あり'),80,1064,1040,24,'#b9d4c8');
+ text(d.age+'歳引退 ｜ '+d.affiliation+' ｜ 主戦 '+d.jockey,80,1023,1040,28,'#e0ebe3',500);
+ text('JpnI '+(d.jpn.JpnI||0)+'勝 / JpnII '+(d.jpn.JpnII||0)+'勝 / JpnIII '+(d.jpn.JpnIII||0)+'勝 / 地方重賞 '+(d.jpn.地方重賞||0)+'勝',80,1064,1040,24,'#b9d4c8');
  text('架空のゲーム戦績・開発版',600,1127,1050,24,gold,600,'center');
  return canvas;
 }
