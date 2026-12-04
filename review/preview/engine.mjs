@@ -1104,7 +1104,7 @@ export function raceDetailsV12(foal,race,condition,finish,field,margin,rr,style,
  const going=condition==='良'?0:condition==='稍重'?.12:condition==='重'?.25:.38;
  const front=style==='逃げ'||style==='先行';
  const closing=front?(pace==='ハイ'?.38:pace==='スロー'?-.18:0):(pace==='ハイ'?-.32:pace==='スロー'?.14:-.08);
- const laps=lengths.map((m,i)=>Math.round((base+going+(100-foal.stats.speed)*.017+(i===0?1.15:0)+(i<segments-3?(pace==='ハイ'?-.28:pace==='スロー'?.38:0)+(front?-.09:.10):closing-effect*.018)+(rr()-.5)*.65)*m/200*10));
+ const laps=lengths.map((m,i)=>Math.round(clamp(base+going+(100-foal.stats.speed)*.017+(i===0?1.15:0)+(i<segments-3?(pace==='ハイ'?-.28:pace==='スロー'?.38:0)+(front?-.09:.10):closing-effect*.018)+(rr()-.5)*.65,10,15)*m/200*10));
  const start=style==='逃げ'?1:style==='先行'?Math.ceil(field*.3):style==='差し'?Math.ceil(field*.65):Math.ceil(field*.9);
  const bound=n=>clamp(Math.round(n),1,field);
  const middle=bound(start+(front?(pace==='ハイ'?0:1):-(pace==='ハイ'?2:0))+(rr()-.5)*3);
