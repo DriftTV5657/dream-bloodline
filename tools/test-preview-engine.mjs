@@ -103,7 +103,7 @@ for(let i=0;i<150;i++){
 assert.equal(cv.careers,150);assert(cv.unlocked.includes('first-career'));assert(cv.unlocked.includes('first-win'));assert(cv.unlocked.includes('hundred-careers'));assert(cv.hall.length<=HALL_LIMIT);
 assert.deepEqual(cv,collectionView(db,emptyStable(),JSON.parse(JSON.stringify(collection))));
 const duplicate=recordCareer(db,emptyStable(),collection,lastCareer);assert.equal(duplicate.added,false);assert.equal(duplicate.view.careers,150);
-for(let i=1;i<cv.hall.length;i++){const a=cv.hall[i-1],b=cv.hall[i];assert((b.g1-a.g1||b.graded-a.graded||b.wins-a.wins||a.starts-b.starts||a.order-b.order)<=0);}
+for(let i=1;i<cv.hall.length;i++){const a=cv.hall[i-1],b=cv.hall[i];assert(((b.g1+(b.jpn1||0))-(a.g1+(a.jpn1||0))||b.graded-a.graded||b.wins-a.wins||a.starts-b.starts||a.order-b.order)<=0);}
 const parent=restored.horses[4],a=parent.sex==='M'?parent:sire,b=parent.sex==='F'?parent:dam;
 const descendant=simulate(makeFoal(restored.db,a.id,b.id,'六世代の記録','collection-descendant'));
 const savedDescendant=recordCareer(db,stable,collection,descendant);
