@@ -7,8 +7,8 @@ export function normalizeAudio(x){
 const isGraded=r=>['G1','G2','G3','JpnI','JpnII','JpnIII','地方重賞'].includes(r.grade);
 export function audioCue(frame,race,foal,speed=1){
  if((!isGraded(race)&&frame.stage!=='retirement')||speed===0||speed===8)return {music:null,effect:null,voice:null};
- const text={preview:race.grade+'、'+race.name+'。',gate:'スタートしました！',backstretch:foal.name+'、勝負の舞台へ。',cutin:'最後の直線！ '+foal.name+'！',finishline:'ゴールイン！',result:foal.name+'、'+(race.finish===1?'優勝！':race.finish+'着。'),celebration:frame.milestone==='firstG1'?'初のG1制覇！':frame.milestone==='firstGraded'?'初重賞制覇！':'重賞制覇！'};
- Object.assign(text,{crown:frame.crown==='dirt'?'ダート三冠達成！':frame.crown==='filly'?'牝馬三冠達成！':'クラシック三冠達成！',streak:'G1 '+frame.streak+'連勝！',legend:'G1 通算5勝達成！',retirement:foal.name+'、お疲れさまでした。'});
+ const text={preview:race.grade+'、'+(race.displayName||race.name)+'。',gate:'スタートしました！',backstretch:foal.name+'、勝負の舞台へ。',cutin:'最後の直線！ '+foal.name+'！',finishline:'ゴールイン！',result:foal.name+'、'+(race.finish===1?'優勝！':race.finish+'着。'),celebration:frame.milestone==='firstG1'?'初のG1制覇！':frame.milestone==='firstGraded'?'初重賞制覇！':'重賞制覇！'};
+ Object.assign(text,{crown:frame.crown==='regional'?'地区三冠達成！':frame.crown==='south-kanto'?'南関東三冠達成！':frame.crown==='dirt'?'ダート三冠達成！':frame.crown==='filly'?'牝馬三冠達成！':'クラシック三冠達成！',streak:'G1 '+frame.streak+'連勝！',legend:'G1 通算5勝達成！',retirement:foal.name+'、お疲れさまでした。'});
  const effects={crown:'crown',streak:'streak',legend:'crown',retirement:'farewell',preview:'opening',gate:'gate',backstretch:'hoof',cutin:'sweep',finishline:'finish',push:'ready',result:race.finish===1?'win':'result',celebration:'fanfare'};
  const music=frame.stage==='preview'?'race':['celebration','crown','legend'].includes(frame.stage)?'victory':frame.stage==='retirement'?'farewell':null;
  return {music:speed<=2?music:null,effect:effects[frame.stage]||null,voice:speed===1?text[frame.stage]||null:speed===2&&['preview','result','celebration','crown','streak','legend','retirement'].includes(frame.stage)?text[frame.stage]:null};
