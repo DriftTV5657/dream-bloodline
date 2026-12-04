@@ -1,0 +1,47 @@
+name: Wikipedia candidate discovery (review only)
+on:
+  push:
+    branches: [wiki-discovery-run]
+    paths:
+      - '.github/workflows/wiki-discovery.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run offline tests
+        run: |
+          node tools/discover-wiki-candidates.mjs --self-test
+          node tools/screen-wiki-sources.mjs --self-test
+          node tools/validate-wiki-data.mjs --self-test
+          node tools/validate-wiki-data.mjs
+      - name: Collect candidates (no production writes)
+        run: |
+          node tools/discover-wiki-candidates.mjs 3000
+          node -e "const d=require('./wiki-discovery-review.json'); console.log('Candidate count:',d.candidates.length,'Truncated:',d.truncated)"
+      - name: Save review queue
+        uses: actions/upload-artifact@v4
+        with:
+          name: wiki-discovery-review
+          path: wiki-discovery-review.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Screen first 50 articles
+        run: node tools/screen-wiki-sources.mjs 0 50
+      - name: Save screening results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wiki-source-screen-first-batch
+          path: wiki-source-screen-0.json
+          if-no-files-found: ignore
+          retention-days: 7
