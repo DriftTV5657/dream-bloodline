@@ -75,7 +75,7 @@ export function simulate(foal){
    const grade=races.length===0?'新馬':wins===0?'未勝利':level<4?['','1勝クラス','2勝クラス','3勝クラス'][level]:highest>=7?'G1':level>=5?'G2':'G3';
    let race=null;
    if(level>=4){
-    const eligible=calendar.filter(c=>c.month===month&&age>=c.min&&(!c.max||age<=c.max)&&(!c.sex||c.sex===foal.sex)&&c.surface===surface&&Math.abs(c.distance-foal.preferredDistance)<=800&&gradeScore[c.grade]<=Math.max(level+2,highest)&&gradeScore[c.grade]>=Math.max(4,highest-1));
+    const eligible=calendar.filter(c=>c.month===month&&age>=c.min&&(!c.max||age<=c.max)&&(!c.sex||c.sex===foal.sex)&&c.surface===surface&&Math.abs(c.distance-foal.preferredDistance)<=800&&gradeScore[c.grade]<=Math.max(level+2,highest)&&gradeScore[c.grade]>=(highest>=7?7:Math.max(4,highest-1)));
     if(eligible.length)race=eligible.sort((a,b)=>Math.abs(a.distance-foal.preferredDistance)-Math.abs(b.distance-foal.preferredDistance))[0];
     else if(highest>=7){if(age===maxAge&&month>=10)break;continue;}
     else if(r()<.4)continue;
