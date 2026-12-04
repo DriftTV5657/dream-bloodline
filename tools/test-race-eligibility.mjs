@@ -1,0 +1,16 @@
+import assert from "node:assert/strict";
+import {eligibility,selectField,transferToLocal} from "../engine/race-eligibility.mjs";
+const race={id:"fictional-classic",season:3,minAge:3,maxAge:3,registries:["JRA"],minEarnings:100,capacity:2};
+const horse={id:"a",age:3,sex:"F",registry:"JRA",qualifyingEarnings:100};
+assert.equal(eligibility(horse,race).reason,"earnings");
+assert.equal(eligibility({...horse,qualifyingEarnings:99},race).eligible,false);
+const priority={...horse,id:"b",qualifyingEarnings:0,priorityEntries:[{raceId:race.id,season:3}]};
+assert.equal(eligibility(priority,race).reason,"priority");
+assert.equal(eligibility({...priority,age:2},race).eligible,false);
+assert.equal(eligibility({...priority,registry:"NAR"},race).eligible,false);
+assert.equal(eligibility({...priority,priorityEntries:[{raceId:race.id,season:2}]},race).eligible,false);
+assert.equal(eligibility({...horse,injured:true},race).eligible,false);
+assert.deepEqual(selectField([horse,priority,{...horse,id:"c",qualifyingEarnings:200}],race).map(h=>h.id),["b","c"]);
+assert.equal(transferToLocal({...horse,deregistered:true}).registry,"NAR");
+assert.throws(()=>transferToLocal(horse));
+console.log("10 assertions passed");
