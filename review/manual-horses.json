@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "status": "manual_draft_not_for_publication",
+  "horses": [
+    {
+      "id": "manual-halo-1969",
+      "name": "ヘイロー",
+      "sex": "M",
+      "birthYear": 1969,
+      "coat": null,
+      "sire": "ヘイルトゥリーズン",
+      "dam": "コスマー",
+      "entryMethod": "manual_editor_entry",
+      "sourceStatus": "unverified",
+      "referenceHint": "https://en.wikipedia.org/wiki/Halo_(horse)",
+      "note": "Hand-entered draft facts; Wikipedia article is a review hint only. Original field provenance and rights not established. No old JBIS data imported."
+    },
+    {
+      "id": "manual-wind-in-her-hair-1991",
+      "name": "ウインドインハーヘア",
+      "sex": "F",
+      "birthYear": 1991,
+      "coat": null,
+      "sire": "アルザオ",
+      "dam": "バークレア",
+      "entryMethod": "manual_editor_entry",
+      "sourceStatus": "unverified",
+      "referenceHint": "https://en.wikipedia.org/wiki/Wind_in_Her_Hair",
+      "note": "Hand-entered draft facts; Wikipedia article is a review hint only. Original field provenance and rights not established. No old JBIS data imported."
+    }
+  ]
+}
