@@ -37,7 +37,7 @@ try{
   await nav('result').click();await assertPage('result');
   await nav('breed').click();await assertPage('breed');
   await page.reload();await page.locator('#run:enabled').waitFor();await nav('stable').click();await assertPage('stable');assert.equal(await page.locator('.stable-row').count(),1);
-  await nav('breed').click();await page.locator('#routeMode').selectOption('manual');await page.locator('#raceSpeed').selectOption('0');
+  await nav('breed').click();await page.locator('#startChoice').selectOption('central');await page.locator('#routeMode').selectOption('manual');await page.locator('#raceSpeed').selectOption('0');
  // Fix the simulation seed for repeatable browser testing, while leaving browser APIs unchanged otherwise.
  await page.evaluate(()=>{const original=crypto.getRandomValues.bind(crypto);crypto.getRandomValues=a=>a instanceof Uint32Array&&a.length===2?(a.set([123,456]),a):original(a);});
  await page.locator('#run').click();
@@ -49,8 +49,15 @@ try{
  await page.screenshot({path:'browser-review/'+width+'-route.png',fullPage:true});
  await dialog.locator('#routeConfirm').click();await page.locator('#result canvas').waitFor();
  await assertPage('result');assert((await page.locator('#result').textContent()).includes('ダート・マイル'));
+ await nav('breed').click();await page.locator('#startChoice').selectOption('local');await page.locator('#run').click();await dialog.waitFor();
+ assert((await dialog.locator('#routeReport').textContent()).includes('所属：地方'));
+ assert.equal(await dialog.locator('#routeChoice option[value=classic]').count(),0);
+ await dialog.locator('#routeChoice').selectOption('local-middle');await dialog.locator('#routeConfirm').click();
+ await page.locator('#result canvas').waitFor();await assertPage('result');
+ assert((await page.locator('#result').textContent()).includes('JpnI'));
+ assert((await page.locator('#result').textContent()).includes('地方・中長距離'));
  assert.deepEqual(errors,[]);
-  console.log(JSON.stringify({width,navigation:true,manualRoute:true,png:true,saveRestore:true,overflow:false,pageErrors:errors.length}));
+  console.log(JSON.stringify({width,navigation:true,manualRoute:true,localRoute:true,png:true,saveRestore:true,overflow:false,pageErrors:errors.length}));
   await context.close();
  }
 }finally{await browser.close();}
