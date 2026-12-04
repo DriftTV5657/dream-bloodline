@@ -2,7 +2,7 @@ name: Development game preview integration
 on:
   push:
     branches: [wiki-discovery-run]
-    paths: ['.github/workflows/game-preview.yml','review/preview/**','tools/test-preview-engine.mjs']
+    paths: ['.github/workflows/game-preview.yml','review/preview/**','tools/test-preview-engine.mjs','tools/test-playback.mjs']
 permissions:
   contents: read
 jobs:
