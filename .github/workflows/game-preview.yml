@@ -2,7 +2,7 @@ name: Development game preview integration
 on:
   push:
     branches: [wiki-discovery-run]
-    paths: ['.github/workflows/game-preview.yml','review/preview/**','tools/test-preview-engine.mjs','tools/test-playback.mjs','tools/test-audio.mjs','tools/test-share-card.mjs','tools/audit-registry-final.mjs','tools/audit-release-readiness.mjs','tools/build-unified-registry.mjs','tools/build-game-profiles.mjs','data/horses.json','data/wikidata-horses.json','review/manual-horses.json']
+    paths: ['.github/workflows/game-preview.yml','review/preview/**','tools/test-preview-engine.mjs','tools/test-playback.mjs','tools/test-audio.mjs','tools/test-share-card.mjs','tools/audit-registry-final.mjs','tools/audit-release-readiness.mjs','tools/build-corrected-review.mjs','review/identity-corrections.json','tools/build-unified-registry.mjs','tools/build-game-profiles.mjs','data/horses.json','data/wikidata-horses.json','review/manual-horses.json']
 permissions:
   contents: read
 jobs:
@@ -22,6 +22,7 @@ jobs:
           node tools/build-game-profiles.mjs
           node tools/audit-registry-final.mjs
           node tools/audit-release-readiness.mjs
+          node tools/build-corrected-review.mjs
           node tools/test-preview-engine.mjs
           node tools/test-playback.mjs
           node tools/test-audio.mjs
@@ -32,6 +33,7 @@ jobs:
           name: release-readiness-audit
           path: |
             review/generated/release-readiness.json
+            review/generated/corrected-registry-candidate.json
             review/generated/final-data-audit.json
             review/generated/pedigree-audit.json
           if-no-files-found: error
