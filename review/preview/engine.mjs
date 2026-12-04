@@ -1,5 +1,5 @@
 // Fictional simulation engine, no historical results or legacy data.
-export const VERSION='development-v3';
+export const VERSION='development-v4';
 export function rng(seed){let x=2166136261;for(const c of String(seed)){x^=c.codePointAt(0);x=Math.imul(x,16777619);}return ()=>{x+=0x6D2B79F5;let t=x;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296;};}
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const pick=(r,a)=>a[Math.floor(r()*a.length)];
@@ -157,4 +157,41 @@ export function simulate(foal){
  }
  const g={G1:0,G2:0,G3:0};for(const x of races)if(x.finish===1&&x.grade in g)g[x.grade]++;
  return {version:VERSION,foal,races,summary:{starts:races.length,wins,gradedWins:g,retirementAge:lastAge,retirementReason:retire,injuryEvents,mainJockey,permanentChanges,temporaryRides},fictional:true};
+}
+
+// Local breeding stable. Save only recipes, reconstruct careers and inherited attributes.
+export const STABLE_LIMIT=200;
+export const SAVE_KEY='dream-bloodline-dev-stable-v1';
+export function emptyStable(){return {schemaVersion:1,engineVersion:VERSION,entries:[]};}
+function cloneDB(db){return {map:new Map(db.map),p:new Map(db.p),sires:[...db.sires],dams:[...db.dams]};}
+function appendRecipe(db,entry,index){
+ if(!entry||entry.id!=='bred-'+(index+1)||db.map.has(entry.id)||typeof entry.name!=='string'||!entry.name.trim()||entry.name.length>40||typeof entry.seed!=='string'||!entry.seed||entry.seed.length>128||typeof entry.sireId!=='string'||typeof entry.damId!=='string')throw Error('Invalid stable record');
+ const f=makeFoal(db,entry.sireId,entry.damId,entry.name,entry.seed),career=simulate(f);
+ const generation=1+Math.max(db.map.get(f.sireId).generation||0,db.map.get(f.damId).generation||0);
+ const horse={id:entry.id,name:f.name,sex:f.sex,birthYear:null,coat:null,parents:{sire:f.sireId,dam:f.damId},provenance:'fictional_offspring',source:{provider:'local_simulation',engineVersion:VERSION},generation,simulationRole:f.sex==='M'?'hypothetical_sire':'hypothetical_dam',actualBreedingStatus:'fictional',publicationApproved:false,career:career.summary};
+ db.map.set(horse.id,horse);db.p.set(horse.id,{id:horse.id,...f.stats,preferredDistance:f.preferredDistance,growth:f.growth,origin:'fictional_game_balance'});
+ (f.sex==='M'?db.sires:db.dams).push(horse);
+ return horse;
+}
+export function restoreStable(base,save){
+ if(!save||save.schemaVersion!==1||save.engineVersion!==VERSION||!Array.isArray(save.entries)||save.entries.length>STABLE_LIMIT)throw Error('Unsupported or damaged stable save');
+ const db=cloneDB(base),horses=[],recipes=new Set();
+ for(const [i,e] of save.entries.entries()){
+  if(!e||typeof e!=='object')throw Error('Invalid stable entry');
+  const key=JSON.stringify([e.sireId,e.damId,e.seed]);
+  if(recipes.has(key))throw Error('Duplicate career');
+  recipes.add(key);horses.push(appendRecipe(db,e,i));
+ }
+ return {db,horses};
+}
+export function registerRetired(base,save,career){
+ if(save.entries.length>=STABLE_LIMIT)throw Error('繁殖登録は最大200頭です');
+ if(career?.version!==VERSION||career.fictional!==true||!career.foal||!career.summary?.retirementReason)throw Error('Completed fictional career required');
+ const f=career.foal;
+ if(save.entries.some(e=>e.sireId===f.sireId&&e.damId===f.damId&&e.seed===f.seed))throw Error('この産駒は登録済みです');
+ const next={schemaVersion:1,engineVersion:VERSION,entries:[...save.entries,{id:'bred-'+(save.entries.length+1),name:f.name,sireId:f.sireId,damId:f.damId,seed:f.seed}]};
+ const restored=restoreStable(base,next),horse=restored.horses.at(-1);
+ const replay=simulate(makeFoal(restored.db,f.sireId,f.damId,f.name,f.seed));
+ if(JSON.stringify(replay)!==JSON.stringify(career))throw Error('Career replay mismatch');
+ return {save:next,...restored,horse};
 }
