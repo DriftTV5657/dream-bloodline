@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {prepare,makeFoal,simulate,pedigree,rng,recommendPair,JOCKEYS,LOCAL_JOCKEYS,emptyStable,restoreStable,registerRetired,STABLE_LIMIT,VERSION,LEGACY_VERSION,V5_VERSION,V6_VERSION,V7_VERSION,V8_VERSION,V9_VERSION,V10_VERSION,V11_VERSION,V12_VERSION,individualTraits,aptitudeEffect,dayCondition,raceIncidents,adjustedStrength,paceImpact,paceResult,racePace,RUN_STYLES,PACES,PROGRAMME,TRIALS,entryDecision,earnedMoney,classForMoney,OVERSEAS,careerMilestones,ROUTES,REGIONS,availableRoutes,juvenileReport,emptyCollection,collectionView,recordCareer,ACHIEVEMENTS,HALL_LIMIT} from '../review/preview/engine.mjs';
+import {prepare,makeFoal,simulate,pedigree,rng,recommendPair,JOCKEYS,LOCAL_JOCKEYS,emptyStable,restoreStable,registerRetired,STABLE_LIMIT,VERSION,LEGACY_VERSION,V5_VERSION,V6_VERSION,V7_VERSION,V8_VERSION,V9_VERSION,V10_VERSION,V11_VERSION,V12_VERSION,V13_VERSION,GROWTH_CURVES,growthProfile,growthAt,trainingMonth,individualTraits,aptitudeEffect,dayCondition,raceIncidents,adjustedStrength,paceImpact,paceResult,racePace,RUN_STYLES,PACES,PROGRAMME,TRIALS,entryDecision,earnedMoney,classForMoney,OVERSEAS,careerMilestones,ROUTES,REGIONS,availableRoutes,juvenileReport,emptyCollection,collectionView,recordCareer,ACHIEVEMENTS,HALL_LIMIT} from '../review/preview/engine.mjs';
 const read=p=>JSON.parse(readFileSync(p,'utf8'));
 const reg=read('review/generated/unified-registry.json'),db=prepare(reg,read('review/generated/game-profiles.json'));
 assert.equal(db.map.size,3000);
@@ -404,3 +404,57 @@ assert.equal(old12.version,V12_VERSION);assert(!('traits' in old12.summary));
 const save12={schemaVersion:1,engineVersion:V12_VERSION,entries:[{id:'bred-1',name:old12.foal.name,sireId:sire.id,damId:dam.id,seed:old12.foal.seed,routeChoice:'classic',startChoice:'central',regionChoice:'auto'}]};
 assert.deepEqual(restoreStable(db,save12).horses[0].career,old12.summary);
 console.log(JSON.stringify({incidentPairs,goodDelays,poorDelays,goodSettles,poorSettles,cleanWins,incidentWins,conditionCareers,conditionRaces,delays,settling,formCounts,v12Replay:true}));
+
+const peakTypes=['早熟','早め','遅め','晩成'];
+for(const type of peakTypes){
+ const p=growthProfile({...baseFoal,growth:type});
+ assert.equal(growthAt(p,p.peak).effect,0);assert.equal(growthAt(p,p.peak).stage,'全盛期');
+ assert(growthAt(p,p.peak-12).effect<0);
+ assert.equal(growthAt(p,p.peak+p.plateau).effect,0);
+ assert(growthAt(p,p.peak+p.plateau+12).effect<0);
+ assert.equal(growthAt(p,p.peak+p.plateau+12).stage,'衰え');
+}
+assert(growthAt(GROWTH_CURVES['早熟'],39).effect>growthAt(GROWTH_CURVES['晩成'],39).effect);
+assert(growthAt(GROWTH_CURVES['晩成'],75).effect>growthAt(GROWTH_CURVES['早熟'],75).effect);
+const trainArgs={t:45,restUntil:0,injuryUntil:0,fatigue:15,monthsSinceRace:3};
+const ready=trainingMonth({fitness:80,recovery:0},trainArgs);
+const pasture=trainingMonth({fitness:80,recovery:0},{...trainArgs,fatigue:40});
+const rehab=trainingMonth({fitness:80,recovery:8},{...trainArgs,injuryUntil:49,restUntil:49});
+assert.equal(ready.mode,'通常調教');assert.equal(pasture.mode,'放牧');assert.equal(rehab.mode,'療養');assert(ready.effect>rehab.effect);assert(pasture.fatigue<40);
+let developmentCareers=0,developmentMonths=0,comebackRaces=0,comebackWins=0,declineRetirements=0,lateFirstG1=0,injuryCount=0;
+const activityCounts={},growthCounts={};
+for(let i=0;i<2000;i++){
+ const f=makeFoal(db,db.sires[i*7%db.sires.length].id,db.dams[i*11%db.dams.length].id,'成長試験'+i,'growth-'+i),c=simulate(f),s=c.summary;
+ const profile=growthProfile(f);assert.deepEqual(s.growthProfile,profile);
+ if(i<100)assert.deepEqual(c,simulate(f));
+ const starts=new Map(c.races.map(x=>[x.age*12+x.month,x]));let lastMonth=24;
+ for(const m of s.development){
+  const t=m.age*12+m.month;assert.equal(t,lastMonth+1);lastMonth=t;
+  assert(m.fitness>=50&&m.fitness<=100);assert(m.fatigue>=0);assert(m.recovery>=0&&m.recovery<=8);
+  const g=growthAt(profile,t);assert.equal(m.stage,g.stage);assert.equal(m.growth,g.effect);
+  const x=starts.get(t);assert.equal(Boolean(x),['出走','復帰戦'].includes(m.activity));
+  if(x){assert.equal(x.growthEffect,m.growth);assert.equal(x.growthStage,m.stage);assert.equal(x.fitness,m.fitness);assert.equal(x.returning,m.activity==='復帰戦');}
+  activityCounts[m.activity]=(activityCounts[m.activity]||0)+1;growthCounts[m.stage]=(growthCounts[m.stage]||0)+1;developmentMonths++;
+ }
+ assert.equal(s.injuryLog.length,s.injuryEvents);
+ for(const event of s.injuryLog){
+  const t=event.age*12+event.month;
+  assert(starts.has(t));injuryCount++;
+  if(event.returnMonth===null){assert.equal(c.races.at(-1).age*12+c.races.at(-1).month,t);continue;}
+  assert(event.returnMonth-t>=3&&event.returnMonth-t<=6);
+  assert(!c.races.some(x=>x.age*12+x.month>t&&x.age*12+x.month<event.returnMonth));
+  const next=c.races.find(x=>x.age*12+x.month>t);if(next)assert(next.returning);
+ }
+ assert.equal(s.comebacks,c.races.filter(x=>x.returning).length);
+ comebackRaces+=s.comebacks;comebackWins+=c.races.filter(x=>x.returning&&x.finish===1).length;
+ declineRetirements+=Number(s.retirementReason==='能力の衰えによる引退');
+ const first=c.races.find(x=>x.grade==='G1'&&x.finish===1);
+ if(f.growth==='晩成'&&first&&first.age>=6)lateFirstG1++;
+ developmentCareers++;
+}
+assert(comebackRaces>0&&comebackWins>0&&injuryCount>0&&activityCounts['療養']>0&&activityCounts['放牧']>0&&growthCounts['衰え']>0);
+const old13=simulate(makeFoal(db,sire.id,dam.id,'旧v13','old13',V13_VERSION,'classic'));
+assert.equal(old13.version,V13_VERSION);assert(!('development' in old13.summary));
+const save13={schemaVersion:1,engineVersion:V13_VERSION,entries:[{id:'bred-1',name:old13.foal.name,sireId:sire.id,damId:dam.id,seed:old13.foal.seed,routeChoice:'classic',startChoice:'central',regionChoice:'auto'}]};
+assert.deepEqual(restoreStable(db,save13).horses[0].career,old13.summary);
+console.log(JSON.stringify({developmentCareers,developmentMonths,activityCounts,growthCounts,comebackRaces,comebackWins,declineRetirements,lateFirstG1,injuryCount,v13Replay:true}));
