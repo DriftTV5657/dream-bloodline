@@ -2,7 +2,7 @@ name: Development game preview integration
 on:
   push:
     branches: [wiki-discovery-run]
-    paths: ['.github/workflows/game-preview.yml','review/preview/**','tools/test-preview-engine.mjs','tools/test-playback.mjs','tools/test-audio.mjs','tools/test-share-card.mjs','tools/audit-registry-final.mjs']
+    paths: ['.github/workflows/game-preview.yml','review/preview/**','tools/test-preview-engine.mjs','tools/test-playback.mjs','tools/test-audio.mjs','tools/test-share-card.mjs','tools/audit-registry-final.mjs','tools/audit-release-readiness.mjs','tools/build-unified-registry.mjs','tools/build-game-profiles.mjs','data/horses.json','data/wikidata-horses.json','review/manual-horses.json']
 permissions:
   contents: read
 jobs:
@@ -21,10 +21,21 @@ jobs:
           node tools/build-unified-registry.mjs
           node tools/build-game-profiles.mjs
           node tools/audit-registry-final.mjs
+          node tools/audit-release-readiness.mjs
           node tools/test-preview-engine.mjs
           node tools/test-playback.mjs
           node tools/test-audio.mjs
           node tools/test-share-card.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-readiness-audit
+          path: |
+            review/generated/release-readiness.json
+            review/generated/final-data-audit.json
+            review/generated/pedigree-audit.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Package local preview
         run: |
           mkdir -p preview
