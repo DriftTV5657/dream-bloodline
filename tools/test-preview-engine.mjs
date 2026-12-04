@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {prepare,makeFoal,simulate,pedigree,rng,recommendPair,JOCKEYS,LOCAL_JOCKEYS,emptyStable,restoreStable,registerRetired,STABLE_LIMIT,VERSION,LEGACY_VERSION,V5_VERSION,V6_VERSION,V7_VERSION,ROUTES,REGIONS,availableRoutes,juvenileReport,emptyCollection,collectionView,recordCareer,ACHIEVEMENTS,HALL_LIMIT} from '../review/preview/engine.mjs';
+import {prepare,makeFoal,simulate,pedigree,rng,recommendPair,JOCKEYS,LOCAL_JOCKEYS,emptyStable,restoreStable,registerRetired,STABLE_LIMIT,VERSION,LEGACY_VERSION,V5_VERSION,V6_VERSION,V7_VERSION,V8_VERSION,OVERSEAS,careerMilestones,ROUTES,REGIONS,availableRoutes,juvenileReport,emptyCollection,collectionView,recordCareer,ACHIEVEMENTS,HALL_LIMIT} from '../review/preview/engine.mjs';
 const read=p=>JSON.parse(readFileSync(p,'utf8'));
 const reg=read('review/generated/unified-registry.json'),db=prepare(reg,read('review/generated/game-profiles.json'));
 assert.equal(db.map.size,3000);
@@ -31,7 +31,7 @@ for(let i=0;i<10000;i++){
  assert.equal(c.summary.starts,c.races.length);assert.equal(c.summary.wins,c.races.filter(x=>x.finish===1).length);
  let prev=-Infinity,priorG1=false,winCount=0,priorRide=null,priorMain=null,priorAffiliation=null,localChanges=0,localTemp=0,localPermanent=0;const byYear={};
  for(const x of c.races){
-  const pool=x.affiliation==='local'?LOCAL_JOCKEYS:JOCKEYS;assert(pool.includes(x.jockey)&&pool.includes(x.mainJockey));assert(x.affiliation!=='local'||x.surface==='dirt');assert(x.venue==='exchange'||x.venue===x.affiliation);
+  const pool=x.affiliation==='local'?LOCAL_JOCKEYS:JOCKEYS;assert(pool.includes(x.jockey)&&pool.includes(x.mainJockey));assert(x.affiliation!=='local'||x.surface==='dirt');assert(['exchange','overseas'].includes(x.venue)||x.venue===x.affiliation);
   if(priorRide&&x.jockey!==priorRide)localChanges++;
   if(priorMain&&x.mainJockey!==priorMain&&priorAffiliation===x.affiliation){localPermanent++;assert.equal(x.rideReason,'主戦変更（成績を考慮）');}
   if(x.jockey!==x.mainJockey){localTemp++;assert.equal(x.rideReason,'一時的な代打');assert(!priorRide||priorRide===priorMain);}
@@ -92,7 +92,7 @@ assert.equal(db.map.size,baseSize);
 console.log(JSON.stringify({breedingGenerations:STABLE_LIMIT,registered:restored.horses.length,ownedM,ownedF,restoredTotal:restored.db.map.size,saveBytes:Buffer.byteLength(JSON.stringify(stable)),engineVersion:VERSION,negativeTestsPassed:8}));
 
 let collection=emptyCollection(),cv=collectionView(db,emptyStable(),collection);
-assert.equal(cv.unlocked.length,0);assert.equal(cv.total,18);assert.equal(new Set(ACHIEVEMENTS.map(a=>a[0])).size,18);
+assert.equal(cv.unlocked.length,0);assert.equal(cv.total,27);assert.equal(new Set(ACHIEVEMENTS.map(a=>a[0])).size,27);
 let lastCareer;
 for(let i=0;i<150;i++){
  const a=db.sires[(i*17)%db.sires.length],b=db.dams[(i*29)%db.dams.length];
@@ -181,7 +181,7 @@ for(let i=0;i<10000;i++){
  exchangeWins+=c.races.filter(x=>x.venue==='exchange'&&x.finish===1).length;localGradeWins+=s.jpnWins.地方重賞;
  for(const g of ['JpnI','JpnII','JpnIII','地方重賞'])assert.equal(s.jpnWins[g],c.races.filter(x=>x.grade===g&&x.finish===1).length);
  assert.equal(s.centralWins+s.localWins,s.wins);
- for(const x of c.races){assert(x.affiliation!=='local'||x.surface==='dirt');assert(x.venue==='exchange'||x.affiliation===x.venue);assert(!x.grade.startsWith('Jpn')||x.venue==='exchange');}
+ for(const x of c.races){assert(x.affiliation!=='local'||x.surface==='dirt');assert(['exchange','overseas'].includes(x.venue)||x.affiliation===x.venue);assert(!x.grade.startsWith('Jpn')||x.venue==='exchange');}
  assert(s.transfers.length<=2);
 }
 assert(localDebuts>0&&demotions>0&&comebacks>0&&returns>0&&localGradeWins>0&&exchangeWins>0);
@@ -225,3 +225,38 @@ assert.equal(v7.version,V7_VERSION);assert(!('regionChoice' in v7.foal));
 const v7save={schemaVersion:1,engineVersion:V7_VERSION,entries:[{id:'bred-1',name:v7.foal.name,sireId:sire.id,damId:dam.id,seed:v7.foal.seed,routeChoice:'local-middle',startChoice:'local'}]};
 assert.deepEqual(restoreStable(db,v7save).horses[0].career,v7.summary);
 console.log(JSON.stringify({regionalTrials,awayTrials,regionalCrownEntries,regionalStats,regionalSave:true,v7Replay:true}));
+
+let overseasTrials=0,overseasEntries=0,overseasWins=0,autoEntries=0;const countries={},worldRoutes={};
+for(let i=0;i<3000;i++){
+ const f=makeFoal(db,db.sires[i*7%db.sires.length].id,db.dams[i*11%db.dams.length].id,'海外試験'+i,'world-'+i);
+ for(const choice of ['auto','world-turf','world-mile','world-dirt']){
+  const c=simulate({...f,routeChoice:choice}),s=c.summary;
+  let domesticTop=0,prev=-Infinity,after=-Infinity;const byYear={};
+  for(const x of c.races){
+   const t=x.age*12+x.month;assert(t>=after);
+   if(x.venue==='overseas'){
+    assert(x.age>=4&&domesticTop>=1&&t-prev>=3);
+    assert.equal(x.grade,'G1');assert(OVERSEAS.some(r=>r.name===x.name&&r.country===x.country&&r.track===x.track&&r.surface===x.surface&&r.distance===x.distance));
+    assert(Math.abs(x.distance-f.preferredDistance)<=600);assert((byYear[x.age]=(byYear[x.age]||0)+1)<=2);
+    after=t+3;overseasEntries++;if(choice==='auto')autoEntries++;countries[x.country]=(countries[x.country]||0)+1;worldRoutes[choice]=(worldRoutes[choice]||0)+1;
+    if(x.finish===1)overseasWins++;
+   }else if(x.finish===1&&['G1','JpnI'].includes(x.grade))domesticTop++;
+   prev=t;
+  }
+  assert.equal(s.overseasStarts,c.races.filter(x=>x.venue==='overseas').length);
+  assert.equal(s.overseasWins,c.races.filter(x=>x.venue==='overseas'&&x.finish===1).length);
+  assert.equal(careerMilestones(c).worldWin,s.overseasWins>0);
+  overseasTrials++;
+ }
+}
+assert(overseasEntries>0&&overseasWins>0&&autoEntries>0);assert(['world-turf','world-mile','world-dirt'].every(k=>worldRoutes[k]>0));
+const old8=simulate(makeFoal(db,sire.id,dam.id,'旧版v8','v8-replay',V8_VERSION,'local-middle','local','kochi'));
+assert.equal(old8.version,V8_VERSION);assert(!('overseasStarts' in old8.summary));
+const old8save={schemaVersion:1,engineVersion:V8_VERSION,entries:[{id:'bred-1',name:old8.foal.name,sireId:sire.id,damId:dam.id,seed:old8.foal.seed,routeChoice:'local-middle',startChoice:'local',regionChoice:'kochi'}]};
+assert.deepEqual(restoreStable(db,old8save).horses[0].career,old8.summary);
+const fx={summary:{originAffiliation:'local',transfers:[]},races:[{age:4,month:4,grade:'JpnI',venue:'exchange',affiliation:'local',finish:1,margin:5}]};
+assert(careerMilestones(fx).localHero&&careerMilestones(fx).dominant);assert(!careerMilestones(fx).worldWin);
+const drop={summary:{originAffiliation:'central',transfers:[{age:3,month:10,reason:'中央登録抹消・地方へ転籍'}]},races:[{age:4,month:1,grade:'地方C',affiliation:'local',finish:1},{age:5,month:7,grade:'JpnI',venue:'exchange',affiliation:'local',finish:1}]};
+assert(careerMilestones(drop).localRescue&&careerMilestones(drop).localUpset);
+assert(!careerMilestones({...drop,races:[{...drop.races[1],age:2}]}).localUpset);
+console.log(JSON.stringify({overseasTrials,overseasEntries,overseasWins,autoEntries,countries,worldRoutes,v8Replay:true,milestoneFixtures:true}));
