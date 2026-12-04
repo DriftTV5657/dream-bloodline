@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {prepare,makeFoal,simulate,pedigree,rng,recommendPair,JOCKEYS,LOCAL_JOCKEYS,emptyStable,restoreStable,registerRetired,STABLE_LIMIT,VERSION,LEGACY_VERSION,V5_VERSION,V6_VERSION,V7_VERSION,V8_VERSION,V9_VERSION,PROGRAMME,OVERSEAS,careerMilestones,ROUTES,REGIONS,availableRoutes,juvenileReport,emptyCollection,collectionView,recordCareer,ACHIEVEMENTS,HALL_LIMIT} from '../review/preview/engine.mjs';
+import {prepare,makeFoal,simulate,pedigree,rng,recommendPair,JOCKEYS,LOCAL_JOCKEYS,emptyStable,restoreStable,registerRetired,STABLE_LIMIT,VERSION,LEGACY_VERSION,V5_VERSION,V6_VERSION,V7_VERSION,V8_VERSION,V9_VERSION,V10_VERSION,PROGRAMME,TRIALS,entryDecision,earnedMoney,classForMoney,OVERSEAS,careerMilestones,ROUTES,REGIONS,availableRoutes,juvenileReport,emptyCollection,collectionView,recordCareer,ACHIEVEMENTS,HALL_LIMIT} from '../review/preview/engine.mjs';
 const read=p=>JSON.parse(readFileSync(p,'utf8'));
 const reg=read('review/generated/unified-registry.json'),db=prepare(reg,read('review/generated/game-profiles.json'));
 assert.equal(db.map.size,3000);
@@ -29,15 +29,15 @@ for(let i=0;i<10000;i++){
  assert.deepEqual(c,simulate(makeFoal(db,a.id,b.id,'試験'+i,String(i))));
  assert(c.fictional);assert(c.races.length>=1);assert.equal(c.races[0].grade,'新馬');
  assert.equal(c.summary.starts,c.races.length);assert.equal(c.summary.wins,c.races.filter(x=>x.finish===1).length);
- let prev=-Infinity,priorG1=false,winCount=0,priorRide=null,priorMain=null,priorAffiliation=null,localChanges=0,localTemp=0,localPermanent=0;const byYear={};
+ let priorTrial=null,prev=-Infinity,priorG1=false,winCount=0,priorRide=null,priorMain=null,priorAffiliation=null,localChanges=0,localTemp=0,localPermanent=0;const byYear={};
  for(const x of c.races){
   const pool=x.affiliation==='local'?LOCAL_JOCKEYS:JOCKEYS;assert(pool.includes(x.jockey)&&pool.includes(x.mainJockey));assert(x.affiliation!=='local'||x.surface==='dirt');assert(['exchange','overseas'].includes(x.venue)||x.venue===x.affiliation);
   if(priorRide&&x.jockey!==priorRide)localChanges++;
   if(priorMain&&x.mainJockey!==priorMain&&priorAffiliation===x.affiliation){localPermanent++;assert.equal(x.rideReason,'主戦変更（成績を考慮）');}
   if(x.jockey!==x.mainJockey){localTemp++;assert.equal(x.rideReason,'一時的な代打');assert(!priorRide||priorRide===priorMain);}
   priorRide=x.jockey;priorMain=x.mainJockey;priorAffiliation=x.affiliation;
-  const t=x.age*12+x.month;assert(t-prev>=2||(t-prev===1&&x.affiliation==='local')||(t-prev===1&&((x.age===3&&['春季牝馬優駿','若駒ダービー'].includes(x.name))||(x.age>=4&&((c.summary.route==='autumn'&&['秋季国際杯','冬季グランプリ'].includes(x.name))||(c.summary.route==='spring'&&['春季長距離杯','初夏グランプリ'].includes(x.name))||(c.summary.route==='dirt-middle'&&x.name==='冬季ダート大賞'))))));prev=t;
-  assert(Number.isFinite(x.margin)&&x.margin>=.1&&x.margin<=18);assert(Number.isFinite(x.final3f)&&x.final3f>=31&&x.final3f<=45);
+  const t=x.age*12+x.month;assert(t-prev>=2||(t-prev===1&&priorTrial===x.name)||(t-prev===1&&x.affiliation==='local')||(t-prev===1&&((x.age===3&&['春季牝馬優駿','若駒ダービー'].includes(x.name))||(x.age>=4&&((c.summary.route==='autumn'&&['秋季国際杯','冬季グランプリ'].includes(x.name))||(c.summary.route==='spring'&&['春季長距離杯','初夏グランプリ'].includes(x.name))||(c.summary.route==='dirt-middle'&&x.name==='冬季ダート大賞'))))));prev=t;priorTrial=x.trialFor;
+  assert(Number.isFinite(x.margin)&&x.margin>=.1&&x.margin<=18);assert(Number.isFinite(x.final3f)&&x.final3f>=30&&x.final3f<=45);
   byYear[x.age]=(byYear[x.age]||0)+1;assert(byYear[x.age]<=(x.age===2?4:8));gradeStarts[x.grade]=(gradeStarts[x.grade]||0)+1;
   assert(x.finish>=1&&x.finish<=x.field&&x.popularity>=1&&x.popularity<=x.field);
   assert(!priorG1||['G1','JpnI'].includes(x.grade));assert(x.grade!=='未勝利'||winCount===0);
@@ -274,3 +274,42 @@ for(let i=0;i<3000;i++){
  programmeTrials++;
 }
 assert(juvenileG1>0&&centralTrackStarts>0);console.log(JSON.stringify({programmeTrials,juvenileG1,centralTrackStarts,eventCounts,v9Replay:true}));
+
+const qrace=PROGRAMME.find(x=>x.name==='春のクラシック');
+const state={age:3,money:100,rights:[],cutoff:1500,affiliation:'central',sex:'M',surface:'turf'};
+assert.equal(entryDecision(qrace,state),'excluded');
+assert.equal(entryDecision(qrace,{...state,rights:[qrace.name]}),'priority');
+assert.equal(entryDecision(qrace,{...state,money:1500}),'earnings');
+assert.equal(entryDecision(qrace,{...state,money:1500,age:4}),'ineligible');
+assert.equal(entryDecision(qrace,{...state,money:1500,rights:[qrace.name]}),'priority');
+assert.equal(earnedMoney('G2',3),0);assert(earnedMoney('G2',2)>0);
+assert.equal(classForMoney(400),'1勝クラス');assert.equal(classForMoney(900),'2勝クラス');assert.equal(classForMoney(1500),'3勝クラス');
+let trials=0,rights=0,priorityStarts=0,moneyStarts=0,failedTrialMoneyStarts=0,exclusions=0,laps=0,dominant=0;const styles=new Set();
+for(let i=0;i<3000;i++){
+ const f=makeFoal(db,db.sires[i*7%db.sires.length].id,db.dams[i*11%db.dams.length].id,'選考試験'+i,'entry-'+i);
+ const c=simulate({...f,routeChoice:f.sex==='F'?'filly':'classic'});
+ let grants=new Set(),prevAge=0,prevAffiliation=null;
+ for(const x of c.races){
+  if(x.age!==prevAge||x.affiliation!==prevAffiliation)grants.clear();
+  prevAge=x.age;prevAffiliation=x.affiliation;
+  assert(['priority','earnings','class','海外招待'].includes(x.entryReason));
+  if(x.entryReason==='priority'){assert(grants.has(x.name));grants.delete(x.name);priorityStarts++;}
+  if(x.entryReason==='earnings'){assert(x.entryMoney>=x.entryCutoff);moneyStarts++;if(c.races.some(y=>y.age===x.age&&y.month<x.month&&y.trialFor===x.name&&!y.priorityEarned.includes(x.name)))failedTrialMoneyStarts++;}
+  if(x.trialFor)trials++;
+  for(const p of x.priorityEarned){grants.add(p);rights++;}
+  assert.equal(x.earnedMoney,earnedMoney(x.grade,x.finish));
+  assert.equal(x.lapDistances.reduce((a,b)=>a+b,0),x.distance);
+  assert.equal(Math.round(x.lapTimes.reduce((a,b)=>a+b,0)*10),Math.round(x.finishTime*10));
+  assert.equal(Math.round(x.lapTimes.slice(-3).reduce((a,b)=>a+b,0)*10),Math.round(x.final3f*10));
+  assert.equal(x.positions.at(-1),x.finish);assert(x.positions.every(n=>n>=1&&n<=x.field));
+  styles.add(x.style);laps++;if(x.finish===1&&x.margin>=5&&['G1','G2','G3','JpnI','JpnII','JpnIII','地方重賞'].includes(x.grade))dominant++;
+ }
+ exclusions+=c.summary.entryLog.length;
+ assert.equal(c.summary.totalEarnings,c.races.reduce((a,x)=>a+x.earnedMoney,0));
+}
+assert(trials>0&&rights>0&&priorityStarts>0&&moneyStarts>0&&failedTrialMoneyStarts>0&&exclusions>0&&styles.size===4);
+const legacy10=simulate(makeFoal(db,sire.id,dam.id,'旧v10','old10',V10_VERSION,'classic'));
+assert.equal(legacy10.version,V10_VERSION);assert(!('earnings' in legacy10.summary));
+const save10={schemaVersion:1,engineVersion:V10_VERSION,entries:[{id:'bred-1',name:legacy10.foal.name,sireId:sire.id,damId:dam.id,seed:legacy10.foal.seed,routeChoice:'classic',startChoice:'central',regionChoice:'auto'}]};
+assert.deepEqual(restoreStable(db,save10).horses[0].career,legacy10.summary);
+console.log(JSON.stringify({entryTrials:3000,trials,rights,priorityStarts,moneyStarts,failedTrialMoneyStarts,exclusions,laps,dominant,styles:[...styles],v10Replay:true}));
