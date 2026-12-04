@@ -113,6 +113,175 @@
           "reviewedOn": "2026-12-04"
         }
       }
+    },
+    {
+      "id": "wiki-en-deep-impact-2002",
+      "name": "ディープインパクト",
+      "sex": "M",
+      "birthYear": 2002,
+      "coat": "鹿毛",
+      "sire": "サンデーサイレンス",
+      "dam": "ウインドインハーヘア",
+      "sources": {
+        "name": {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1387758500",
+          "license": "CC-BY-SA-4.0",
+          "review": "approved",
+          "independentOfJBIS": true,
+          "evidence": "English Wikipedia, Deep Impact (horse), infobox and Pedigree, reference 25 (Equineline); names normalized to Japanese, bay to 鹿毛. Racing form explicitly based on JBIS/netkeiba is excluded.",
+          "reviewedOn": "2026-12-04"
+        },
+        "sex": {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1387758500",
+          "license": "CC-BY-SA-4.0",
+          "review": "approved",
+          "independentOfJBIS": true,
+          "evidence": "English Wikipedia, Deep Impact (horse), infobox and Pedigree, reference 25 (Equineline); names normalized to Japanese, bay to 鹿毛. Racing form explicitly based on JBIS/netkeiba is excluded.",
+          "reviewedOn": "2026-12-04"
+        },
+        "birthYear": {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1387758500",
+          "license": "CC-BY-SA-4.0",
+          "review": "approved",
+          "independentOfJBIS": true,
+          "evidence": "English Wikipedia, Deep Impact (horse), infobox and Pedigree, reference 25 (Equineline); names normalized to Japanese, bay to 鹿毛. Racing form explicitly based on JBIS/netkeiba is excluded.",
+          "reviewedOn": "2026-12-04"
+        },
+        "coat": {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1387758500",
+          "license": "CC-BY-SA-4.0",
+          "review": "approved",
+          "independentOfJBIS": true,
+          "evidence": "English Wikipedia, Deep Impact (horse), infobox and Pedigree, reference 25 (Equineline); names normalized to Japanese, bay to 鹿毛. Racing form explicitly based on JBIS/netkeiba is excluded.",
+          "reviewedOn": "2026-12-04"
+        },
+        "sire": {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1387758500",
+          "license": "CC-BY-SA-4.0",
+          "review": "approved",
+          "independentOfJBIS": true,
+          "evidence": "English Wikipedia, Deep Impact (horse), infobox and Pedigree, reference 25 (Equineline); names normalized to Japanese, bay to 鹿毛. Racing form explicitly based on JBIS/netkeiba is excluded.",
+          "reviewedOn": "2026-12-04"
+        },
+        "dam": {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1387758500",
+          "license": "CC-BY-SA-4.0",
+          "review": "approved",
+          "independentOfJBIS": true,
+          "evidence": "English Wikipedia, Deep Impact (horse), infobox and Pedigree, reference 25 (Equineline); names normalized to Japanese, bay to 鹿毛. Racing form explicitly based on JBIS/netkeiba is excluded.",
+          "reviewedOn": "2026-12-04"
+        }
+      }
+    },
+    {
+      "id": "wiki-en-orfevre-2008",
+      "name": "オルフェーヴル",
+      "sex": "M",
+      "birthYear": 2008,
+      "coat": "栗毛",
+      "sire": "ステイゴールド",
+      "dam": "オリエンタルアート",
+      "sources": {
+        "name": {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1384627615",
+          "license": "CC-BY-SA-4.0",
+          "review": "approved",
+          "independentOfJBIS": true,
+          "evidence": "English Wikipedia, Orfevre, infobox and Pedigree, reference 46 (Equineline); names normalized to Japanese, chestnut to 栗毛. Racing form based on JBIS/netkeiba is excluded. Revision ID from article footer.",
+          "reviewedOn": "2026-12-04"
+        },
+        "sex": {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1384627615",
+          "license": "CC-BY-SA-4.0",
+          "review": "approved",
+          "independentOfJBIS": true,
+          "evidence": "English Wikipedia, Orfevre, infobox and Pedigree, reference 46 (Equineline); names normalized to Japanese, chestnut to 栗毛. Racing form based on JBIS/netkeiba is excluded. Revision ID from article footer.",
+          "reviewedOn": "2026-12-04"
+        },
+        "birthYear": {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1384627615",
+          "license": "CC-BY-SA-4.0",
+          "review": "approved",
+          "independentOfJBIS": true,
+          "evidence": "English Wikipedia, Orfevre, infobox and Pedigree, reference 46 (Equineline); names normalized to Japanese, chestnut to 栗毛. Racing form based on JBIS/netkeiba is excluded. Revision ID from article footer.",
+          "reviewedOn": "2026-12-04"
+        },
+        "coat": {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1384627615",
+          "license": "CC-BY-SA-4.0",
+          "review": "approved",
+          "independentOfJBIS": true,
+          "evidence": "English Wikipedia, Orfevre, infobox and Pedigree, reference 46 (Equineline); names normalized to Japanese, chestnut to 栗毛. Racing form based on JBIS/netkeiba is excluded. Revision ID from article footer.",
+          "reviewedOn": "2026-12-04"
+        },
+        "sire": {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1384627615",
+          "license": "CC-BY-SA-4.0",
+          "review": "approved",
+          "independentOfJBIS": true,
+          "evidence": "English Wikipedia, Orfevre, infobox and Pedigree, reference 46 (Equineline); names normalized to Japanese, chestnut to 栗毛. Racing form based on JBIS/netkeiba is excluded. Revision ID from article footer.",
+          "reviewedOn": "2026-12-04"
+        },
+        "dam": {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1384627615",
+          "license": "CC-BY-SA-4.0",
+          "review": "approved",
+          "independentOfJBIS": true,
+          "evidence": "English Wikipedia, Orfevre, infobox and Pedigree, reference 46 (Equineline); names normalized to Japanese, chestnut to 栗毛. Racing form based on JBIS/netkeiba is excluded. Revision ID from article footer.",
+          "reviewedOn": "2026-12-04"
+        }
+      }
+    },
+    {
+      "id": "wiki-en-tapitsfly-2007",
+      "name": "タピッツフライ",
+      "sex": "F",
+      "birthYear": 2007,
+      "coat": null,
+      "sire": "タピット",
+      "dam": "フライングマーリン",
+      "sources": {
+        "name": {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1376874946",
+          "license": "CC-BY-SA-4.0",
+          "review": "approved",
+          "independentOfJBIS": true,
+          "evidence": "English Wikipedia, Tapitsfly, infobox, Background and Pedigree; references 1 and 3 (Equibase), 17 (Equineline). Names normalized to Japanese; coat omitted because the pedigree heading uses gray or roan. Revision ID from article footer.",
+          "reviewedOn": "2026-12-04"
+        },
+        "sex": {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1376874946",
+          "license": "CC-BY-SA-4.0",
+          "review": "approved",
+          "independentOfJBIS": true,
+          "evidence": "English Wikipedia, Tapitsfly, infobox, Background and Pedigree; references 1 and 3 (Equibase), 17 (Equineline). Names normalized to Japanese; coat omitted because the pedigree heading uses gray or roan. Revision ID from article footer.",
+          "reviewedOn": "2026-12-04"
+        },
+        "birthYear": {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1376874946",
+          "license": "CC-BY-SA-4.0",
+          "review": "approved",
+          "independentOfJBIS": true,
+          "evidence": "English Wikipedia, Tapitsfly, infobox, Background and Pedigree; references 1 and 3 (Equibase), 17 (Equineline). Names normalized to Japanese; coat omitted because the pedigree heading uses gray or roan. Revision ID from article footer.",
+          "reviewedOn": "2026-12-04"
+        },
+        "sire": {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1376874946",
+          "license": "CC-BY-SA-4.0",
+          "review": "approved",
+          "independentOfJBIS": true,
+          "evidence": "English Wikipedia, Tapitsfly, infobox, Background and Pedigree; references 1 and 3 (Equibase), 17 (Equineline). Names normalized to Japanese; coat omitted because the pedigree heading uses gray or roan. Revision ID from article footer.",
+          "reviewedOn": "2026-12-04"
+        },
+        "dam": {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1376874946",
+          "license": "CC-BY-SA-4.0",
+          "review": "approved",
+          "independentOfJBIS": true,
+          "evidence": "English Wikipedia, Tapitsfly, infobox, Background and Pedigree; references 1 and 3 (Equibase), 17 (Equineline). Names normalized to Japanese; coat omitted because the pedigree heading uses gray or roan. Revision ID from article footer.",
+          "reviewedOn": "2026-12-04"
+        }
+      }
     }
   ]
 }
