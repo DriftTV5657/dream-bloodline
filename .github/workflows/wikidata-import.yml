@@ -1,0 +1,50 @@
+name: Wikidata sourced development import
+on:
+  push:
+    branches: [wiki-discovery-run]
+    paths: ['.github/workflows/wikidata-import.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: wikidata-field-review
+          run-id: 47279273906
+          github-token: ${{ github.token }}
+          path: domestic
+      - uses: actions/download-artifact@v4
+        with:
+          name: overseas-expanded-field-review
+          run-id: 47280427589
+          github-token: ${{ github.token }}
+          path: overseas
+      - name: Validate and build source-linked records
+        run: |
+          node tools/validate-wiki-data.mjs
+          node tools/build-manual-preview.mjs --self-test
+          node tools/import-wikidata-horses.mjs --self-test
+          node tools/import-wikidata-horses.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wikidata-sourced-horses
+          path: data/wikidata-horses.json
+          retention-days: 30
+      - name: Save only generated data to development branch
+        if: github.ref == 'refs/heads/wiki-discovery-run'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- data/wikidata-horses.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Add Wikidata CC0 development horse records with source links"
+            git push origin HEAD:refs/heads/wiki-discovery-run
+          fi
