@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {prepare,makeFoal,simulate,pedigree,rng,recommendPair,JOCKEYS} from '../review/preview/engine.mjs';
+import {prepare,makeFoal,simulate,pedigree,rng,recommendPair,JOCKEYS,emptyStable,restoreStable,registerRetired,STABLE_LIMIT,VERSION} from '../review/preview/engine.mjs';
 const read=p=>JSON.parse(readFileSync(p,'utf8'));
 const reg=read('review/generated/unified-registry.json'),db=prepare(reg,read('review/generated/game-profiles.json'));
 assert.equal(db.map.size,3000);
@@ -53,3 +53,37 @@ for(let i=0;i<10000;i++){
 assert(injuries/10000>=.03&&injuries/10000<=.20,'Fictional injury retirement balance outside provisional target');
 assert(changes/(rides-10000)<.18,'Too frequent jockey changes');
 console.log(JSON.stringify({recommendations,rides,changes,substitutions,permanent,stableCareers,jockeyContinuation:1-changes/(rides-10000),injuryEvents,injuredCareers,routes,gradeStarts,careers:10000,starts,wins,g1,injuries,maxStarts,unbeaten,winless,meanStarts:starts/10000,winRate:wins/starts}));
+
+const baseSize=db.map.size;
+let stable=emptyStable(),current=db,previous=null,first=null,ownedM=0,ownedF=0;
+for(let i=0;i<STABLE_LIMIT;i++){
+ const a=previous?.sex==='M'?previous:sire,b=previous?.sex==='F'?previous:dam;
+ const career=simulate(makeFoal(current,a.id,b.id,'同名テスト馬','generation-'+i));
+ const result=registerRetired(db,stable,career);
+ stable=result.save;current=result.db;previous=result.horse;first??=previous;
+ assert.equal(previous.generation,i+1);assert.equal(previous.parents.sire,a.id);assert.equal(previous.parents.dam,b.id);
+ assert.equal(previous.name,'同名テスト馬');assert.equal(current.map.size,baseSize+i+1);
+ assert.deepEqual(current.p.get(previous.id),{id:previous.id,...career.foal.stats,preferredDistance:career.foal.preferredDistance,growth:career.foal.growth,origin:'fictional_game_balance'});
+ assert.deepEqual(previous.career,career.summary);
+ if(previous.sex==='M')ownedM++;else ownedF++;
+ if(i===0)assert.throws(()=>registerRetired(db,stable,career),/登録済み/);
+}
+assert(ownedM>0&&ownedF>0);
+assert.equal(db.map.size,baseSize);
+const restored=restoreStable(db,JSON.parse(JSON.stringify(stable)));
+assert.deepEqual(restored.horses,[...current.map.values()].filter(h=>h.provenance==='fictional_offspring'));
+assert.deepEqual([...restored.db.p],[...current.p]);
+assert.equal(restored.db.sires.length,db.sires.length+ownedM);
+assert.equal(restored.db.dams.length,db.dams.length+ownedF);
+assert.equal(restored.horses.at(-1).generation,STABLE_LIMIT);
+assert.throws(()=>registerRetired(db,stable,simulate(makeFoal(db,sire.id,dam.id,'over','extra'))),/最大200頭/);
+assert.throws(()=>restoreStable(db,{...stable,engineVersion:'old'}),/Unsupported/);
+assert.throws(()=>restoreStable(db,{...stable,entries:[{...stable.entries[0],sireId:'bred-1'}]}),/Invalid pairing/);
+assert.throws(()=>restoreStable(db,{...stable,entries:[stable.entries[0],{...stable.entries[0],id:'bred-2'}]}),/Duplicate/);
+assert.throws(()=>restoreStable(db,{...stable,entries:[{...stable.entries[0],id:sire.id}]}),/Invalid stable/);
+assert.throws(()=>restoreStable(db,{...stable,entries:[...stable.entries,stable.entries[0]]}),/Unsupported/);
+const invalid=simulate(makeFoal(db,sire.id,dam.id,'forged','tamper'));
+invalid.summary.wins++;
+assert.throws(()=>registerRetired(db,emptyStable(),invalid),/replay mismatch/);
+assert.equal(db.map.size,baseSize);
+console.log(JSON.stringify({breedingGenerations:STABLE_LIMIT,registered:restored.horses.length,ownedM,ownedF,restoredTotal:restored.db.map.size,saveBytes:Buffer.byteLength(JSON.stringify(stable)),engineVersion:VERSION,negativeTestsPassed:8}));
