@@ -298,6 +298,7 @@ export const ACHIEVEMENTS=[
  ['comeback','不屈の魂','故障を経験し20戦以上で引退',true],
 ];
 export function emptyCollection(){return {schemaVersion:1,engineVersion:VERSION,records:[]};}
+const canonicalAncestry=a=>a.map(e=>[e.id,e.name,e.sireId,e.damId,e.seed,e.version||LEGACY_VERSION]);
 const careerKey=f=>JSON.stringify([f.sireId,f.damId,f.seed]);
 const hallCompare=(a,b)=>b.g1-a.g1||b.graded-a.graded||b.wins-a.wins||a.starts-b.starts||a.order-b.order;
 function collectionRow(c,db,order){
@@ -315,7 +316,7 @@ export function collectionView(base,stable,collection){
   if(!db){db=e.ancestry.length?restoreStable(base,{...emptyStable(),engineVersion:LEGACY_VERSION,entries:e.ancestry}).db:base;if(cache.size>=8)cache.delete(cache.keys().next().value);cache.set(ancestryKey,db);}
   const c=simulate(makeFoal(db,e.sireId,e.damId,e.name,e.seed,e.version||collection.engineVersion));
   // Different local stable lineages can use the same bred-N IDs.
-  const row=collectionRow(c,db,i);row.key=JSON.stringify([e.sireId,e.damId,e.seed,e.ancestry]);
+  const row=collectionRow(c,db,i);row.key=JSON.stringify([e.sireId,e.damId,e.seed,canonicalAncestry(e.ancestry)]);
   if(seen.has(row.key))throw Error('Duplicate collection career');seen.add(row.key);rows.push(row);
  }
  const owned=restoreStable(base,stable).horses;
@@ -325,14 +326,14 @@ export function collectionView(base,stable,collection){
  return {unlocked:[...unlocked],total:ACHIEVEMENTS.length,careers:rows.length,hall:rows.filter(x=>x.g1>0||x.graded>=3||x.wins>=10).sort(hallCompare).slice(0,HALL_LIMIT)};
 }
 export function recordCareer(base,stable,collection,career){
- if(career?.version!==VERSION||!career.foal||!career.fictional)throw Error('Invalid career');
+ if(!validVersion(career?.version)||!career.foal||!career.fictional)throw Error('Invalid career');
  const f=career.foal,db=restoreStable(base,stable).db;
- const replay=simulate(makeFoal(db,f.sireId,f.damId,f.name,f.seed));
+ const replay=simulate(makeFoal(db,f.sireId,f.damId,f.name,f.seed,career.version));
  if(JSON.stringify(replay)!==JSON.stringify(career))throw Error('Career replay mismatch');
  const required=Math.max(...[f.sireId,f.damId].map(id=>/^bred-\d+$/.test(id)?Number(id.slice(5)):0));
  const ancestry=stable.entries.slice(0,required).map(e=>({...e,version:e.version||stable.engineVersion}));
- const key=JSON.stringify([f.sireId,f.damId,f.seed,ancestry]);
- if(collection.records.some(e=>JSON.stringify([e.sireId,e.damId,e.seed,e.ancestry])===key))return {collection,view:collectionView(base,stable,collection),added:false};
+ const key=JSON.stringify([f.sireId,f.damId,f.seed,canonicalAncestry(ancestry)]);
+ if(collection.records.some(e=>JSON.stringify([e.sireId,e.damId,e.seed,canonicalAncestry(e.ancestry)])===key))return {collection,view:collectionView(base,stable,collection),added:false};
  if(collection.records.length>=COLLECTION_LIMIT)throw Error('競走記録は最大5000頭です');
  const next={...collection,records:[...collection.records,{version:career.version,name:f.name,sireId:f.sireId,damId:f.damId,seed:f.seed,ancestry}]};
  return {collection:next,view:collectionView(base,stable,next),added:true};
