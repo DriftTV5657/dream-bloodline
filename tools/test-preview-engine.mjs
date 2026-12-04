@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {prepare,makeFoal,simulate,pedigree,rng,recommendPair,JOCKEYS,LOCAL_JOCKEYS,emptyStable,restoreStable,registerRetired,STABLE_LIMIT,VERSION,LEGACY_VERSION,V5_VERSION,V6_VERSION,V7_VERSION,V8_VERSION,V9_VERSION,V10_VERSION,PROGRAMME,TRIALS,entryDecision,earnedMoney,classForMoney,OVERSEAS,careerMilestones,ROUTES,REGIONS,availableRoutes,juvenileReport,emptyCollection,collectionView,recordCareer,ACHIEVEMENTS,HALL_LIMIT} from '../review/preview/engine.mjs';
+import {prepare,makeFoal,simulate,pedigree,rng,recommendPair,JOCKEYS,LOCAL_JOCKEYS,emptyStable,restoreStable,registerRetired,STABLE_LIMIT,VERSION,LEGACY_VERSION,V5_VERSION,V6_VERSION,V7_VERSION,V8_VERSION,V9_VERSION,V10_VERSION,V11_VERSION,paceImpact,paceResult,racePace,RUN_STYLES,PACES,PROGRAMME,TRIALS,entryDecision,earnedMoney,classForMoney,OVERSEAS,careerMilestones,ROUTES,REGIONS,availableRoutes,juvenileReport,emptyCollection,collectionView,recordCareer,ACHIEVEMENTS,HALL_LIMIT} from '../review/preview/engine.mjs';
 const read=p=>JSON.parse(readFileSync(p,'utf8'));
 const reg=read('review/generated/unified-registry.json'),db=prepare(reg,read('review/generated/game-profiles.json'));
 assert.equal(db.map.size,3000);
@@ -313,3 +313,46 @@ assert.equal(legacy10.version,V10_VERSION);assert(!('earnings' in legacy10.summa
 const save10={schemaVersion:1,engineVersion:V10_VERSION,entries:[{id:'bred-1',name:legacy10.foal.name,sireId:sire.id,damId:dam.id,seed:legacy10.foal.seed,routeChoice:'classic',startChoice:'central',regionChoice:'auto'}]};
 assert.deepEqual(restoreStable(db,save10).horses[0].career,legacy10.summary);
 console.log(JSON.stringify({entryTrials:3000,trials,rights,priorityStarts,moneyStarts,failedTrialMoneyStarts,exclusions,laps,dominant,styles:[...styles],v10Replay:true}));
+
+// Controlled counterfactuals: the same ability, field and random numbers,
+// with only pace changed. Expected winners must actually change.
+let pairedTrials=0,frontSlow=0,frontFast=0,closerSlow=0,closerFast=0;
+const paceRng=rng('pace-counterfactual');
+for(let i=0;i<10000;i++){
+ const winRoll=paceRng(),rankRoll=paceRng(),strength=(paceRng()-.5)*30;
+ for(const style of RUN_STYLES){
+  const slow=paceResult(strength,style,'スロー',65,2000,16,winRoll,rankRoll);
+  const fast=paceResult(strength,style,'ハイ',65,2000,16,winRoll,rankRoll);
+  if(['逃げ','先行'].includes(style)){
+   assert(slow.odds>=fast.odds);assert(slow.finish<=fast.finish);
+   frontSlow+=Number(slow.finish===1);frontFast+=Number(fast.finish===1);
+  }else{
+   assert(fast.odds>=slow.odds);assert(fast.finish<=slow.finish);
+   closerSlow+=Number(slow.finish===1);closerFast+=Number(fast.finish===1);
+  }
+  pairedTrials++;
+ }
+}
+assert(frontSlow>frontFast&&closerFast>closerSlow);
+assert(paceImpact('逃げ','ハイ',90,2400)>paceImpact('逃げ','ハイ',40,2400));
+let paceCareers=0,paceRaces=0;const paceCounts={},narratives={};let paceDominant=0;
+for(let i=0;i<1000;i++){
+ const f=makeFoal(db,db.sires[i*7%db.sires.length].id,db.dams[i*11%db.dams.length].id,'展開試験'+i,'pace-'+i);
+ const c=simulate(f);assert.deepEqual(c,simulate(f));
+ for(const x of c.races){
+  assert.equal(x.style,c.summary.runningStyle);
+  assert.equal(x.paceEffect,paceImpact(x.style,x.pace,f.stats.stamina,x.distance));
+  assert(PACES.includes(x.pace));assert(Number.isInteger(x.leaders)&&x.leaders>=0&&x.leaders<=x.field);
+  assert(x.narrative);assert.equal(x.positions.at(-1),x.finish);assert(x.positions.every(n=>n>=1&&n<=x.field));
+  assert.equal(Math.round(x.lapTimes.reduce((a,b)=>a+b,0)*10),Math.round(x.finishTime*10));
+  paceCounts[x.pace]=(paceCounts[x.pace]||0)+1;narratives[x.narrative]=(narratives[x.narrative]||0)+1;
+  if(x.finish===1&&x.margin>=5&&['G1','G2','G3','JpnI','JpnII','JpnIII','地方重賞'].includes(x.grade))paceDominant++;
+  paceRaces++;
+ }paceCareers++;
+}
+assert.equal(Object.keys(paceCounts).length,3);
+const old11=simulate(makeFoal(db,sire.id,dam.id,'旧v11','old11',V11_VERSION,'classic'));
+assert.equal(old11.version,V11_VERSION);assert(!('runningStyle' in old11.summary));
+const save11={schemaVersion:1,engineVersion:V11_VERSION,entries:[{id:'bred-1',name:old11.foal.name,sireId:sire.id,damId:dam.id,seed:old11.foal.seed,routeChoice:'classic',startChoice:'central',regionChoice:'auto'}]};
+assert.deepEqual(restoreStable(db,save11).horses[0].career,old11.summary);
+console.log(JSON.stringify({pairedTrials,frontSlow,frontFast,closerSlow,closerFast,paceCareers,paceRaces,paceCounts,narratives,paceDominant,v11Replay:true}));
