@@ -1,14 +1,21 @@
 // Presentation only: no random outcomes, bets, rewards or changes to the career.
 const graded=x=>['G1','G2','G3'].includes(x.grade);
+const triples={
+ classic:['春のクラシック','若駒ダービー','秋のクラシック'],
+ filly:['春季牝馬クラシック','春季牝馬優駿','秋季牝馬クラシック']
+};
 export const SPEEDS=[0,1,2,4,8];
 export function playbackPlan(career,speed=1){
  if(!SPEEDS.includes(speed)||!Array.isArray(career?.races))throw Error('Invalid playback');
  const scale=n=>speed===0?0:Math.round(n/speed);
  const frames=[];
- let g1=0,gradedWins=0;
+ let g1=0,gradedWins=0,streak=0;const classicWins=new Set(),completed=new Set();
  for(const [index,race] of career.races.entries()){
   const win=race.finish===1,firstG1=win&&race.grade==='G1'&&g1===0,firstGraded=win&&graded(race)&&gradedWins===0;
-  if(win&&race.grade==='G1')g1++;if(win&&graded(race))gradedWins++;
+  if(win&&race.grade==='G1'){g1++;streak++;if(race.age===3)classicWins.add(race.name);}else streak=0;
+  if(win&&graded(race))gradedWins++;
+  const crowns=Object.entries(triples).filter(([k,names])=>!completed.has(k)&&names.every(n=>classicWins.has(n))&&(k!=='filly'||career.foal.sex==='F')).map(([k])=>k);
+  crowns.forEach(k=>completed.add(k));
   const add=(stage,ms,interactive=false,extra={})=>frames.push({index,stage,ms:scale(ms),interactive,...extra});
   if(!graded(race)||speed===0){add('result',260);continue;}
   add('blackout',300);add('preview',1000);add('gate',650);
@@ -16,7 +23,11 @@ export function playbackPlan(career,speed=1){
   add('cutin',950);add('finishline',600);
   add('push',2200,true);add('result',win?1500:1000);
   if(win)add('celebration',race.grade==='G1'?1800:1000,false,{milestone:firstG1?'firstG1':firstGraded?'firstGraded':'gradedWin',g1});
+  for(const crown of crowns)add('crown',2200,false,{crown});
+  if(streak>=2)add('streak',1600,false,{streak});
+  if(win&&race.grade==='G1'&&g1===5)add('legend',2200,false,{g1});
  }
+ if(speed!==0&&career.races.length)frames.push({index:career.races.length-1,stage:'retirement',ms:scale(2200),interactive:false,summary:career.summary});
  return frames;
 }
 export function frameText(frame,race,foal){
@@ -31,6 +42,10 @@ export function frameText(frame,race,foal){
  case 'push':return {title:'運命のゴールへ',sub:'PUSH',note:'ボタンで結果を表示（結果は変わりません）'};
  case 'result':return {title:race.finish===1?'優勝！':race.finish+'着',sub:race.name,note:race.grade+' / '+race.jockey+' / '+race.field+'頭立て'};
  case 'celebration':return {title:frame.milestone==='firstG1'?'初G1制覇！':frame.milestone==='firstGraded'?'初重賞制覇！':race.grade==='G1'?'G1制覇！':'重賞制覇！',sub:foal.name,note:race.grade+' '+race.name+(frame.g1?' / 通算G1 '+frame.g1+'勝':'')};
+ case 'crown':return {title:frame.crown==='filly'?'牝馬三冠達成！':'クラシック三冠達成！',sub:foal.name,note:'架空番組の3歳限定G1をすべて制覇'};
+ case 'streak':return {title:'G1 '+frame.streak+'連勝！',sub:foal.name,note:'連続出走したG1で勝利'};
+ case 'legend':return {title:'G1 通算5勝達成！',sub:foal.name,note:'競走生活の節目'};
+ case 'retirement':return {title:'お疲れさま、ありがとう。',sub:foal.name,note:frame.summary.retirementAge+'歳引退 / '+frame.summary.starts+'戦'+frame.summary.wins+'勝 / '+frame.summary.retirementReason};
  default:throw Error('Unknown frame');
  }
 }
