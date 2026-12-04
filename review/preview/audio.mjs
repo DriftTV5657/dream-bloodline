@@ -6,11 +6,12 @@ export function normalizeAudio(x){
 }
 const isGraded=r=>['G1','G2','G3'].includes(r.grade);
 export function audioCue(frame,race,foal,speed=1){
- if(!isGraded(race)||speed===0||speed===8)return {music:null,effect:null,voice:null};
+ if((!isGraded(race)&&frame.stage!=='retirement')||speed===0||speed===8)return {music:null,effect:null,voice:null};
  const text={preview:race.grade+'、'+race.name+'。',gate:'スタートしました！',backstretch:foal.name+'、勝負の舞台へ。',cutin:'最後の直線！ '+foal.name+'！',finishline:'ゴールイン！',result:foal.name+'、'+(race.finish===1?'優勝！':race.finish+'着。'),celebration:frame.milestone==='firstG1'?'初のG1制覇！':frame.milestone==='firstGraded'?'初重賞制覇！':'重賞制覇！'};
- const effects={preview:'opening',gate:'gate',backstretch:'hoof',cutin:'sweep',finishline:'finish',push:'ready',result:race.finish===1?'win':'result',celebration:'fanfare'};
- const music=frame.stage==='preview'?'race':frame.stage==='celebration'?'victory':null;
- return {music:speed<=2?music:null,effect:effects[frame.stage]||null,voice:speed===1?text[frame.stage]||null:speed===2&&['preview','result','celebration'].includes(frame.stage)?text[frame.stage]:null};
+ Object.assign(text,{crown:frame.crown==='filly'?'牝馬三冠達成！':'クラシック三冠達成！',streak:'G1 '+frame.streak+'連勝！',legend:'G1 通算5勝達成！',retirement:foal.name+'、お疲れさまでした。'});
+ const effects={crown:'crown',streak:'streak',legend:'crown',retirement:'farewell',preview:'opening',gate:'gate',backstretch:'hoof',cutin:'sweep',finishline:'finish',push:'ready',result:race.finish===1?'win':'result',celebration:'fanfare'};
+ const music=frame.stage==='preview'?'race':['celebration','crown','legend'].includes(frame.stage)?'victory':frame.stage==='retirement'?'farewell':null;
+ return {music:speed<=2?music:null,effect:effects[frame.stage]||null,voice:speed===1?text[frame.stage]||null:speed===2&&['preview','result','celebration','crown','streak','legend','retirement'].includes(frame.stage)?text[frame.stage]:null};
 }
 export class RaceAudio{
  constructor(env=globalThis){this.env=env;this.settings={...DEFAULT_AUDIO};this.ctx=null;this.nodes=new Map();this.voiceActive=false;}
@@ -25,8 +26,8 @@ export class RaceAudio{
  stop(channel){for(const [o,n] of this.nodes){if(!channel||n.channel===channel){try{o.stop();}catch{}this.nodes.delete(o);}}}
  stopVoice(){if(this.voiceActive){try{this.env.speechSynthesis?.cancel();}catch{}this.voiceActive=false;}}
  silence(){this.stop();this.stopVoice();}
- music(kind){this.stop('bgm');const notes=kind==='victory'?[392,494,587,784,587,659,784]:[196,247,294,247,220,262,330,262,196,247,294,392];notes.forEach((n,i)=>{this.tone('bgm',n,i*.17,.27,.065);this.tone('bgm',n/2,i*.17,.28,.045,'sine');});}
- effect(kind){const seq={opening:[330,440,660],gate:[120,85],hoof:[90,120,90,120],sweep:[220,330,440,660],finish:[520,390],ready:[440,550],win:[392,523,659],result:[330,262],fanfare:[392,494,587,784,988],achievement:[523,659,784]}[kind]||[];seq.forEach((n,i)=>this.tone('sfx',n,i*.075,.14,.13,kind==='gate'||kind==='hoof'?'sine':'triangle'));}
+ music(kind){this.stop('bgm');const notes=kind==='farewell'?[392,330,294,262,294,330,262]:kind==='victory'?[392,494,587,784,587,659,784]:[196,247,294,247,220,262,330,262,196,247,294,392];notes.forEach((n,i)=>{this.tone('bgm',n,i*.17,.27,.065);this.tone('bgm',n/2,i*.17,.28,.045,'sine');});}
+ effect(kind){const seq={crown:[262,330,392,523,659,784],streak:[440,554,660],farewell:[392,330,262],opening:[330,440,660],gate:[120,85],hoof:[90,120,90,120],sweep:[220,330,440,660],finish:[520,390],ready:[440,550],win:[392,523,659],result:[330,262],fanfare:[392,494,587,784,988],achievement:[523,659,784]}[kind]||[];seq.forEach((n,i)=>this.tone('sfx',n,i*.075,.14,.13,kind==='gate'||kind==='hoof'?'sine':'triangle'));}
  speak(text){this.stopVoice();if(!text||!this.settings.voice||!this.env.speechSynthesis||!this.env.SpeechSynthesisUtterance)return;try{const u=new this.env.SpeechSynthesisUtterance(text);u.lang='ja-JP';u.rate=1.15;u.volume=this.settings.voice;const voices=this.env.speechSynthesis.getVoices?.()||[];const ja=voices.find(v=>v.lang?.toLowerCase().startsWith('ja'));if(ja)u.voice=ja;this.voiceActive=true;this.env.speechSynthesis.speak(u);}catch{this.voiceActive=false;}}
  frame(f,race,foal,speed){const cue=audioCue(f,race,foal,speed);this.stop('sfx');this.stopVoice();if(f.stage==='blackout'||speed>=4||!isGraded(race))this.stop('bgm');if(cue.music)this.music(cue.music);if(cue.effect)this.effect(cue.effect);if(cue.voice)this.speak(cue.voice);return cue;}
 }
