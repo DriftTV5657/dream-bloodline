@@ -23,7 +23,7 @@ try{
   await page.locator('#name').fill('検証ドリーム');
   await page.locator('#raceSpeed').selectOption('0');await page.locator('#run').click();await page.locator('#result canvas').waitFor();
   await assertPage('result');
-  assert(await page.locator('#result th').filter({hasText:'展開評価'}).count()===1);assert((await page.locator('#result').textContent()).includes('展開補正'));
+  assert(await page.locator('#result th').filter({hasText:'展開評価'}).count()===1);assert((await page.locator('#result').textContent()).includes('展開補正'));assert((await page.locator('#result').textContent()).includes('ゲート安定度'));assert.equal(await page.locator('#result th').filter({hasText:'当日の調子'}).count(),1);
   await page.getByRole('button',{name:'PNG画像を保存'}).waitFor();await page.waitForFunction(()=>!document.querySelector('#result .share-actions button').disabled);
   const downloadPromise=page.waitForEvent('download');await page.getByRole('button',{name:'PNG画像を保存'}).click();const dl=await downloadPromise;
   await dl.saveAs('browser-review/'+width+'-card.png');const png=await readFile('browser-review/'+width+'-card.png');assert.equal(png.readUInt32BE(16),1200);assert.equal(png.readUInt32BE(20),1200);
@@ -43,7 +43,7 @@ try{
  await page.evaluate(()=>{const original=crypto.getRandomValues.bind(crypto);crypto.getRandomValues=a=>a instanceof Uint32Array&&a.length===2?(a.set([123,456]),a):original(a);});
  await page.locator('#run').click();
  const dialog=page.locator('#routeDialog');await dialog.waitFor();
- assert(await dialog.locator('#routeReport table tr').count()>=2);
+ assert(await dialog.locator('#routeReport table tr').count()>=2);assert((await dialog.locator('#routeReport').textContent()).includes('ゲート安定度'));
  assert(await dialog.locator('#routeChoice option').count()>=11);
  await dialog.locator('#routeChoice').selectOption('dirt-mile');
  assert((await dialog.locator('#routeTargets').textContent()).includes('フェブラリーステークス'));
@@ -58,7 +58,7 @@ try{
  assert((await page.locator('#result').textContent()).includes('JpnI'));
  assert((await page.locator('#result').textContent()).includes('地方・中長距離'));assert((await page.locator('#result').textContent()).includes('競馬場'));
  assert.deepEqual(errors,[]);
-  console.log(JSON.stringify({width,navigation:true,manualRoute:true,localRoute:true,regionSelection:true,paceDetails:true,png:true,saveRestore:true,overflow:false,pageErrors:errors.length}));
+  console.log(JSON.stringify({width,navigation:true,manualRoute:true,localRoute:true,regionSelection:true,paceDetails:true,conditionDetails:true,png:true,saveRestore:true,overflow:false,pageErrors:errors.length}));
   await context.close();
  }
 }finally{await browser.close();}
