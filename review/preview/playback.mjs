@@ -47,9 +47,9 @@ export function frameText(frame,race,foal){
  const surface=race.surface==='turf'?'芝':'ダート';
  switch(frame.stage){
  case 'blackout':return {title:'',sub:'',note:''};
- case 'preview':return {title:'次回予告',sub:race.grade+' — '+(race.displayName||race.name),note:race.age+'歳 '+race.month+'月 / '+(race.track?(race.venue==='overseas'?race.country+'・':'')+race.track+(race.away?'（遠征）':'')+' / ':'')+surface+race.distance+'m'};
- case 'gate':return {title:'ゲートオープン',sub:'START',note:race.field+'頭立て / '+race.condition+'馬場'+(race.style?' / '+race.style:'')};
- case 'backstretch':return {title:'勝負の舞台',sub:foal.name,note:race.positions?race.pace+'ペース / 道中 '+race.positions[1]+'番手':'主戦・騎乗 '+race.jockey+' / '+race.popularity+'番人気'};
+ case 'preview':return {title:'次回予告',sub:race.grade+' — '+(race.displayName||race.name),note:race.age+'歳 '+race.month+'月 / '+(race.track?(race.venue==='overseas'?race.country+'・':'')+race.track+(race.away?'（遠征）':'')+' / ':'')+surface+race.distance+'m'+(race.conditionLabel?' / '+race.conditionLabel:'')};
+ case 'gate':return {title:race.incidents?.delay?'出遅れ！':'ゲートオープン',sub:'START',note:race.field+'頭立て / '+race.condition+'馬場'+(race.style?' / '+race.style:'')};
+ case 'backstretch':return {title:'勝負の舞台',sub:foal.name,note:race.positions?race.pace+'ペース / 道中 '+race.positions[1]+'番手'+(race.incidents?.unsettled?' / 折り合いを欠く':''):'主戦・騎乗 '+race.jockey+' / '+race.popularity+'番人気'};
  case 'cutin':return {title:'最後の直線へ',sub:foal.name,note:race.positions?'4角付近 '+race.positions[2]+'番手 / '+race.style:race.jockey+' 騎乗 / '+race.popularity+'番人気'};
  case 'finishline':return {title:'ゴール前',sub:'FINISH',note:'結果発表へ'};
  case 'push':return {title:'運命のゴールへ',sub:'PUSH',note:'ボタンで結果を表示（結果は変わりません）'};
