@@ -1003,13 +1003,14 @@ function simulateV11(foal){
    const adjacent=qualified&&target&&t-last===1&&(races.at(-1)?.trialFor===target||(route?.id==='filly'&&age===3&&month===5&&races.at(-1)?.name==='春季牝馬クラシック'||route?.id==='classic'&&age===3&&month===5&&races.at(-1)?.name==='春のクラシック'||route?.id==='spring'&&age>=4&&[5,6].includes(month)&&Object.values(targets).includes(races.at(-1)?.name)||route?.id==='dirt-middle'&&age>=4&&month===12&&races.at(-1)?.name==='JBCクラシック')||route?.id==='autumn'&&age>=4&&[11,12].includes(month)&&Object.values(targets).includes(races.at(-1)?.name));
    if(age===2&&month<debut||(!adjacent&&t-last<(affiliation==='local'?1:2))||t<restUntil||yearRaces>=(age===2?4:affiliation==='local'?8:6))continue;
    // Skip the month before a planned target, allowing rest and preserving classic eligibility.
-   if(qualified&&!target&&targets[month+1]&&!trial)continue;
+   if(!target&&targets[month+1]&&!trial&&money>=400)continue;
+   if(age===3&&!target&&!trial&&TRIALS.some(x=>x.month===month+1&&Object.values(targets).includes(x.trialFor)&&x.surface===surface&&(!x.sex||x.sex===foal.sex))&&money>=400)continue;
    if(!target&&!trial&&r()<.16&&races.length)continue;
    const grade=races.length===0?'新馬':affiliation==='local'?(localWins+Math.min(centralWins,2)===0?'地方C':localWins+Math.min(centralWins,2)<3?'地方B':'地方A'):centralWins===0&&!returned?'未勝利':level<4?classForMoney(money):highest>=7?'G1':level>=5?'G2':'G3';
    let race=overseasTarget?internationalRace:qualified&&target?PROGRAMME_V11.find(x=>x.name===target&&age>=x.min&&(!x.max||age<=x.max)&&(!x.sex||x.sex===foal.sex)&&x.surface===surface&&eligibleAffiliation(x,affiliation)&&regionalEligible(x)&&(highest<7||rankGrade(x.grade)===7)):null;
    if(targetRace&&canEnter(targetRace)==='excluded')entryLog.push({age,month,name:targetRace.displayName||targetRace.name,money,cutoff:cutoffAt(targetRace,age,foal.seed),reason:'賞金不足・除外'});
    if(!race&&trial&&['priority','earnings'].includes(canEnter(trial)))race=trial;
-   if(!race&&(level>=4||money>=400)){
+   if(!race&&(level>=4||money>=400||priorityRights.size)){
     const eligible=PROGRAMME_V11.filter(c=>['priority','earnings'].includes(canEnter(c))&&(!c.trialFor||Object.values(targets).includes(c.trialFor))&&c.month===month&&age>=c.min&&(!c.max||age<=c.max)&&(!c.sex||c.sex===foal.sex)&&c.surface===surface&&eligibleAffiliation(c,affiliation)&&regionalEligible(c)&&(!Object.values(ROUTES.filter(x=>['classic','filly','dirt-classic'].includes(x.id)).flatMap(x=>Object.values(x.targets[3]||{}))).includes(c.name)||Object.values(targets).includes(c.name))&&Math.abs(c.distance-(age>=3?route.distance:foal.preferredDistance))<= (age>=3?600:800)&&rankGrade(c.grade)>=(highest>=7?7:Math.max(4,highest-1)));
     if(eligible.length)race=eligible.sort((a,b)=>Math.abs(a.distance-(route?.distance||foal.preferredDistance))-Math.abs(b.distance-(route?.distance||foal.preferredDistance)))[0];
     else if(highest>=7){if(age===maxAge&&month>=10)break;continue;}
@@ -1017,7 +1018,7 @@ function simulateV11(foal){
    }
    if(!race){
     if(age<=3&&level>=4&&month<9)continue;
-    const g=affiliation==='local'?grade:races.length===0?'新馬':classForMoney(money);
+    const g=affiliation==='local'?grade:races.length===0?'新馬':money===0&&returned?'1勝クラス':classForMoney(money);
     if(highest>=7||highest>=5&&level>=4&&affiliation==='central')continue;
     race={name:g+'競走',grade:g,venue:affiliation==='local'?'local':'central',surface,distance:age===2?Math.min(2000,foal.preferredDistance):route.distance};
    }
@@ -1042,7 +1043,9 @@ function simulateV11(foal){
    const entryReason=international?'海外招待':race.min?canEnter(race):'class';
    if(entryReason==='priority')priorityRights.delete(race.name);
    const earned=earnedMoney(race.grade,finish);money+=earned;totalMoney+=earned;
-   const priorityEarned=race.trialFor&&finish<=race.places?[race.trialFor]:[];priorityEarned.forEach(x=>priorityRights.add(x));
+   const priorityEarned=race.trialFor&&finish<=race.places?[race.trialFor]:[];
+   if(age===3&&race.name==='春季牝馬クラシック'&&finish<=5)priorityEarned.push('春季牝馬優駿');
+   if(age===3&&race.name==='春のクラシック'&&finish<=5)priorityEarned.push('若駒ダービー');priorityEarned.forEach(x=>priorityRights.add(x));
    if(finish===1){wins++;if(international)overseasWins++;else if(['G1','JpnI'].includes(race.grade))domesticTopWins++;if(affiliation==='local')localWins++;else centralWins++;highest=Math.max(highest,rankGrade(race.grade));level=Math.min(7,Math.max(level+1,rankGrade(race.grade)));}
    let jockey=mainJockey,rideReason=races.length?(lastJockey===null?'転籍後の主戦':'主戦継続'):'新馬からの主戦';
    if(races.length&&lastJockey!==null){
