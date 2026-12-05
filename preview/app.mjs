@@ -16,7 +16,7 @@ import {preparationFrames,debutFrames} from "./preparation.mjs";
 import {birthFrames,renderBirthReport} from "./birth.mjs";
 import {finaleFrames,speechGrace,nextSpeechWait} from "./finale.mjs";
 import {raceNarration,milestoneNarration} from "./narration.mjs";
-import {FIXTURES,SPEEDS,ROUTE_LABELS,isMajor,raceLabel,createRun,chooseRunRoute,timeline,resultText} from "./model.mjs?v=realrace01";
+import {FIXTURES,SPEEDS,ROUTE_LABELS,isMajor,raceLabel,createRun,chooseRunRoute,timeline,resultText} from "./model.mjs?v=realrace02";
 import {SAVE_KEY,ACHIEVEMENTS,emptySave,decodeSave,encodeSave,mergeSaves,saveRun,parentPool,pedigreeLookup,favorite,breedRegister,setTitle,unlocked,collectionView} from "./save.mjs";
 import {leading,LEADING_METRICS,bestWins} from "./leading.mjs";
 import {racePresentation,victoryPresentation,resultDelay,liveRaceTotals} from "./presentation.mjs";

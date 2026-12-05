@@ -1,5 +1,6 @@
 // Simplified 2026 JRA-inspired trial mapping; weeks and earnings are game values.
 // Source: https://www.jra.go.jp/keiba/program/2026/pdf/bangumi_ippan.pdf
+const metadata={"yayoi":{"name":"弥生賞ディープインパクト記念","venue":"中山","month":3,"w":9},"spring-stakes":{"name":"スプリングステークス","venue":"中山","month":3,"w":10},"aoba":{"name":"青葉賞","venue":"東京","month":4,"w":16},"kobe":{"name":"神戸新聞杯","venue":"阪神","month":9,"w":37},"st-lite":{"name":"セントライト記念","venue":"中山","month":9,"w":36},"tulip":{"name":"チューリップ賞","venue":"阪神","month":3,"w":8},"fillies-review":{"name":"フィリーズレビュー","venue":"阪神","month":3,"w":9},"flora":{"name":"フローラステークス","venue":"東京","month":4,"w":16},"rose":{"name":"ローズステークス","venue":"阪神","month":9,"w":36},"shion":{"name":"紫苑ステークス","venue":"中山","month":9,"w":35},"nzt":{"name":"ニュージーランドトロフィー","venue":"中山","month":4,"w":14},"churchill-downs":{"name":"チャーチルダウンズカップ","venue":"阪神","month":4,"w":13}};
 const trials=[
  ["yayoi","classic-1",9,2000,"G2",3],["spring-stakes","classic-1",10,1800,"G2",3],
  ["aoba","classic-2",17,2400,"G2",2],
@@ -10,7 +11,7 @@ const trials=[
 ];
 export function trialCalendar(age,registry){
  if(age!==3||registry!=="JRA")return [];
- return trials.map(([eventId,target,w,distance,grade,places,sex])=>({id:eventId+"-3",eventId,trialFor:target,priorityPlaces:places,season:3,minAge:3,maxAge:3,week:52+w,month:Math.floor(w*12/52)+1,surface:"turf",distance,sex,registries:["JRA"],minEarnings:1,capacity:18,going:"good",grade,level:grade==="G2"?5:4}));
+ return trials.map(([eventId,target,w,distance,grade,places,sex])=>({id:eventId+"-3",eventId,trialFor:target,priorityPlaces:places,season:3,minAge:3,maxAge:3,name:metadata[eventId].name,venue:metadata[eventId].venue,week:52+metadata[eventId].w,month:metadata[eventId].month,surface:"turf",distance,sex,registries:["JRA"],minEarnings:1,capacity:18,going:"good",grade,level:grade==="G2"?5:4}));
 }
 export function awardPriority(h,r,finish,calendar){
  if(!Number.isInteger(finish)||finish<1)return h;
