@@ -1,3 +1,4 @@
+import {legacyIndex} from "./legacy.mjs";
 import {careerEventFrame,raceLifeFrames,renderLifeReport} from "./life-story.mjs";
 import {preparationFrames,debutFrames} from "./preparation.mjs";
 import {birthFrames,renderBirthReport} from "./birth.mjs";
@@ -17,19 +18,21 @@ import {appearanceIndex,preloadStickers} from "./stickers.mjs";
 const $=id=>document.getElementById(id);
 let availableStickers=new Set(),activeNumber=null;
 if(typeof Image!=="undefined")preloadStickers(Image).then(v=>{availableStickers=v;refreshPairPortraits();text("assetStatus",v.size===5?"正式馬素材：5/5 原画一致・読み込み済み":"正式馬素材："+v.size+"/5｜不足・不一致の素材は表示しません");if(!$("result").hidden&&run){$("resultPortrait").innerHTML=horsePortrait(horseAppearance(run.foal.id),availableStickers);text("resultAppearance",appearanceLabel(horseAppearance(run.foal.id),availableStickers));}if(!$("collectionPanel").hidden)renderCollection();}).catch(()=>{});
-let saved=emptySave(),storageBlocked=false,collectionTab="all";
+let saved=emptySave(),storageBlocked=false,collectionTab="all",albumId=null;
 try{const raw=localStorage.getItem(SAVE_KEY);if(raw)saved=decodeSave(raw);}catch{storageBlocked=true;}
 function commit(next){if(storageBlocked)throw Error("検証版セーブを読み込めないため保存停止中です。元データは上書きしません。");localStorage.setItem(SAVE_KEY,encodeSave(next));saved=next;refreshTitle();}
 function refreshTitle(){text("playerTitle",saved.title?"称号："+ACHIEVEMENTS[saved.title][0]:"称号未設定");}
 function refreshParents(){fill("M");fill("F");}
 function safe(action){try{action();text("error","");}catch(e){text("error",String(e.message??e));}}
-function resultButtons(){const h=saved.collection.horses.find(h=>h.id===run?.foal.id);$("favoriteResult").disabled=!h;$("breedResult").disabled=!h||h.status==="breeding";text("favoriteResult",h&&saved.favorites.includes(h.id)?"★ お気に入り解除":"☆ お気に入り");text("breedResult",h?.status==="breeding"?"繁殖登録済み":"繁殖登録");}
+function resultButtons(){const h=saved.collection.horses.find(h=>h.id===run?.foal.id);$("albumResult").disabled=!h;$("favoriteResult").disabled=!h;$("breedResult").disabled=!h||h.status==="breeding";text("favoriteResult",h&&saved.favorites.includes(h.id)?"★ お気に入り解除":"☆ お気に入り");text("breedResult",h?.status==="breeding"?"繁殖登録済み":"繁殖登録");}
 function renderCollection(){
  const earned=unlocked(saved),all=saved.collection.horses;
  text("collectionStats","生産 "+all.length+"頭｜殿堂 "+all.filter(h=>h.hall).length+"頭｜実績 "+earned.length+"/"+Object.keys(ACHIEVEMENTS).length);
  selectOptions("titleSelect",[["","称号なし"],...earned.map(id=>[id,ACHIEVEMENTS[id][0]])],saved.title??"");
- const list=$("collectionList");list.replaceChildren();
+ const list=$("collectionList");list.replaceChildren();const legacy=legacyIndex(saved);
  $("leadingControls").hidden=collectionTab!=="leading";
+ if(collectionTab==="legacy"){renderLegacy(list,legacy);return;}
+ if(collectionTab==="album"){renderAlbum(list,legacy);return;}
  if(collectionTab==="leading"){
  const metric=$("leadingMetric").value,rows=leading(saved,{role:$("leadingRole").value,metric,query:$("collectionSearch").value});
  if(!rows.length){list.textContent="集計対象の産駒がいません。";return;}
@@ -42,12 +45,41 @@ function renderCollection(){
  for(const h of horses){const card=document.createElement("article");card.className="horse-card";const title=document.createElement("h3");title.textContent=h.name+" "+(h.sex==="M"?"牡":"牝")+"｜第"+h.generation+"世代"+(h.hall?" ★殿堂":"");const info=document.createElement("p");const lookup=pedigreeLookup(saved);info.textContent=(lookup(h.sireId)?.name??h.sireId)+" × "+(lookup(h.damId)?.name??h.damId)+"｜"+h.career.starts+"戦"+h.career.wins+"勝｜G1級 "+h.career.g1Wins+"勝";const portrait=document.createElement("div");portrait.className="horse-portrait";portrait.innerHTML=horsePortrait(horseAppearance(h.id),availableStickers);const look=document.createElement("p");look.textContent=appearanceLabel(horseAppearance(h.id),availableStickers);card.append(title,portrait,look,info);
  const actions=document.createElement("div");actions.className="actions";
  const btn=(label,handler)=>{const b=document.createElement("button");b.textContent=label;b.onclick=()=>safe(handler);actions.append(b);};
+ btn("記念アルバム",()=>{albumId=h.id;collectionTab="album";renderCollection();revealPanel("collectionList");});
  btn(saved.favorites.includes(h.id)?"★ 解除":"☆ お気に入り",()=>{commit(favorite(saved,h.id));renderCollection();});
  if(h.status!=="breeding")btn("繁殖登録",()=>{commit(breedRegister(saved,h.id));refreshParents();renderCollection();});
  else btn("配合に使う",()=>{$("collectionPanel").hidden=true;$("setup").hidden=false;const id=h.sex==="M"?"sire":"dam";$(id+"Search").value="";fill(h.sex);$(id).value=h.id;refreshPairPortraits();});
  const detail=document.createElement("details"),summary=document.createElement("summary");summary.textContent="全戦績";detail.append(summary);
  for(const r of h.history){const p=document.createElement("p");p.textContent=r.age+"歳 "+r.month+"月 "+r.grade+" "+raceLabel(r)+" "+r.finish+"着（"+r.popularity+"人気）";detail.append(p);}
  card.append(actions,detail);list.append(card);}
+}
+function line(parent,tag,value){const el=document.createElement(tag);el.textContent=value;parent.append(el);return el;}
+function albumButton(parent,id,name){const b=line(parent,"button",name);b.onclick=()=>{albumId=id;collectionTab="album";renderCollection();revealPanel("collectionList");};return b;}
+function renderAlbum(list,legacy){
+ const a=legacy.album(albumId);if(!a){line(list,"p","保存済みの産駒からアルバムを選んでください。");return;}
+ const h=a.horse,card=document.createElement("article");card.className="memorial-album";list.append(card);
+ line(card,"small","DREAM BLOODLINE｜MEMORIAL");
+ line(card,"h2",h.name+"｜第"+h.generation+"世代");
+ const portrait=document.createElement("div");portrait.className="horse-portrait";portrait.innerHTML=horsePortrait(horseAppearance(h.id),availableStickers);card.append(portrait);
+ line(card,"p",h.career.starts+"戦"+h.career.wins+"勝｜G1級 "+h.career.g1Wins+"勝｜"+h.retirementAge+"歳引退");
+ line(card,"h3","競走生活の記念");for(const [label,r] of [["初出走",a.firstStart],["初勝利",a.firstWin],["初G1級勝利",a.firstG1],["最終出走",a.lastStart]])line(card,"p",label+"："+(r?r.age+"歳 "+r.month+"月 "+raceLabel(r)+" "+r.finish+"着":"記録なし"));
+ line(card,"p","主な勝ち鞍："+(a.highlights.join(" ／ ")||"重賞勝利なし"));
+ line(card,"h3","受け継がれた血統");for(const p of a.parents){if(p.saved)albumButton(card,p.id,p.name);else line(card,"p",p.name+"（初期配合馬）");}
+ line(card,"p","直接の産駒 "+a.children.length+"頭｜全子孫 "+a.descendants+"頭（重複なし）");
+ for(const c of a.children)albumButton(card,c.id,c.name+"｜第"+c.generation+"世代");
+ for(const p of a.connections){if(p.common.length)line(card,"p","親子制覇："+p.parentName+" → "+p.childName+"｜"+p.common.map(x=>x.name).join(" ／ "));if(p.inherited.length)line(card,"p","親の夢の続き："+p.parentName+" → "+p.childName+"｜"+p.inherited.map(x=>x.name).join(" ／ "));}
+ const back=line(card,"button","全産駒へ戻る");back.onclick=()=>{collectionTab="all";renderCollection();}; 
+}
+function renderLegacy(list,legacy){
+ line(list,"h3","世代を超えた記録");line(list,"p","保存済みの産駒のみ集計。史実・初期配合馬の戦績は推測しません。").className="notice";
+ if(!legacy.generations.length){line(list,"p","まだ保存された産駒がいません。");return;}
+ for(const g of legacy.generations){const p=line(list,"p","第"+g.generation+"世代｜"+g.count+"頭｜"+g.wins+"勝｜G1級 "+g.g1+"勝");p.className="generation-row";}
+ line(list,"h3","親子制覇・親の夢の続き");
+ if(!legacy.pairs.length)line(list,"p","達成記録なし");
+ for(const p of legacy.pairs){const card=document.createElement("article");card.className="legacy-record";if(p.common.length)line(card,"p","親子制覇｜"+p.common.map(x=>x.name).join(" ／ "));if(p.inherited.length)line(card,"p","親の夢の続き｜"+p.inherited.map(x=>x.name).join(" ／ "));albumButton(card,p.parentId,p.parentName);albumButton(card,p.childId,p.childName);list.append(card);}
+ line(list,"h3","世代を超えた同一G1級制覇");
+ if(!legacy.longLegacy.length)line(list,"p","達成記録なし");
+ for(const p of legacy.longLegacy){const card=document.createElement("article");card.className="legacy-record";line(card,"p",p.shared.map(x=>x.name).join(" ／ "));albumButton(card,p.ancestorId,p.ancestorName);albumButton(card,p.childId,p.childName);list.append(card);}
 }
 function openCollection(){stop();$("setup").hidden=$("result").hidden=true;$("collectionPanel").hidden=false;renderCollection();revealPanel("collectionPanel");}
 
@@ -127,6 +159,7 @@ $("share").onclick=()=>window.open("https://twitter.com/intent/tweet?text="+enco
 $("png").onclick=()=>{const c=document.createElement("canvas");c.width=1000;c.height=520;const g=c.getContext("2d");g.fillStyle="#12372d";g.fillRect(0,0,1000,520);g.strokeStyle="#b49555";g.lineWidth=8;g.strokeRect(22,22,956,476);g.fillStyle="#fff8e8";g.textAlign="center";g.font="30px sans-serif";g.fillText("DREAM BLOODLINE / 開発検証版",500,100);g.font="bold 48px sans-serif";g.fillText(run.foal.name,500,200,900);g.font="32px sans-serif";g.fillText(run.career.starts+"戦 "+run.career.wins+"勝",500,290);g.fillText("G1・Jpn1 "+run.career.g1Wins+"勝",500,350);g.font="22px sans-serif";g.fillText("架空馬によるシミュレーション",500,440);c.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="dream-bloodline-preview.png";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},"image/png");};
 fill("M");fill("F");
 
+ $("albumResult").onclick=()=>{albumId=run.foal.id;collectionTab="album";openCollection();};
 $("collectionTop").onclick=openCollection;$("collectionResult").onclick=openCollection;
 $("collectionClose").onclick=()=>{$("collectionPanel").hidden=true;$("setup").hidden=false;refreshParents();revealPanel("setup");};
 $("favoriteResult").onclick=()=>safe(()=>{commit(favorite(saved,run.foal.id));resultButtons();});
