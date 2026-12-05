@@ -1,0 +1,39 @@
+name: Preview browser checks
+on:
+  push:
+    branches:
+      - rebuild/race-eligibility
+    paths:
+      - 'preview/**'
+      - 'engine/**'
+      - 'tools/**'
+      - '.github/workflows/preview-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    if: github.ref == 'refs/heads/rebuild/race-eligibility'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify master artwork
+        run: node tools/verify-master-assets.mjs
+      - name: Install test-only browser dependency
+        run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.51.1
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Browser end-to-end checks
+        run: node tools/test-browser.mjs
+      - name: Store review screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-browser-review
+          path: browser-report/
+          if-no-files-found: ignore
+          retention-days: 7
