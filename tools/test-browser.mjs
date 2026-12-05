@@ -36,7 +36,7 @@ try{
   if(await page.locator("#result").isVisible())break;
   const tag=await page.locator("#stageTag").textContent();if(["GROWING UP","STABLE","TRAINING","POTENTIAL CHECK","DEBUT DAY"].includes(tag)){seenPrep.add(tag);if(tag==="TRAINING"&&!seenPrep.has("training-shot")){await page.locator("#stage").screenshot({path:resolve(dir,name+"-training.png"),animations:"disabled"});seenPrep.add("training-shot");}if(tag==="DEBUT DAY")debutDetail=await page.locator("#stageDetail").textContent();}
   if(await page.locator("#push").isVisible())await page.locator("#push").click();
-  if(await page.locator("#stage").evaluate(el=>el.classList.contains("logo-reveal"))){await page.clock.runFor(450);check(await page.locator("#stage").evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=-1&&r.bottom<=innerHeight+1;}),name+" complete victory stage visible");await page.locator("#stage").screenshot({path:resolve(dir,name+"-victory.png"),animations:"disabled"});break;}
+  if(await page.locator("#stage").evaluate(el=>el.classList.contains("logo-reveal"))){await page.clock.runFor(450);const rect=await page.locator("#stage").evaluate(el=>{const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height,viewport:innerHeight};});check(rect.top>=-1&&rect.bottom<=rect.viewport+1,name+" complete victory stage visible "+JSON.stringify(rect));await page.locator("#stage").screenshot({path:resolve(dir,name+"-victory.png"),animations:"disabled"});break;}
   await page.clock.runFor(500);
  }
  // Ensure the victory is reachable independently of the frame screenshot.
@@ -52,7 +52,7 @@ try{
  const saved=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),SAVE_KEY);
  check(saved.collection.horses.length===1,name+" persisted career");
  if(name==="desktop")assert.deepEqual(saved.collection.horses[0].history,expected.career.history);
- check(await page.locator("#results tr").count()===saved.collection.horses[0].history.length,name+" complete results");
+ check(await page.locator("#results tr").count()===saved.collection.horses[0].history.length,name+" complete results");await page.locator("#lifeDetails summary").click();check(await page.locator("#lifeReport li").count()>0&& (await page.locator("#lifeReport").textContent()).includes("お疲れさま"),name+" life report and farewell");await page.locator("#lifeDetails summary").click();
  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name+" results fits viewport");
  await page.screenshot({path:resolve(dir,name+"-result.png"),fullPage:true});
  const download=page.waitForEvent("download");await page.locator("#png").click();const image=await download;check(image.suggestedFilename().endsWith(".png"),name+" PNG download");
