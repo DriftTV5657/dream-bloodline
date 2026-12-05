@@ -19,7 +19,7 @@ export function horseAppearance(id){
  const original=coat.asset!==undefined&&hash("art-v2:"+id)%3===0;
  return {coatIndex,coat:coat.key,mark,gear,cloth,original:original?coat.asset:null};
 }
-export function appearanceLabel(p){const c=COATS[p?.coatIndex]??COATS[0];return p?.original!=null?c.name+"・元イラスト":c.name+"・"+(MARKS[p?.mark]??MARKS[0])+"・"+(GEARS[p?.gear]??GEARS[0]);}
+export function appearanceLabel(p,available){const c=COATS[p?.coatIndex]??COATS[0];return p?.original!=null&&(!available||available.has(p.original))?c.name+"・元イラスト":c.name+"・"+(MARKS[p?.mark]??MARKS[0])+"・"+(GEARS[p?.gear]??GEARS[0]);}
 export function customHorse(p={},number=null){
  const c=COATS[p.coatIndex]??COATS[0],mark=MARKS[p.mark]?p.mark:0,gear=GEARS[p.gear]?p.gear:0,cloth=cloths[p.cloth]??cloths[0];
  const num=Number.isInteger(number)&&number>=1&&number<=20?String(number):"";
