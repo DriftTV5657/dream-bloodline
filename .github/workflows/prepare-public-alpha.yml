@@ -1,0 +1,56 @@
+name: Prepare public alpha 0.01
+on:
+  push:
+    branches: [rebuild/spectator-ui]
+    paths: ['.github/workflows/prepare-public-alpha.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/checkout@v4
+        with:
+          ref: c3a1382f2e6126e1f50f6f1690b2eb70d727c22d
+          path: registry-review
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: bulk-coat-candidates
+          run-id: 47550815925
+          github-token: ${{ github.token }}
+          path: coat-output
+      - name: Build verified alpha release files
+        run: |
+          (cd registry-review && node tools/build-unified-registry.mjs && node tools/build-corrected-review.mjs && node tools/build-ancestor-review.mjs)
+          node tools/validate-coat-overlay.mjs registry-review/review/generated/ancestor-expanded-candidate.json coat-output/coat-bulk.json preview/coat-bulk.generated.mjs
+          node tools/verify-master-assets.mjs
+          node tools/build-public-alpha.mjs registry-review/review/generated/ancestor-expanded-candidate.json alpha-site
+      - name: Test new public entry point
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium
+          node tools/test-public-alpha.mjs alpha-site
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: publication
+      - name: Stage static site on release branch (main untouched)
+        run: |
+          cp -a alpha-site/. publication/
+          cd publication
+          git checkout -b release/alpha-0.01
+          printf '%s\n' '# DREAM BLOODLINE — α版 Ver.0.01' '' 'Open test: https://drifttv5657.github.io/dream-bloodline/' '' 'Data provenance: alpha-sources.html. Legacy beta data is not reused. All gameplay traits and results are fictional.' > README.md
+          git add index.html .nojekyll alpha-sources.html README.md engine preview
+          git diff --cached --stat
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Stage public alpha 0.01 with 3030 candidate horses and 469 coat records'
+          git push origin HEAD:refs/heads/release/alpha-0.01
