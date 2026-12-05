@@ -8,14 +8,21 @@ export function finishGap(r){
 }
 export function photoFrame(r){
  const gap=finishGap(r);
- return gap===null||!isMajor(r)?null:{tag:"PHOTO FINISH",title:"写真判定",detail:"1着・2着のタイム差 "+gap.toFixed(2)+"秒｜シミュレーション判定",cls:"major photo",ms:2000,cue:"heartbeat",art:"photo"};
+ return gap===null?null:{tag:"PHOTO FINISH",title:"写真判定",detail:"1着・2着のタイム差 "+gap.toFixed(2)+"秒｜シミュレーション判定",cls:(isMajor(r)?"major":"everyday")+" photo",ms:2000,cue:"heartbeat",art:"photo"};
 }
-export function specialVictory(r,{history=[],foal={},sire={},dam={},mode="impact",speed=1,enabled=true}={}){
- if(!enabled||speed===8||mode==="simple"||r.finish!==1||!top(r))return [];
+export function specialVictory(r,{history=[],foal={},sire={},dam={},mode="impact",speed=1,enabled=true,lastRun=false}={}){
+ if(!enabled||speed===8||mode==="simple"||r.finish!==1)return [];
  const prior=history.filter(x=>x.week<r.week),previousTop=prior.some(x=>top(x)&&x.finish===1);
  const parentHistory=[sire,dam].filter(p=>Array.isArray(p.history)&&p.history.length&&r.eventId&&p.history.some(x=>x.eventId===r.eventId)&&!p.history.some(x=>x.eventId===r.eventId&&x.finish===1));
- const frame=(tag,title,detail,art,cue="champion")=>({tag,title,detail,art,cue,cls:"major elite victory special "+art,ms:2300});
+ const frame=(tag,title,detail,art,cue="champion")=>({tag,title,detail,art,cue,cls:(isMajor(r)?"major "+(top(r)?"elite":"bronze"):"everyday")+" victory special "+art,ms:2300});
  const out=[];
+ if(r.grade==="DEBUT")out.push(frame("DEBUT WIN","新馬戦勝利","初舞台を勝利で飾った","first","win"));
+ if(!prior.some(x=>x.finish===1))out.push(frame("FIRST WIN","初勝利","夢の第一歩","first","win"));
+ if(isMajor(r)&&!prior.some(x=>isMajor(x)&&x.finish===1))out.push(frame("FIRST GRADED","初重賞制覇",raceLabel(r),"trophy","champion"));
+ if(lastRun)out.push(frame("LAST RUN","ラストラン勝利","最後の競走を勝利で飾った","trophy","finale"));
+ if(!top(r))return out;
+ if(r.popularity>=8)out.push({...frame("UPSET CHAMPION","人気薄からのG1級制覇",r.popularity+"番人気から頂点へ","legend"),cls:"major elite victory special premium-win"});
+ if([sire,dam].some(p=>Array.isArray(p.history)&&p.history.some(x=>r.eventId&&x.eventId===r.eventId&&x.finish===1)))out.push(frame("FAMILY CHAMPION","親子制覇",raceLabel(r),"awakening","bloodline"));
  if(!previousTop)out.push(frame("FIRST G1","初G1級制覇",raceLabel(r)+"｜新たな歴史の始まり","first"));
  if(parentHistory.length)out.push(frame("BLOODLINE AWAKENING","血統覚醒",parentHistory.map(p=>p.name).join("・")+"の届かなかった夢を継いで","awakening","bloodline"));
  if(foal.mutation==="exceptional"&&!previousTop)out.push(frame("EXCEPTIONAL TALENT","規格外の才能","新たな伝説の始まり","legend"));
