@@ -1,5 +1,7 @@
 // Separate review-only coat candidates. Original registry bytes and save keys remain intact.
 export const COAT_CANDIDATES=Object.freeze({
+ "manual-mejiro-mcqueen-1987":["芦毛","https://en.wikipedia.org/wiki/Mejiro_McQueen"],
+ "manual-equinox-2019":["濃色系（Brown）","https://en.wikipedia.org/wiki/Equinox_(horse)"],
  "manual-gold-ship-2009":["芦毛","https://en.wikipedia.org/wiki/Gold_Ship"],
  "manual-almond-eye-2015":["鹿毛","https://en.wikipedia.org/wiki/Almond_Eye"],
  "manual-kitasan-black-2012":["鹿毛","https://en.wikipedia.org/wiki/Kitasan_Black"],
