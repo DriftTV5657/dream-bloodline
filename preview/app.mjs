@@ -29,10 +29,10 @@ function renderCollection(){
  const earned=unlocked(saved),all=saved.collection.horses;
  text("collectionStats","生産 "+all.length+"頭｜殿堂 "+all.filter(h=>h.hall).length+"頭｜実績 "+earned.length+"/"+Object.keys(ACHIEVEMENTS).length);
  selectOptions("titleSelect",[["","称号なし"],...earned.map(id=>[id,ACHIEVEMENTS[id][0]])],saved.title??"");
- const list=$("collectionList");list.replaceChildren();const legacy=legacyIndex(saved);
+ const list=$("collectionList");list.replaceChildren();
  $("leadingControls").hidden=collectionTab!=="leading";
- if(collectionTab==="legacy"){renderLegacy(list,legacy);return;}
- if(collectionTab==="album"){renderAlbum(list,legacy);return;}
+ if(collectionTab==="legacy"){renderLegacy(list,legacyIndex(saved));return;}
+ if(collectionTab==="album"){renderAlbum(list,legacyIndex(saved));return;}
  if(collectionTab==="leading"){
  const metric=$("leadingMetric").value,rows=leading(saved,{role:$("leadingRole").value,metric,query:$("collectionSearch").value});
  if(!rows.length){list.textContent="集計対象の産駒がいません。";return;}
