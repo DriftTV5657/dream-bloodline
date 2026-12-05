@@ -22,7 +22,7 @@ export function racePresentation(r,{enabled=true,speed=1,mode="impact",sire="",d
  const out=[],theme=previewTheme(r,history),variant=Math.abs((r.week??0)*13+(r.popularity??0)*7+(r.distance??0))%4;
  if(mode!=="standard"){
  out.push(f("NEXT RACE",theme[0],"―― 運命のゲートが、今、開く。","blackout",2800,"preview-dark"));
- out.push(f("次回予告",label,theme[1]+" その瞬間を、見逃すな。","teaser heat-blue",4600,"intro","crest"));
+ out.push(f("次回予告",label,(themeFor(r)?.line?themeFor(r).line+"。 ":"")+theme[1]+" その瞬間を、見逃すな。","teaser heat-blue",4600,"intro","crest"));
  if(sire&&dam&&(top||variant===0))out.push(f("BLOODLINE","受け継がれた夢",sire+" × "+dam,"bloodline",3400,"bloodline","pedigree"));
  }
  out.push(f("出走情報",label,r.grade+"｜"+r.popularity+"番人気","entry",3700,"entry","gate"));
@@ -37,7 +37,7 @@ export function racePresentation(r,{enabled=true,speed=1,mode="impact",sire="",d
  if(top||variant%2===0)out.push(f("残り200m","譲れない一戦！","最後の攻防・観戦イメージ","charge heat-gold",3200,"gold-rise","stretch"));
  out.push(f("残り100m","最後のひと伸び！","ゴール目前・観戦イメージ","duel heat-red",2600,"charge","stretch"));
  }
- out.push(f("FINISH","ゴールの瞬間","着順発表へ","heartbeat slow-finish",3000,"heartbeat","finish"));
+ out.push(f("FINISH","ゴールの瞬間","着順発表へ",mode!=="standard"&&top?"heartbeat slow-finish":"heartbeat",mode!=="standard"&&top?1900:3000,"heartbeat","finish"));
  out.push(f("RESULT","着順発表",mode==="standard"?"着順を発表します":"PUSHで表示（自動進行あり）","reveal-ready",3500,"push","crest",{push:mode!=="standard"}));
  return out;
 }
