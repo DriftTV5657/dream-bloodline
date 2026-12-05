@@ -4,7 +4,8 @@ import {createServer} from "node:http";
 import {readFile,mkdir} from "node:fs/promises";
 import {resolve,extname,sep} from "node:path";
 import {FIXTURES,createRun,isMajor} from "../preview/model.mjs";
-import {SAVE_KEY} from "../preview/save.mjs";
+import {SAVE_KEY,emptySave,saveRun,breedRegister,pedigreeLookup,decodeSave,encodeSave} from "../preview/save.mjs";
+import {legacyIndex} from "../preview/legacy.mjs";
 const root=resolve(new URL("..",import.meta.url).pathname);
 const types={".html":"text/html; charset=utf-8",".mjs":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".webp":"image/webp"};
 const server=createServer(async(req,res)=>{try{const pathname=decodeURIComponent(new URL(req.url,"http://localhost").pathname);const p=resolve(root,"."+pathname+(pathname.endsWith("/")?"index.html":""));if(!p.startsWith(root+sep))throw Error("invalid path");res.setHeader("Content-Type",types[extname(p)]??"application/octet-stream");res.end(await readFile(p));}catch{res.statusCode=404;res.end("not found");}});
@@ -16,6 +17,25 @@ try{
  browser=await chromium.launch({headless:true,args:["--autoplay-policy=no-user-gesture-required"]});
  let seed=1,expected;for(;seed<300;seed++){expected=createRun(FIXTURES[0],FIXTURES[4],{seed,name:"実機検証馬"});if(expected.career.history.some(r=>isMajor(r)&&r.finish===1&&["G1","Jpn1"].includes(r.grade)))break;}
  check(seed<300,"deterministic top-grade winner");
+ // Synthetic lineage records for deterministic logic checks; never added to player storage.
+ const race=(eventId,finish,grade="G1")=>({eventId,grade,finish,raceName:null,week:40,age:2,month:10});
+ const node=(id,sireId,damId,generation,history)=>({id,name:id,sireId,damId,generation,history,career:{wins:history.filter(x=>x.finish===1).length,g1Wins:history.filter(x=>x.finish===1&&x.grade==="G1").length}});
+ const rootHorse=node("root","demo-s1","demo-d1",1,[race("classic-2",1),race("classic-1",2),race(null,1)]);
+ const child=node("child","root","demo-d2",2,[race("classic-2",1),race("classic-1",1)]);
+ const grandchild=node("grandchild","child","demo-d3",3,[race("classic-2",1)]);
+ const other=node("other","demo-s2","demo-d4",1,[race("classic-2",1)]);
+ const sample={collection:{horses:[rootHorse,child,grandchild,other]}},original=JSON.stringify(sample),idx=legacyIndex(sample);
+ check(idx.pairs.length===2&&idx.pairs[0].common.length===1&&idx.pairs[0].inherited.length===1,"direct parent and child achievements");
+ check(idx.longLegacy.length===1&&idx.longLegacy[0].ancestorId==="root","grandparent achievement");
+ check(idx.album("root").descendants===2&&idx.album("root").children.length===1,"descendant count");
+ check(idx.album("other").connections.length===0&&idx.album("missing")===null,"unrelated and missing records excluded");
+ check(idx.generations.length===3&&idx.generations[0].count===2&&JSON.stringify(sample)===original,"read only generation summary");
+ let real=saveRun(emptySave(),expected);real=breedRegister(real,expected.foal.id);
+ const parent=real.collection.horses[0],sire=parent.sex==="M"?parent:FIXTURES[0],dam=parent.sex==="F"?parent:FIXTURES[4];
+ const next=createRun(sire,dam,{seed:seed+100000,name:"継承試験馬",lookup:pedigreeLookup(real)});
+ real=saveRun(real,next);const roundtrip=decodeSave(encodeSave(real));
+ check(legacyIndex(roundtrip).album(parent.id).children[0].id===next.foal.id&&roundtrip.collection.horses[1].generation===2,"real multi-generation save roundtrip");
+
  for(const [name,viewport] of [["desktop",{width:1366,height:768}],["mobile",{width:390,height:844}]]){
  const context=await browser.newContext({viewport,isMobile:name==="mobile",hasTouch:name==="mobile",acceptDownloads:true});
  const page=await context.newPage(),errors=[];
@@ -56,7 +76,12 @@ try{
  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name+" results fits viewport");
  await page.screenshot({path:resolve(dir,name+"-result.png"),fullPage:true});
  const download=page.waitForEvent("download");await page.locator("#png").click();const image=await download;check(image.suggestedFilename().endsWith(".png"),name+" PNG download");
- await page.locator("#favoriteResult").click();await page.locator("#breedResult").click();await page.locator("#collectionResult").click();
+ await page.locator("#favoriteResult").click();await page.locator("#breedResult").click();await page.locator("#albumResult").click();
+ check(await page.locator(".memorial-album").isVisible()&& (await page.locator(".memorial-album").textContent()).includes("初出走"),name+" retirement album");
+ check(await page.locator(".memorial-album image").count()===1,name+" unchanged memorial portrait");
+ check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name+" album fits viewport");
+ await page.screenshot({path:resolve(dir,name+"-album.png"),fullPage:true});
+ await page.locator('[data-collection="legacy"]').click();check(await page.locator(".generation-row").count()===1,name+" first generation record");
  await page.locator('[data-collection="leading"]').click();check(await page.locator(".leading-grid").count()===1,name+" leading");
  await page.locator('[data-collection="breeding"]').click();check(await page.locator(".horse-card").count()===1,name+" breeding");
  await page.locator("#collectionClose").click();await page.reload();
