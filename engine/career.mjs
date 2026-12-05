@@ -11,7 +11,7 @@ import {debutReady,spellDecision,beginSpell,spellAction,endSpell} from "./develo
 import {careerRetirement,breedingProfile} from "./retirement.mjs";
 import {ageAppropriate} from "./age-policy.mjs";
 import {preferredRacePool,isOpenFallbackHorse,isOpen} from "./open-fallback.mjs";
-import {annualCampaign,campaignChoice} from "./annual-campaign.mjs";
+import {annualCampaign,campaignChoice,preservesCampaign} from "./annual-campaign.mjs";
 import {simulateRace,chooseJockey} from "./race.mjs";
 const clamp=(n)=>Math.max(0,Math.min(100,n));
 const grades=["DEBUT","MAIDEN","WIN","OP","G3","G2","G1"];
@@ -197,6 +197,7 @@ export function simulateCareer(foal,{seed=foal.seed,route="auto",allowLocal=true
    const road=travelEnabled&&age<=3&&(explicitTravel||h.traits.dirt>=h.traits.turf+15)&&h.traits.dirt>=70&&!derbyInvited(history)?pool.filter(r=>r.roadPoints&&r.week<=week+10&&r.week<=(age===3?64:51)).sort((a,b)=>a.week-b.week)[0]:null;
    const campaignRace=campaignChoice(campaign,available.filter(r=>routeAllowsRace(h,r,routeKey,ROUTES)),h,week,rest);
    plan=linked??available.find(r=>nextLeg!=null&&r.eventId===nextLeg)??invitedDerby??(explicitTravel?pool.find(r=>r.international):null)??priorityTarget??campaignRace??trialTarget??road??chooseCareerRace(available,pool,nextLeg,p.target,week,h.lastRaceWeek,rest,explicitTravel);
+   if(plan&&campaign&&!(plan.international&&explicitTravel)&&!linkedDerbyTrip(h,plan,history)&&!preservesCampaign(campaign,plan,week,rest,h))plan=campaignRace??null;
    if(!plan)continue;
   }
   if(plan.week!==week)continue;
