@@ -9,6 +9,7 @@ export function previewTheme(r,history=[]){
  if(r.international)return ["世界への挑戦","海を越え、新しい舞台へ。"];
  if(/^(classic|filly|dirt)-[123]$/.test(r.eventId??""))return ["三冠への挑戦","世代の頂点を目指して。"];
  if(same.length)return ["宿命の再戦","再び、あの舞台へ。"];
+ if(prior.length&&r.week-prior.at(-1).week>=12)return ["復活の舞台","休養を経て、再び競馬場へ。"];
  if(topGrade(r)&&!prior.some(x=>topGrade(x)&&x.finish===1))return ["悲願の初制覇","まだ見ぬ栄冠へ。"];
  const themes=[["王道への挑戦","この一戦に夢を託す。"],["世代最強決定戦","栄光の舞台が幕を開ける。"],["親の夢の続きを","受け継いだ血統、その先へ。"]];
  return themes[Math.abs((r.week??0)+(r.distance??0))%themes.length];
@@ -16,7 +17,7 @@ export function previewTheme(r,history=[]){
 export function racePresentation(r,{enabled=true,speed=1,mode="impact",sire="",dam="",horse="",history=[]}={}){
  if(!enabled||speed===8||mode==="simple")return [];
  if(!isMajor(r))return everydayFrames(r,{horse,mode});
- const top=topGrade(r),tier=tierOf(r),label=raceLabel(r),factor=top?1:tier==="silver"?.78:.62;
+ const top=topGrade(r),tier=tierOf(r),label=raceLabel(r),factor=top?1:tier==="silver"?.72:.54;
  const f=(tag,title,detail,cls,ms,cue,art="none",extra={})=>({tag,title,detail,cls:"major "+tier+" "+cls,ms:Math.round(ms*factor),cue,art,...extra});
  const out=[],theme=previewTheme(r,history),variant=Math.abs((r.week??0)*13+(r.popularity??0)*7+(r.distance??0))%4;
  if(mode!=="standard"){
