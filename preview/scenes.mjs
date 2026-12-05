@@ -1,3 +1,4 @@
+import {horseAppearance,customSticker} from "./horse-appearance.mjs";
 import {stickerImage,numberBadge} from "./stickers.mjs";
 // Original vector artwork for illustrative scenes, not reconstructed race positions.
 const horse='<path d="M12 78 30 64 48 69 59 48 82 35 99 40 119 26 126 9 132 25 148 32 154 45 145 53 133 49 124 65 112 75 100 77 89 98 103 113 100 118 81 105 78 94 63 86 50 100 33 111 28 106 44 90 49 80 31 78 16 85Z" fill="currentColor"/><path d="M77 40 68 25 81 17 93 21 99 36 111 47 104 53 88 40 82 51 70 57 65 50Z" fill="currentColor"/><circle cx="82" cy="14" r="8" fill="currentColor"/>';
@@ -28,10 +29,23 @@ const specialArts={
  "world-victory":globe+'<g transform="translate(47 55) scale(.45)">'+chibi(0)+'</g>',
  photo:'<path d="M83 0V132" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/><g transform="translate(7 5) scale(.48)">'+chibi(0)+'</g><g transform="translate(9 68) scale(.48)">'+chibi(1)+'</g>'
 };
-function wideScene(art,surface,{appearance=0,available,number}={}){
- const actual=(i,x,y,w,h)=>stickerImage(i,x,y,w,h,available)||sticker(i,x,y,Math.min(w/160,h/132));
+function wideScene(art,surface,{appearance=0,available,number,profile}={}){
+ const actual=(i,x,y,w,h,main=false)=>{const p=main&&profile?profile:horseAppearance("illustration:"+i);return (p.original!==null?stickerImage(p.original,x,y,w,h,available):"")||customSticker(p,x,y,w,h,main?number:null);};
  const other=(appearance+1)%5,third=(appearance+2)%5;
- const scene=art==="gate"?'<g transform="translate(90 47) scale(3 .95)">'+gate+'</g>'+actual(other,75,72,145,130)+actual(appearance,250,65,145,130)+actual(third,425,72,145,130):art==="finish"?'<path d="M485 15V205" stroke="#eae7dc" stroke-width="7"/>'+actual(appearance,235,35,215,170):art==="portrait"?actual(appearance,200,6,245,200):'<g class="runner-far">'+actual(other,16,70,165,132)+'</g><g class="runner-main">'+actual(appearance,210,30,220,174)+'</g><g class="runner-far">'+actual(third,446,70,165,132)+'</g>';
+ const scene=art==="gate"?'<g transform="translate(90 47) scale(3 .95)">'+gate+'</g>'+actual(other,75,72,145,130)+actual(appearance,250,65,145,130,true)+actual(third,425,72,145,130):art==="finish"?'<path d="M485 15V205" stroke="#eae7dc" stroke-width="7"/>'+actual(appearance,235,35,215,170,true):art==="portrait"?actual(appearance,200,6,245,200,true):'<g class="runner-far">'+actual(other,16,70,165,132)+'</g><g class="runner-main">'+actual(appearance,210,30,220,174,true)+'</g><g class="runner-far">'+actual(third,446,70,165,132)+'</g>';
  return '<svg viewBox="0 0 640 216" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">'+wideDefs+track(surface)+scene+numberBadge(number,280,4)+'<path d="M0 211H640" stroke="#d4b472" stroke-width="5"/></svg>';
 }
-export function sceneMarkup(art,{surface="turf",appearance=0,available,number,sireAppearance=0,damAppearance=1}={}){if(["gate","gallop","stretch","portrait","finish"].includes(art))return wideScene(art,surface,{appearance,available,number});if(art==="pedigree"&&available?.size)return '<svg viewBox="0 0 320 132" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'+(stickerImage(sireAppearance,0,0,155,132,available)||sticker(sireAppearance,0,0,.85))+(stickerImage(damAppearance,165,0,155,132,available)||sticker(damAppearance,165,0,.85))+'</svg>';if(["first","legend","world-victory","awakening","three-crowns","trophy"].includes(art)&&available?.has(appearance))return '<svg viewBox="0 0 320 160" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g transform="translate(0 16) scale(.95)">'+(specialArts[art]??arts[art])+'</g>'+stickerImage(appearance,146,0,170,160,available)+'</svg>';if(Object.hasOwn(specialArts,art))return '<svg viewBox="0 0 160 132" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'+specialArts[art]+'</svg>';if(art==="pedigree")return '<svg viewBox="0 0 160 132" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'+sticker(0,0,20,.48)+sticker(1,80,20,.48)+'</svg>';return Object.hasOwn(arts,art)?'<svg viewBox="0 0 160 132" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">'+arts[art]+'</svg>':"";}
+export function horsePortrait(profile,available,number=null){
+ const p=profile??horseAppearance("default");
+ const art=(p.original!==null?stickerImage(p.original,0,0,174,128,available):"")||customSticker(p,0,0,174,128,number);
+ return '<svg viewBox="0 0 174 128" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">'+art+'</svg>';
+}
+export function sceneMarkup(art,{surface="turf",appearance=0,available,number,sireAppearance=0,damAppearance=1,profile,sireProfile,damProfile}={}){
+ if(["gate","gallop","stretch","portrait","finish"].includes(art))return wideScene(art,surface,{appearance,available,number,profile});
+ const p=profile??horseAppearance("illustration:"+appearance);
+ const draw=(h,x,y,w,height,n=null)=>(h.original!==null?stickerImage(h.original,x,y,w,height,available):"")||customSticker(h,x,y,w,height,n);
+ if(art==="pedigree")return '<svg viewBox="0 0 320 132" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'+draw(sireProfile??horseAppearance("illustration:"+sireAppearance),0,0,155,132)+draw(damProfile??horseAppearance("illustration:"+damAppearance),165,0,155,132)+'</svg>';
+ if(["first","legend","world-victory","awakening","three-crowns","trophy","crowns","world"].includes(art))return '<svg viewBox="0 0 320 160" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g transform="translate(0 16) scale(.95)">'+(specialArts[art]??arts[art])+'</g>'+draw(p,146,0,170,160,number)+'</svg>';
+ if(Object.hasOwn(specialArts,art))return '<svg viewBox="0 0 160 132" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'+specialArts[art]+'</svg>';
+ return Object.hasOwn(arts,art)?'<svg viewBox="0 0 160 132" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">'+arts[art]+'</svg>':"";
+}
