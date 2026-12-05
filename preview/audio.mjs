@@ -2,6 +2,11 @@ import {eventMotif} from "./event-audio.mjs";
 // Original procedural score and sound design, no external recordings or samples.
 // All scheduled sound is owned by this mixer, and can be cancelled on skip/pause.
 export const MOTIFS=Object.freeze({
+ "preview-dark":[[0,44,1.6,"sine"],[.1,70,1.1,"triangle"],[.7,98,.9,"sine"],[1.2,147,.8,"triangle"]],
+ entry:[[0,98,.35,"triangle"],[.18,196,.3,"triangle"],[.4,293.66,.5,"sine"],[.55,392,.7,"triangle"]],
+ "red-rise":[[0,65,.9,"sine"],[.12,130,.5,"triangle"],[.35,261.63,.5,"triangle"],[.6,392,.8,"triangle"],[.6,523.25,.8,"sine"]],
+ "gold-rise":[[0,49,1.1,"sine"],[0,196,.7,"triangle"],[.3,392,.5,"triangle"],[.55,523.25,.7,"triangle"],[.85,659.25,.9,"triangle"],[.85,783.99,.9,"sine"],[.85,1046.5,.9,"sine"]],
+ finish:[[0,65,.6,"sine"],[.15,261.63,.5,"triangle"],[.4,392,.7,"triangle"]],
  birth:[[0,523.25,.35,"sine"],[.2,659.25,.42,"sine"],[.42,783.99,.65,"triangle"]],
  "birth-rare":[[0,261.63,.65,"triangle"],[.3,392,.55,"triangle"],[.6,523.25,.8,"triangle"],[.6,659.25,.8,"sine"],[.6,783.99,.8,"sine"]],
  farewell:[[0,392,.65,"sine"],[.35,329.63,.65,"triangle"],[.7,261.63,.8,"sine"],[1.1,392,.85,"sine"],[1.1,523.25,.85,"triangle"]],
