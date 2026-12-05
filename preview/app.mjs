@@ -1,3 +1,4 @@
+import {finaleFrames,speechGrace,nextSpeechWait} from "./finale.mjs";
 import {raceNarration,milestoneNarration} from "./narration.mjs";
 import {FIXTURES,SPEEDS,ROUTE_LABELS,isMajor,raceLabel,createRun,chooseRunRoute,timeline,resultText} from "./model.mjs";
 import {SAVE_KEY,ACHIEVEMENTS,emptySave,decodeSave,encodeSave,mergeSaves,saveRun,parentPool,pedigreeLookup,favorite,breedRegister,setTitle,unlocked,collectionView} from "./save.mjs";
@@ -61,27 +62,29 @@ function initAudio(){try{const C=window.AudioContext||window.webkitAudioContext;
 function cue(kind){if(!$("sfxOn").checked||speed===8){mixer?.stop("sfx");return;}mixer?.cue(kind,{volume:Number($("sfxVolume").value)/100,speed,race:activeRace});}
 function chime(win){cue(win?"win":"close");}
 function bgm(){clearInterval(bgmTimer);mixer?.stop("bgm");if(paused||waiting||silentScene||speed===8||$("live").hidden||!$("bgmOn").checked)return;bgmTimer=setInterval(()=>{mixer?.beat(bgmIndex++,{volume:Number($("bgmVolume").value)/100,intense:!!pending});},460);}
-function cancelVoice(){try{window.speechSynthesis?.cancel();}catch{}}
-function speak(message){if(!message)return;if(!$("voiceOn").checked||speed>=8||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;try{cancelVoice();const u=new SpeechSynthesisUtterance(message);u.lang="ja-JP";u.rate=Math.min(2,1+speed*.12);u.volume=Number($("voiceVolume").value)/100;window.speechSynthesis.speak(u);}catch{}}
+let voicePending=false,voiceToken=0;
+function cancelVoice(){voiceToken++;voicePending=false;try{window.speechSynthesis?.cancel();}catch{}}
+function speak(message){if(!message)return;if(!$("voiceOn").checked||speed>=8||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;try{cancelVoice();const u=new SpeechSynthesisUtterance(message);u.lang="ja-JP";u.rate=Math.min(2,1+speed*.12);u.volume=Number($("voiceVolume").value)/100;const token=voiceToken;voicePending=true;u.onend=u.onerror=()=>{if(token===voiceToken)voicePending=false;};window.speechSynthesis.speak(u);}catch{voicePending=false;}}
 function stop(){clearTimeout(timer);timer=null;clearInterval(bgmTimer);mixer?.stop();cancelVoice();}
 function fail(e){stop();text("error",String(e?.message??e));$("setup").hidden=false;$("live").hidden=$("result").hidden=true;}
 function syncMotion(){const el=$("stage");el.className=el.className.replace(/\bmotion-(?:x[1248]|paused)\b/g,"").replace(/\s+/g," ").trim()+" "+motionClasses(speed,paused);}
-function stage(tag,title,detail,cls="",art="none"){text("stageTag",tag);text("stageTitle",title);text("stageDetail",detail);const themed=cls.includes("major")&&!/\b(?:blackout|photo|heartbeat)\b/.test(cls)&&fx&&speed<8&&$("presentationMode").value!=="simple"?themeClass(activeRace):"";$("stage").className="stage"+(cls?" "+cls:"")+(themed?" "+themed:"");syncMotion();$("stageArt").className="scene-art"+(["gate","gallop","stretch","portrait","finish"].includes(art)?" wide-scene":"");$("stageArt").innerHTML=sceneMarkup(art,{surface:activeSurface,race:themed?activeRace:null,available:availableStickers,appearance:appearanceIndex(run?.foal.id),sireAppearance:appearanceIndex(run?.sire.id),damAppearance:appearanceIndex(run?.dam.id),number:activeNumber,profile:horseAppearance(run?.foal.id),sireProfile:horseAppearance(run?.sire.id),damProfile:horseAppearance(run?.dam.id)});}
+function stage(tag,title,detail,cls="",art="none"){cancelVoice();text("stageTag",tag);text("stageTitle",title);text("stageDetail",detail);const themed=cls.includes("major")&&!/\b(?:blackout|photo|heartbeat)\b/.test(cls)&&fx&&speed<8&&$("presentationMode").value!=="simple"?themeClass(activeRace):"";$("stage").className="stage"+(cls?" "+cls:"")+(themed?" "+themed:"");syncMotion();$("stageArt").className="scene-art"+(["gate","gallop","stretch","portrait","finish"].includes(art)?" wide-scene":"");$("stageArt").innerHTML=sceneMarkup(art,{surface:activeSurface,race:themed?activeRace:null,available:availableStickers,appearance:appearanceIndex(run?.foal.id),sireAppearance:appearanceIndex(run?.sire.id),damAppearance:appearanceIndex(run?.dam.id),number:activeNumber,profile:horseAppearance(run?.foal.id),sireProfile:horseAppearance(run?.sire.id),damProfile:horseAppearance(run?.dam.id)});}
 function append(message){const div=document.createElement("div");div.textContent=message;$("log").prepend(div);}
 function eventText(e){return ({ "local-transfer":"地方競馬へ移籍","injury":e.careerEnding?"故障により引退":"故障・休養へ","spell-start":"放牧・調整開始","spell-end":"復帰調教完了","entry-excluded":"出走除外・次走を再検討","priority-earned":"優先出走権を獲得","retirement":"引退"})[e.type]??e.type;}
-function schedule(ms){clearTimeout(timer);if(!paused&&!waiting)timer=setTimeout(step,Math.max(30,ms/speed));}
+function schedule(ms,{waitVoice=false}={}){clearTimeout(timer);if(paused||waiting)return;let grace=waitVoice?speechGrace(speed):0;const advance=()=>{if(paused||waiting)return;const delay=nextSpeechWait(grace,voicePending);if(delay){grace-=delay;timer=setTimeout(advance,delay);return;}cancelVoice();step();};timer=setTimeout(advance,Math.max(30,ms/speed));}
 function showRace(r){
  pending=null;frames=[];$("push").hidden=true;
  if(silentScene){silentScene=false;bgm();}const mode=$("presentationMode").value||"impact";
  const victory=fx&&speed<8?victoryPresentation(r,{mode,history:run.career.history}):null;
- celebrations=specialVictory(r,{history:run.career.history,foal:run.foal,sire:run.sire,dam:run.dam,mode,speed,enabled:fx});
+ const milestones=specialVictory(r,{history:run.career.history,foal:run.foal,sire:run.sire,dam:run.dam,mode,speed,enabled:fx});
+ celebrations=finaleFrames(r,{history:run.career.history,milestones,mode,speed,enabled:fx});
  const detail=r.age+"歳 "+r.month+"月｜"+r.popularity+"番人気 → "+r.finish+"着｜上3F "+r.last3F.toFixed(1)+"秒";
  if(victory){stage(victory.tag,victory.title,victory.detail+"｜"+detail,victory.cls,victory.art);cue(victory.cue);}
  else if(fx&&speed<8&&mode!=="simple"&&isMajor(r)&&r.finish===2&&Number.isFinite(r.marginSeconds)&&r.marginSeconds>=.01&&r.marginSeconds<=.05){stage("CLOSE FINISH","僅差の2着",detail+"｜勝ち馬との差 "+r.marginSeconds.toFixed(2)+"秒","major heartbeat","finish");}
  else stage(r.grade,raceLabel(r),detail,fx&&isMajor(r)&&speed<8&&mode!=="simple"?"major":"");
  append(r.age+"歳 "+r.month+"月 "+raceLabel(r)+" "+r.finish+"着");
  if(isMajor(r)&&speed<8){if(!victory&&fx&&mode!=="simple")chime(r.finish===1);else if(!victory)mixer?.stop("sfx");speak(raceNarration(r,"result",{horse:run.foal.name,mode,speed,enabled:fx}));}
- schedule(resultDelay(r,speed,fx,mode));
+ schedule(resultDelay(r,speed,fx,mode),{waitVoice:true});
 }
 function advancePresentation(){
  if(!pending)return;
@@ -89,9 +92,9 @@ function advancePresentation(){
  const f=frames.shift();const quiet=["silence","heartbeat"].includes(f.cue);if(quiet!==silentScene){silentScene=quiet;bgm();}stage(f.tag,f.title,f.detail,f.cls,f.art);$("push").hidden=!f.push;cue(f.cue);
  if(["intro","start","stretch"].includes(f.cue))speak(raceNarration(pending,f.cue,{horse:run.foal.name,mode:$("presentationMode").value||"impact",speed,enabled:fx}));
  if(silentScene)cancelVoice();
- schedule(f.ms);
+ schedule(f.ms,{waitVoice:true});
 }
-function step(){if(paused||waiting)return;if(pending){advancePresentation();return;}if(celebrations.length){if(!fx||speed===8||$("presentationMode").value==="simple"){celebrations=[];}else{const f=celebrations.shift();stage(f.tag,f.title,f.detail,f.cls,f.art);cue(f.cue);speak(milestoneNarration(f,run.foal.name,{mode:$("presentationMode").value||"impact",speed,enabled:fx}));schedule(f.ms);return;}}const item=items[cursor++];if(!item){finish();return;}text("progress",Math.min(cursor,items.length)+" / "+items.length);
+function step(){if(paused||waiting)return;if(pending){advancePresentation();return;}if(celebrations.length){if(!fx||speed===8||$("presentationMode").value==="simple"){celebrations=[];}else{const f=celebrations.shift();stage(f.tag,f.title,f.detail,f.cls,f.art);cue(f.cue);speak(milestoneNarration(f,run.foal.name,{mode:$("presentationMode").value||"impact",speed,enabled:fx}));schedule(f.ms,{waitVoice:true});return;}}const item=items[cursor++];if(!item){finish();return;}text("progress",Math.min(cursor,items.length)+" / "+items.length);
  if(item.kind==="route"){if(manual&&!chosen){waiting=true;stop();$("routePanel").hidden=false;selectOptions("route",Object.entries(ROUTE_LABELS).filter(([key])=>key!=="filly"||run.foal.sex==="F"),run.career.routeDecision?.route??"auto");const past=run.career.history.filter(r=>r.age===2);text("routeInfo","2歳戦績 "+past.length+"戦"+past.filter(r=>r.finish===1).length+"勝。今後の目標を選択してください。");stage("陣営会議","今後の路線","2歳時の戦績をもとに方針を決定");return;}schedule(100);return;}
  if(item.kind==="event"){append(eventText(item));stage("競走生活",eventText(item),"");schedule(450);return;}
  activeRace=item;activeSurface=item.surface;activeNumber=item.gate;frames=racePresentation(item,{enabled:fx,speed,mode:$("presentationMode").value||"impact",sire:run.sire.name,dam:run.dam.name,horse:run.foal.name});if(frames.length){const photo=photoFrame(item);if(photo){frames.splice(frames.length-1,0,photo);}pending=item;advancePresentation();return;}showRace(item);
@@ -103,7 +106,7 @@ $("run").onclick=()=>{try{text("error","");const [s,d]=parents();if(!s||!d)throw
 $("routeConfirm").onclick=()=>{try{run=chooseRunRoute(run,$("route").value);items=timeline(run);cursor=items.findIndex(e=>e.kind==="route")+1;chosen=true;waiting=false;paused=false;$("routePanel").hidden=true;bgm();schedule(100);}catch(e){fail(e);}};
 $("push").onclick=()=>{if(pending&&!$("push").hidden&&!paused&&!waiting){clearTimeout(timer);showRace(pending);}};
 $("pause").onclick=()=>{if(waiting)return;paused=!paused;syncMotion();text("pause",paused?"再開":"一時停止");if(paused)stop();else{bgm();schedule(100);}};
-$("speed").onclick=()=>{speed=SPEEDS[(SPEEDS.indexOf(speed)+1)%SPEEDS.length];syncMotion();text("speed","速度 ×"+speed);mixer?.stop("sfx");bgm();if(speed===8)cancelVoice();if(!paused&&!waiting)schedule(100);};
+$("speed").onclick=()=>{speed=SPEEDS[(SPEEDS.indexOf(speed)+1)%SPEEDS.length];syncMotion();text("speed","速度 ×"+speed);mixer?.stop("sfx");bgm();cancelVoice();if(!paused&&!waiting)schedule(100);};
 $("fx").onclick=()=>{fx=!fx;if(!fx){mixer?.stop("sfx");cancelVoice();}text("fx","演出 "+(fx?"ON":"OFF"));if(!fx&&pending&&!paused&&!waiting){clearTimeout(timer);showRace(pending);}};
 $("skip").onclick=()=>{if(manual&&!chosen&&items.some(e=>e.kind==="route")){clearTimeout(timer);pending=null;frames=[];celebrations=[];silentScene=false;mixer?.stop();$("push").hidden=true;cursor=items.findIndex(e=>e.kind==="route");paused=waiting=false;text("pause","一時停止");step();}else finish();};
 $("presentationMode").onchange=()=>{if($("presentationMode").value==="simple"){mixer?.stop("sfx");cancelVoice();if(pending&&!paused&&!waiting){clearTimeout(timer);showRace(pending);}}};
