@@ -1,3 +1,4 @@
+import {eventMotif} from "./event-audio.mjs";
 // Original procedural score and sound design, no external recordings or samples.
 // All scheduled sound is owned by this mixer, and can be cancelled on skip/pause.
 export const MOTIFS=Object.freeze({
@@ -28,9 +29,9 @@ export function createMixer(context){
   o.onended=()=>{try{o.disconnect();g.disconnect();}catch{}nodes.delete(o);};
   o.start(t);o.stop(t+d+.01);
  }
- function cue(kind,{volume=.65,speed=1}={}){
+ function cue(kind,{volume=.65,speed=1,race=null}={}){
   stop("sfx");if(speed>=8)return;
-  const notes=MOTIFS[kind]??[],scale=1/clamp(speed,1,4);
+  const notes=eventMotif(race,kind)??MOTIFS[kind]??[],scale=1/clamp(speed,1,4);
   for(const [at,hz,dur,wave] of notes)note("sfx",hz,at*scale,dur*scale,clamp(volume,0,1)*.06,wave);
  }
  // Eight-bar original progression, one beat per tick; bass, soft chord, upper melody.
