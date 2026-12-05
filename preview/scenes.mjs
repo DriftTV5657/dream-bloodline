@@ -44,6 +44,7 @@ export function sceneMarkup(art,{surface="turf",appearance=0,available,number,si
  if(["gate","gallop","stretch","portrait","finish"].includes(art))return wideScene(art,surface,{appearance,available,number,profile});
  const p=profile??horseAppearance("illustration:"+appearance);
  const draw=(h,x,y,w,height,n=null)=>(h.original!==null?stickerImage(h.original,x,y,w,height,available):"")||customSticker(h,x,y,w,height,n);
+ if(art==="photo")return '<svg viewBox="0 0 320 160" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M160 4V156" stroke="#f3f1e5" stroke-width="2" stroke-dasharray="4 3"/>'+draw(p,2,10,154,140,number)+customSticker(horseAppearance("photo-opponent:"+appearance),164,10,154,140)+'</svg>';
  if(art==="pedigree")return '<svg viewBox="0 0 320 132" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'+draw(sireProfile??horseAppearance("illustration:"+sireAppearance),0,0,155,132)+draw(damProfile??horseAppearance("illustration:"+damAppearance),165,0,155,132)+'</svg>';
  if(["first","legend","world-victory","awakening","three-crowns","trophy","crowns","world"].includes(art))return '<svg viewBox="0 0 320 160" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g transform="translate(0 16) scale(.95)">'+(specialArts[art]??arts[art])+'</g>'+draw(p,146,0,170,160,number)+'</svg>';
  if(Object.hasOwn(specialArts,art))return '<svg viewBox="0 0 160 132" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'+specialArts[art]+'</svg>';
