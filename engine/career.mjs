@@ -124,7 +124,7 @@ export function simulateCareer(foal,{seed=foal.seed,route="auto",allowLocal=true
   if(h.injured||h.fatigue>=70||annualStarts>=limit||(!local&&age>=4&&w>=26&&w<34)){plan=null;continue;}
   const nextLeg=nextCrownLeg(history,calendar,SERIES,age,week);
   const recentTrial=history.at(-1);
-  const gapOK=(r,atStart=false)=>{const gap=r.week-(h.lastRaceWeek??-Infinity);const targeted=(nextLeg!=null&&r.eventId===nextLeg)||(recentTrial?.trialFor!=null&&r.eventId===recentTrial.trialFor);return linkedDerbyTrip(h,r,history)||gap>=rest||(targeted&&gap>=4&&h.durability>=55&&(!atStart||h.fatigue<=35));};
+  const gapOK=(r,atStart=false)=>{const gap=r.week-(h.lastRaceWeek??-Infinity);const targeted=(nextLeg!=null&&r.eventId===nextLeg)||(recentTrial?.trialFor!=null&&r.eventId===recentTrial.trialFor);const derbyPrep=r.eventId==="kentucky-derby"&&recentTrial?.roadPoints>0&&derbyInvited(history)&&gap>=6&&h.durability>=55&&(!atStart||h.fatigue<=35);return linkedDerbyTrip(h,r,history)||derbyPrep||gap>=rest||(targeted&&gap>=4&&h.durability>=55&&(!atStart||h.fatigue<=35));};
   const travelRest=history.at(-1)?.international&&week-history.at(-1).week<12;
   if(travelRest&&!calendar.some(r=>r.week>=week&&r.week<=week+12&&linkedDerbyTrip(h,r,history))){plan=null;continue;}
   if(!plan||plan.week<week){
@@ -139,8 +139,9 @@ export function simulateCareer(foal,{seed=foal.seed,route="auto",allowLocal=true
    const priorityTarget=pool.filter(r=>eligibility(h,r).reason==="priority").sort((a,b)=>a.week-b.week)[0];
    const trialTarget=chooseTrial(h,pool,calendar,week,routeKey);
    const linked=pool.find(r=>linkedDerbyTrip(h,r,history));
+   const invitedDerby=pool.find(r=>r.eventId==="kentucky-derby"&&derbyInvited(history));
    const road=travelEnabled&&age<=3&&(explicitTravel||h.traits.dirt>=h.traits.turf+15)&&h.traits.dirt>=70&&!derbyInvited(history)?pool.filter(r=>r.roadPoints&&r.week<=week+10&&r.week<=(age===3?64:51)).sort((a,b)=>a.week-b.week)[0]:null;
-   plan=linked??available.find(r=>nextLeg!=null&&r.eventId===nextLeg)??(explicitTravel?pool.find(r=>r.international):null)??priorityTarget??trialTarget??road??chooseCareerRace(available,pool,nextLeg,p.target,week,h.lastRaceWeek,rest,explicitTravel);
+   plan=linked??available.find(r=>nextLeg!=null&&r.eventId===nextLeg)??invitedDerby??(explicitTravel?pool.find(r=>r.international):null)??priorityTarget??trialTarget??road??chooseCareerRace(available,pool,nextLeg,p.target,week,h.lastRaceWeek,rest,explicitTravel);
    if(!plan)continue;
   }
   if(plan.week!==week)continue;
