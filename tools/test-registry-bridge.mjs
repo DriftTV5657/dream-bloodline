@@ -1,3 +1,4 @@
+import {birthDiagnosis,birthFrames} from "../preview/birth.mjs";
 import {GOALS,gameCompatibility,recommendPartners,randomPair} from "../preview/registry-match.mjs";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
@@ -40,6 +41,15 @@ reject(()=>openReviewRegistry(dataset([{...row("x","M",2000),publicationApproved
 const options={seed:123,name:"試験産駒",lookup:reg.lookup};
 const a=createRun(p.sire,p.dam,options),b=createRun(p.sire,p.dam,options);
 check(JSON.stringify(a)===JSON.stringify(b),"same seed reproduces career");
+const original=JSON.stringify(a),diagnosis=birthDiagnosis(a.foal),birth=birthFrames(a);
+check(birth.some(f=>f.tag==="NEW LIFE")&&birth.some(f=>f.tag==="FIRST STEPS"),"birth frames");
+check(diagnosis.traits.length===5&&diagnosis.distance===a.foal.optimalDistance,"qualitative diagnosis");
+check(JSON.stringify(birth)===JSON.stringify(birthFrames({...a,career:null})),"no career spoilers");
+check(JSON.stringify(a)===original,"birth does not change run");
+for(const opts of [{speed:8},{enabled:false},{mode:"simple"}])check(birthFrames(a,opts).length===0,"birth skip option");
+check(birthFrames({...a,foal:{...a.foal,mutation:"exceptional"}}).some(f=>f.tag==="A RARE BEGINNING"),"rare reveal");
+check(!birthFrames({...a,foal:{...a.foal,mutation:"none"}}).some(f=>f.tag==="A RARE BEGINNING"),"ordinary birth");
+check(!birthFrames({...a,foal:{...a.foal,mutation:"exceptional"}},{mode:"standard"}).some(f=>f.tag==="A RARE BEGINNING"),"standard mode");
 check(a.career.retired&&a.career.history.length===a.career.starts,"retirement");
 check(chooseRunRoute(a,"mile").career.history.filter(r=>r.age===2).length===a.career.history.filter(r=>r.age===2).length,"route");
 if(process.argv[2]){
@@ -59,7 +69,7 @@ if(process.argv[2]){
 }
 for(let i=0;i<100;i++){
   const pair=actual.pairing(males[i*17%males.length].id,females[i*13%females.length].id);
-  const run=createRun(pair.sire,pair.dam,{seed:i+1,name:"検証"+i,lookup:actual.lookup});
+  const run=createRun(pair.sire,pair.dam,{seed:i+1,name:"検証"+i,lookup:actual.lookup});const beforeBirth=JSON.stringify(run);birthFrames(run);check(JSON.stringify(run)===beforeBirth,"birth preserves career "+i);
   check(run.career.retired&&run.career.starts===run.career.history.length,"real registry career "+i);
   check(pair.riskPercent===null&&run.foal.traits&&run.foal.sireId===pair.sire.id,"real registry profile "+i);const t=actual.pedigree(pair.sire.id,pair.dam.id);check(t.levels.flat().length===62&&t.known+t.levels.flat().filter(x=>!x.id).length===62&&JSON.stringify([...t.common].sort())===JSON.stringify(pair.crosses.map(c=>c.id).sort()),"pedigree and engine agree "+i);
  }
