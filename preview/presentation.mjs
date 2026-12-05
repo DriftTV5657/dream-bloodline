@@ -3,31 +3,42 @@ import {themeFor} from "./event-themes.mjs";
 export const MODES=Object.freeze({impact:"インパクト",standard:"競馬中継",dramatic:"ドラマチック",simple:"シンプル"});
 const topGrade=r=>["G1","Jpn1"].includes(r.grade);
 const tierOf=r=>topGrade(r)?"elite":r.grade.endsWith("2")?"silver":"bronze";
-// Pure presentation: no simulation RNG, no altered outcomes, no predictive winner cues.
-export function racePresentation(r,{enabled=true,speed=1,mode="impact",sire="",dam="",horse=""}={}){
+// All timing and variants are presentation-only; never sample the career RNG.
+export function previewTheme(r,history=[]){
+ const prior=history.filter(x=>x.week<r.week),same=prior.filter(x=>x.eventId&&x.eventId===r.eventId);
+ if(r.international)return ["世界への挑戦","海を越え、新しい舞台へ。"];
+ if(/^(classic|filly|dirt)-[123]$/.test(r.eventId??""))return ["三冠への挑戦","世代の頂点を目指して。"];
+ if(same.length)return ["宿命の再戦","再び、あの舞台へ。"];
+ if(topGrade(r)&&!prior.some(x=>topGrade(x)&&x.finish===1))return ["悲願の初制覇","まだ見ぬ栄冠へ。"];
+ const themes=[["王道への挑戦","この一戦に夢を託す。"],["世代最強決定戦","栄光の舞台が幕を開ける。"],["親の夢の続きを","受け継いだ血統、その先へ。"]];
+ return themes[Math.abs((r.week??0)+(r.distance??0))%themes.length];
+}
+export function racePresentation(r,{enabled=true,speed=1,mode="impact",sire="",dam="",horse="",history=[]}={}){
  if(!enabled||speed===8||mode==="simple")return [];
  if(!isMajor(r))return everydayFrames(r,{horse,mode});
- const top=topGrade(r),tier=tierOf(r),mid=tier==="silver",label=raceLabel(r);
- const length=top?1:mid?.72:.5;
- const frame=(tag,title,detail,cls,ms,cue,art="none",extra={})=>({tag,title,detail,cls:"major "+tier+" "+cls,ms:Math.round(ms*length),cue,art,...extra});
- const entry=r.popularity+"番人気｜"+(r.surface==="turf"?"芝":"ダート")+" "+r.distance+"m";
- const f=[],theme=themeFor(r),variant=((r.week??0)*13+(r.popularity??0)*7+(r.distance??0))%4;
- if(mode!=="standard")f.push(frame("DREAM BLOODLINE","その夢の先へ。","", "blackout",1050,"silence","none"));
- f.push(frame(mode==="standard"?"RACE PREVIEW":"NEXT RACE",mode==="standard"?label:"次回予告",label+"｜"+r.grade+(theme?"｜"+theme.line:""),"teaser",1900,"intro","crest"));
- if((top||mode==="dramatic")&&sire&&dam&&mode!=="standard")f.push(frame("BLOODLINE","受け継がれた夢",sire+" × "+dam,"bloodline",1800,"bloodline","pedigree"));
- f.push(frame(r.grade+"｜出走",label,entry,"cutin",1800,"start","gate"));
- f.push(frame("RACE ON","レーススタート",horse||"各馬スタート","racing",1900,"gallop","gallop"));
- if(mode!=="standard"&&top)f.push(frame("FOCUS","勝負の舞台へ",horse||label,"focus",1500,"focus","portrait"));
- f.push(frame("FINAL STRETCH","最後の直線", "夢のゴールへ――","stretch",1700,"stretch","stretch"));
+ const top=topGrade(r),tier=tierOf(r),label=raceLabel(r),factor=top?1:tier==="silver"?.78:.62;
+ const f=(tag,title,detail,cls,ms,cue,art="none",extra={})=>({tag,title,detail,cls:"major "+tier+" "+cls,ms:Math.round(ms*factor),cue,art,...extra});
+ const out=[],theme=previewTheme(r,history),variant=Math.abs((r.week??0)*13+(r.popularity??0)*7+(r.distance??0))%4;
  if(mode!=="standard"){
- const variants=[["騎手カットイン","追い出しの瞬間","focus","portrait"],["ライバルとの攻防","ここからが勝負！","duel","gallop"],["直線の勝負","ゴールまであとわずか！","charge","stretch"],["実況カットイン","さあ、どうなる！？","announce","portrait"]];
- const [tag,title,cls,art]=variants[variant];
- f.push(frame(tag,title,horse||label,cls,1250,"charge",art));
- if(top)f.push(frame("残り200m","最後の勝負！！","ゴールへ向かう各馬","charge heat-gold",1250,"charge","stretch"));
+ out.push(f("NEXT RACE",theme[0],theme[1],"blackout",2400,"preview-dark"));
+ out.push(f("次回予告",label,theme[1],"teaser heat-blue",4200,"intro","crest"));
+ if(sire&&dam&&(top||variant===0))out.push(f("BLOODLINE","受け継がれた夢",sire+" × "+dam,"bloodline",3400,"bloodline","pedigree"));
  }
- if(mode!=="standard"&&top)f.push(frame("FINISH","ゴールの瞬間","スローモーション演出｜着順発表へ","heartbeat slow-finish",1900,"heartbeat","finish"));
- f.push(frame("RESULT","結果発表",mode==="standard"?"着順を発表します":"PUSHで着順を表示（自動でも進行）","reveal-ready",1750,"push","crest",{push:mode!=="standard"}));
- return f;
+ out.push(f("出走情報",label,r.grade+"｜"+r.popularity+"番人気","entry",3700,"entry","gate"));
+ out.push(f("GATE OPEN","ゲートオープン","各馬一斉にスタート","cutin",2500,"start","gate"));
+ out.push(f("RACE ON","レーススタート",horse||"各馬スタート","racing",3600,"gallop","gallop"));
+ out.push(f("道中","レースは続く","ゴールへ向かう各馬","racing",3600,"gallop","gallop"));
+ if(mode!=="standard")out.push(f("CUT IN",["騎手カットイン","産駒カットイン","勝負の舞台","血統の夢"][variant],horse||label,"focus heat-green",3300,"focus","portrait"));
+ out.push(f("FINAL CORNER","最終コーナー","最後の直線へ","racing",3200,"gallop","gallop"));
+ out.push(f("FINAL STRETCH","最後の直線","夢のゴールへ――","stretch",3600,"stretch","stretch"));
+ if(mode!=="standard"){
+ out.push(f("残り400m","最後の勝負","演出上の盛り上がり","charge heat-red",3000,"red-rise","stretch"));
+ if(top||variant%2===0)out.push(f("残り200m","ゴールへ！","結果は変化しません","charge heat-gold",2800,"gold-rise","stretch"));
+ out.push(f("残り100m","ゴール目前","各馬ゴールへ","duel heat-red",2200,"charge","stretch"));
+ }
+ out.push(f("FINISH","ゴールの瞬間","着順発表へ","heartbeat slow-finish",3000,"heartbeat","finish"));
+ out.push(f("RESULT","着順発表",mode==="standard"?"着順を発表します":"PUSHで表示（自動進行あり）","reveal-ready",3500,"push","crest",{push:mode!=="standard"}));
+ return out;
 }
 // The engine records gap to the immediately preceding finisher, not a full photo finish.
 // A small second-place gap may be described as a close second. Winner margin is unknown.
@@ -38,11 +49,17 @@ export function victoryPresentation(r,{mode="impact",history=[]}={}){
  const title=crown?"三冠達成":r.international&&top?"世界の頂点":top?r.grade+" 制覇":"重賞制覇";
  return {tag:top?"CHAMPION":"WINNER",title,detail:raceLabel(r)+"｜"+r.popularity+"番人気",cls:"major win "+tierOf(r)+" victory"+(crown?" crown":r.international&&top?" world":""),cue:top?"champion":"win",art:crown?"crowns":r.international&&top?"world":"trophy"};
 }
-export function resultDelay(r,speed,enabled,mode="impact"){return speed===8?500:enabled&&mode!=="simple"?(isMajor(r)?(topGrade(r)?3200:2300):r.finish===1?1800:1350):650;}
+export function resultDelay(r,speed,enabled,mode="impact"){return speed===8?500:enabled&&mode!=="simple"?(isMajor(r)?(topGrade(r)?4000:3000):r.finish===1?2600:2100):650;}
 
 // Short, distinct broadcast sequence for every ordinary race, independent of finish.
 export function everydayFrames(r,{horse="",mode="impact"}={}){
- const frame=(tag,title,detail,cls,ms,cue,art)=>({tag,title,detail,cls:"everyday "+cls,ms,cue,art});
- return [frame("GATE OPEN",raceLabel(r),(r.age??"")+"歳 "+(r.month??"")+"月｜"+(r.surface==="dirt"?"ダート":"芝")+" "+r.distance+"m｜"+r.popularity+"番人気","entry",850,"start","gate"),frame("RACE ON","発走！",horse||"各馬スタート","racing",750,"gallop","gallop"),frame("FINAL STRETCH","最後の直線","ゴールまであとわずか","stretch",900,"stretch","stretch")];
+ const f=(tag,title,detail,cls,ms,cue,art)=>({tag,title,detail,cls:"everyday "+cls,ms,cue,art});
+ return [f("出走情報",raceLabel(r),r.age+"歳 "+r.month+"月｜"+r.popularity+"番人気","entry",2200,"entry","gate"),
+ f("GATE OPEN","ゲートオープン","各馬スタート","entry",1400,"start","gate"),
+ f("RACE ON","発走！",horse||"各馬スタート","racing",1700,"gallop","gallop"),
+ f("道中","レースは続く","各馬ゴールへ","racing",1800,"gallop","gallop"),
+ f("FINAL CORNER","最終コーナー","最後の直線へ","racing",1500,"gallop","gallop"),
+ f("FINAL STRETCH","最後の直線","ゴールまであとわずか","stretch",2000,"stretch","stretch"),
+ f("FINISH","ゴール！","着順発表へ","finish",1300,"finish","finish")];
 }
 export function liveRaceTotals(history){const wins=history.filter(r=>r.finish===1);return {starts:history.length,wins:wins.length,g1:wins.filter(r=>["G1","Jpn1"].includes(r.grade)).length,g2:wins.filter(r=>["G2","Jpn2"].includes(r.grade)).length,g3:wins.filter(r=>["G3","Jpn3"].includes(r.grade)).length};}
