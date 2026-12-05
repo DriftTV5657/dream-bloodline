@@ -32,6 +32,17 @@ try{
  await page.locator("#registryRun").click();
  check(await page.locator("#registryResult").isVisible()&&await page.locator("#registryHistory tr").count()>0,name+" actual career result");
  const a=await page.locator("#registrySummary").textContent();await page.locator("#registryRun").click();check(await page.locator("#registrySummary").textContent()===a,name+" reproducible result");
+ check(await page.locator("#matchMeters meter").count()===3,name+" compatibility meters");
+ await page.locator("#matchGoal").selectOption("dirt");
+ const fixed=await page.locator("#sireSelected").textContent();await page.locator("#recommendDam").click();
+ check(await page.locator(".match-candidate").count()===10,name+" top ten recommendations");
+ await page.locator(".match-candidate button").first().click();check(await page.locator("#sireSelected").textContent()===fixed,name+" fixed sire retained");
+ const fixedDam=await page.locator("#damSelected").textContent();await page.locator("#recommendSire").click();
+ await page.locator(".match-candidate button").first().click();check(await page.locator("#damSelected").textContent()===fixedDam,name+" fixed dam retained");
+ await page.locator("#recommendRandom").click();check((await page.locator("#matchSummary").textContent()).includes("/ 100"),name+" recommended random pair");
+ await page.locator("#randomPair").click();check(await page.locator("#registryRun").isEnabled(),name+" full random pair");
+ check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name+" compatibility layout fits");
+ await page.screenshot({path:resolve(dir,name+"-compatibility.png"),fullPage:true,animations:"disabled"});
  check(await page.evaluate(()=>localStorage.getItem("dream-bloodline.rebuild.preview.v1"))==="legacy-sentinel",name+" existing saves untouched");
  const bad=JSON.stringify({...source,publicationApproved:true});
  await page.locator("#registryFile").setInputFiles({name:"invalid.json",mimeType:"application/json",buffer:Buffer.from(bad)});
