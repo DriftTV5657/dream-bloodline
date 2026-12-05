@@ -1,0 +1,94 @@
+name: Alpha 01 full regression
+on:
+  push:
+    branches: [rebuild/spectator-ui]
+    paths: ['.github/workflows/alpha-regression.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/checkout@v4
+        with:
+          ref: c3a1382f2e6126e1f50f6f1690b2eb70d727c22d
+          path: registry-review
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: bulk-coat-candidates
+          run-id: 47550815925
+          github-token: ${{ github.token }}
+          path: coat-output
+      - name: Build and validate actual 3030 registry and coat batch
+        run: |
+          mkdir -p qa-report
+          (cd registry-review && node tools/build-unified-registry.mjs && node tools/build-corrected-review.mjs && node tools/build-ancestor-review.mjs)
+          node tools/validate-coat-overlay.mjs --self-test
+          node tools/validate-coat-overlay.mjs registry-review/review/generated/ancestor-expanded-candidate.json coat-output/coat-bulk.json preview/coat-bulk.generated.mjs | tee qa-report/coat-coverage.json
+          node tools/verify-master-assets.mjs
+      - name: Run all native suites including full registry
+        shell: bash
+        run: |
+          mkdir -p qa-report
+          passed=0; failed=0
+          for file in tools/test-*.mjs; do
+            case "$file" in *browser.mjs) continue;; esac
+            args=()
+            if [[ "$file" == tools/test-registry-bridge.mjs ]]; then args=(registry-review/review/generated/ancestor-expanded-candidate.json); fi
+            if node "$file" "${args[@]}" > "qa-report/$(basename "$file").log" 2>&1; then
+              passed=$((passed+1)); echo "PASS $file"
+            else
+              failed=$((failed+1)); echo "FAIL $file"; cat "qa-report/$(basename "$file").log"
+            fi
+          done
+          echo "Native regression: $passed passed, $failed failed" | tee qa-report/summary.txt
+          test "$failed" -eq 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: alpha-native-regression
+          path: qa-report
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/checkout@v4
+        with:
+          ref: c3a1382f2e6126e1f50f6f1690b2eb70d727c22d
+          path: registry-review
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: bulk-coat-candidates
+          run-id: 47550815925
+          github-token: ${{ github.token }}
+          path: coat-output
+      - name: Build registry and apply tested coat overlay
+        run: |
+          (cd registry-review && node tools/build-unified-registry.mjs && node tools/build-corrected-review.mjs && node tools/build-ancestor-review.mjs)
+          node tools/validate-coat-overlay.mjs registry-review/review/generated/ancestor-expanded-candidate.json coat-output/coat-bulk.json preview/coat-bulk.generated.mjs
+      - name: Install browser
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Test desktop and phone layout, saves, jockeys and pairing
+        run: node tools/test-final-browser.mjs registry-review/review/generated/ancestor-expanded-candidate.json ${{ matrix.browser }}
+      - name: Test normal spectator flow
+        if: matrix.browser == 'chromium'
+        run: node tools/test-browser.mjs
