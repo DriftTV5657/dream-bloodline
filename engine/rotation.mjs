@@ -23,7 +23,7 @@ export function recommendRoute(horse,age=3) {
   if(horse.registry==="OVERSEAS") return "overseas";
   // Only observed performance scores supplied by the simulation; unknown is not zero.
   const o=horse.observed??{};
-  if(validNumber(o.dirt)&&validNumber(o.turf)&&o.dirt>o.turf+10) return age===3?"dirtClassic":"dirt";
+  if(validNumber(o.dirt)&&(!validNumber(o.turf)||o.dirt>o.turf+10)) return age===3?"dirtClassic":"dirt";
   if(!validNumber(o.distance)) return null;
   if(o.distance<=1400) return "sprint";
   if(o.distance<=1800) return "mile";
