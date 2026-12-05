@@ -33,6 +33,7 @@ try{
  check(await page.locator("#registryBirthReport dd").count()===5,name+" five qualitative traits");
  await page.waitForFunction(()=>document.querySelector("#registryBirthArt image"));check(await page.locator("#registryBirthArt image").count()===1,name+" master birth portrait");
  await page.screenshot({path:resolve(dir,name+"-birth.png"),fullPage:true,animations:"disabled"});
+ await page.locator("#registryPrepare").click();check(await page.locator("#registryPreparation").isVisible()&&await page.locator("#registryResult").isHidden(),name+" preparation before results");check(await page.locator("#registryPreparationReport li").count()===5,name+" four preparation steps plus actual debut");check((await page.locator("#registryPreparationReport").textContent()).includes("公式能力試験の順位・タイムではありません"),name+" no fabricated official test");await page.screenshot({path:resolve(dir,name+"-preparation.png"),fullPage:true,animations:"disabled"});
  await page.locator("#registryRun").click();
  check(await page.locator("#registryResult").isVisible()&&await page.locator("#registryHistory tr").count()>0,name+" actual career result");
  const a=await page.locator("#registrySummary").textContent();await page.locator("#registryRun").click();check(await page.locator("#registrySummary").textContent()===a,name+" reproducible result");
