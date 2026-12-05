@@ -91,5 +91,32 @@ try{
  check(errors.length===0,name+" no uncaught JS error: "+errors.join(";"));
  await context.close();
  }
+ // Normal game review mode: synthetic data only, no restricted records in test fixture.
+ const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ const page=await context.newPage(),errors=[];page.on("pageerror",e=>errors.push(e.message));
+ const registry={schemaVersion:1,status:"review_only_not_for_publication",publicationApproved:false,horses:[["review-s","検証父", "M"],["review-d","検証母","F"]].map(([id,name,sex])=>({id,name,sex,birthYear:2000,parents:{sire:null,dam:null},provenance:"manual_unverified",publicationApproved:false}))};
+ const raw=JSON.stringify(registry),upload=async(payload=raw)=>{await page.locator("#reviewFile").setInputFiles({name:"review.json",mimeType:"application/json",buffer:Buffer.from(payload)});await page.waitForFunction(()=>document.querySelector("#reviewStatus").textContent.includes("端末内専用セーブ"));};
+ await page.goto(base);await page.waitForFunction(()=>document.querySelector("#assetStatus").textContent.includes("5/5 原画一致"));
+ await page.locator("#setup details summary").click();await upload();
+ check(await page.locator("#sire").inputValue()==="review-s"&&await page.locator("#dam").inputValue()==="review-d","review normal game parent selection");
+ await page.locator("#random").click();await page.locator("#recommend").click();
+ await page.locator("#name").fill("レビュー初代");await page.locator("#run").click();await page.locator("#skip").click();
+ check(await page.locator("#result").isVisible()&&await page.locator("#error").textContent()==="","review full career saved");
+ check(await page.locator("#share").isDisabled()&&await page.locator("#png").isDisabled()&&await page.locator("#copy").isDisabled(),"review external sharing disabled");
+ if(await page.locator("#results tr button").count()){await page.locator("#results tr button").first().click();check(await page.locator("#raceDetail").isVisible()&&(await page.locator("#raceDetailBody").textContent()).includes("走破タイム"),"race detail displayed");}
+ await page.locator("#breedResult").click();
+ const savedReview=await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith("dream-bloodline.rebuild.review.v1.")).map(k=>JSON.parse(localStorage.getItem(k))));
+ check(savedReview.length===1&&savedReview[0].collection.horses[0].status==="breeding","review breeding registration");
+ const parent=savedReview[0].collection.horses[0];
+ await page.locator("#back").click();await page.locator(parent.sex==="M"?"#sire":"#dam").selectOption(parent.id);
+ await page.locator("#name").fill("レビュー二代目");await page.locator("#run").click();await page.locator("#skip").click();
+ check(await page.locator("#error").textContent()==="","review second-generation saved");
+ await page.reload();await page.locator("#setup details summary").click();await upload();
+ await page.locator("#collectionTop").click();check((await page.locator("#collectionStats").textContent()).includes("生産 2頭"),"review reload restores two generations");
+ check(await page.locator("#exportSave").isDisabled()&&await page.locator("#importSave").isDisabled(),"review backup isolation");
+ await page.locator("#collectionClose").click();await page.locator("#reviewExit").click();
+ check(await page.locator("#sire").inputValue()==="demo-s1","review exit restores demo selection");
+ check(await page.evaluate(k=>localStorage.getItem(k)===null,SAVE_KEY),"review never writes demo save");
+ check(errors.length===0,"review no uncaught JS errors: "+errors.join(";"));await context.close();
  console.log("Browser checks passed: "+passed);
 }finally{await browser?.close();await new Promise(r=>server.close(r));}

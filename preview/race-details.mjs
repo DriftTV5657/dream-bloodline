@@ -1,0 +1,6 @@
+// Display only values actually calculated by the new engine.
+const names={escape:"逃げ",front:"先行",stalk:"差し",close:"追込",fast:"ハイペース",medium:"平均ペース",slow:"スローペース","fictional-a":"架空騎手A","fictional-b":"架空騎手B"};
+const num=(v,suffix="",digits=null)=>Number.isFinite(v)?(digits===null?String(v):v.toFixed(digits))+suffix:"不明";
+export function raceDetailRows(r){
+ return [["所属",r.registry??"不明"],["競馬場",r.venue??"不明"],["条件",(r.surface==="turf"?"芝":r.surface==="dirt"?"ダート":"不明")+" "+num(r.distance,"m")],["出走頭数",num(r.fieldSize,"頭")],["馬番",num(r.gate,"番")],["人気",num(r.popularity,"人気")],["着順",num(r.finish,"着")],["走破タイム",num(r.time,"秒",2)],["上がり3F",num(r.last3F,"秒",1)],["着差",r.finish===1?num(r.finishGapSeconds,"秒（2着との差）",2):num(r.marginSeconds,"秒（直前着順との差）",2)],["脚質",names[r.style]??"不明"],["ペース",names[r.pace]??"不明"],["騎手",names[r.jockeyId]??"不明"]];
+}
