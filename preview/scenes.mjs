@@ -13,7 +13,8 @@ function track(surface){return '<rect width="640" height="216" fill="url(#sky)"/
 
 const star='<path d="M80 14 94 49 132 51 103 75 113 113 80 92 47 113 57 75 28 51 66 49Z" fill="currentColor"/>';
 const crownSet='<g transform="translate(-10 20) scale(.55)"><g class="crown-one">'+crown+'</g></g><g transform="translate(34 -4) scale(.58)"><g class="crown-two">'+crown+'</g></g><g transform="translate(82 20) scale(.55)"><g class="crown-three">'+crown+'</g></g>';
-const decorations={first:wreath+trophy,trophy:wreath+trophy,legend:star,awakening:'<path d="M36 25 124 107M124 25 36 107" stroke="currentColor" stroke-width="5"/>'+star,"three-crowns":crownSet,crowns:crownSet,"world-victory":globe,world:globe};
+const logo='<g class="giant-logo" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900"><path d="M10 32 80 9 150 32 139 102 80 122 21 102Z" fill="#271f14" stroke="#f2d48d" stroke-width="3"/><text x="80" y="61" font-size="25" fill="#745020" stroke="#745020" stroke-width="4">DREAM</text><text x="80" y="58" font-size="25" fill="#fff0b9">DREAM</text><text x="80" y="87" font-size="17" fill="#fff0b9">BLOODLINE</text></g>';
+const decorations={"victory-logo":logo,confirmed:wreath+trophy,"crown-finale":crownSet,first:wreath+trophy,trophy:wreath+trophy,legend:star,awakening:'<path d="M36 25 124 107M124 25 36 107" stroke="currentColor" stroke-width="5"/>'+star,"three-crowns":crownSet,crowns:crownSet,"world-victory":globe,world:globe};
 function index(p){return Number.isInteger(p?.original)&&p.original>=0&&p.original<5?p.original:0;}
 function wrap(w,h,body){return '<svg viewBox="0 0 '+w+' '+h+'" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">'+body+'</svg>';}
 function draw(p,x,y,w,h,available){
