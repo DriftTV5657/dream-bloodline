@@ -26,7 +26,7 @@ try{
  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name+" setup fits viewport");
  await page.screenshot({path:resolve(dir,name+"-setup.png"),fullPage:true});
  await page.locator("#name").fill("実機検証馬");await page.locator("#routeMode").selectOption(name==="mobile"?"manual":"auto");
- await page.locator("#run").click();check(await page.locator("#stage").evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1;}),name+" initial stage visible");await page.locator("#voiceOn").evaluate(el=>{el.checked=false;el.dispatchEvent(new Event("change"));});
+ await page.locator("#run").click();check(await page.locator("#stage").evaluate(el=>el.classList.contains("birth")),name+" birth intro");check(await page.locator("#birthReport dd").count()===5,name+" birth diagnosis");check(await page.locator("#stage").evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1;}),name+" initial stage visible");await page.locator("#voiceOn").evaluate(el=>{el.checked=false;el.dispatchEvent(new Event("change"));});
  await page.locator("#pause").click();check((await page.locator("#stage").getAttribute("class")).includes("motion-paused"),name+" pause");
  await page.locator("#pause").click();
  if(name==="desktop"){
