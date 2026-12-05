@@ -65,3 +65,16 @@
 @keyframes event-drift{from{transform:translateY(-2px)}to{transform:translateY(3px)}}
 @keyframes event-fall{from{transform:translate(0,-5px)}to{transform:translate(4px,7px)}}
 @media(prefers-reduced-motion:reduce){.stage.event-theme .event-motifs{animation:none!important}}
+
+/* Finale: original horse art is intact, all motion belongs to the stage or decorative layers. */
+.stage.slow-finish .wide-scene{animation:slow-finish-in calc(1.9s * var(--motion-factor)) ease-out both}
+.stage.slow-finish .wide-scene svg{transform-origin:65% 55%;animation:slow-camera calc(1.9s * var(--motion-factor)) ease-out both}
+.stage.logo-reveal{background:radial-gradient(ellipse at center,#7c5b24,#171e18 75%)}
+.stage.logo-reveal .giant-logo{transform-origin:80px 66px;animation:logo-land calc(.85s * var(--motion-factor)) cubic-bezier(.2,.75,.3,1) both}
+.stage.logo-reveal h2{font-size:clamp(38px,9vw,64px);color:#ffedb3;text-shadow:0 2px #a37328,0 4px #6d4717,0 6px #35230d}
+.stage.confirmed{background:radial-gradient(ellipse at center,#585b35,#16382c 75%);border-color:#eadb9d}
+.stage.crown-finale{background:radial-gradient(ellipse at center,#765522,#1b2d20 75%)}.stage.crown-finale p{max-width:95%;line-height:1.8;font-weight:600}
+@keyframes slow-finish-in{from{opacity:.7}to{opacity:1}}
+@keyframes slow-camera{from{transform:scale(.97)}to{transform:scale(1.035)}}
+@keyframes logo-land{from{transform:translateY(-40px) scale(.85);opacity:.3}to{transform:translateY(0) scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.stage.slow-finish .wide-scene,.stage.slow-finish .wide-scene svg,.stage.logo-reveal .giant-logo{animation:none!important}}
