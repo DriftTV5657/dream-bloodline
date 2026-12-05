@@ -7,7 +7,7 @@ export function preferredRacePool(h,races){
  if(!isOpenFallbackHorse(h))return races;
  const graded=races.filter(isGraded);
  if(graded.length)return graded;
- if(h.registry==="NAR"&&!h.hasG1Win){const local=races.filter(r=>r.localStakes||r.localClass==="A");if(local.length)return local;}
+ if(h.registry==="NAR"&&!h.hasG1Win){const local=races.filter(r=>r.localStakes||!!r.localClass);if(local.length)return local;}
  return races.filter(r=>isOpen(r)
   &&r.week-(h.lastRaceWeek??-Infinity)>=(h.hasG1Win?12:7)
   &&r.week-(h.lastOpenFallbackWeek??-Infinity)>=20
