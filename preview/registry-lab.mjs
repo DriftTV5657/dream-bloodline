@@ -1,8 +1,14 @@
+import {birthDiagnosis,renderBirthReport} from "./birth.mjs";
+import {horseAppearance} from "./horse-appearance.mjs";
+import {horsePortrait} from "./scenes.mjs";
+import {preloadStickers} from "./stickers.mjs";
 import {gameCompatibility,recommendPartners,randomPair,GOALS} from "./registry-match.mjs";
 import {openReviewRegistry,sourceDetails} from "./registry-bridge.mjs";
 import {createRun,raceLabel,resultText} from "./model.mjs";
 const $=id=>document.getElementById(id),text=(id,v)=>{$(id).textContent=v;};
-let registry=null,loadToken=0;
+let registry=null,loadToken=0,bornRun=null,birthAssets=new Set();
+preloadStickers(Image).then(v=>{birthAssets=v;if(bornRun)$("registryBirthArt").innerHTML=horsePortrait(horseAppearance(bornRun.foal.id),v);}).catch(()=>{});
+function invalidateBirth(){bornRun=null;$("registryBirthCard").hidden=$("registryResult").hidden=true;}
 const selected={sire:null,dam:null},pages={sire:0,dam:0};
 const selectId=side=>"registry"+(side==="sire"?"Sire":"Dam");
 const provenance={source_reviewed:"項目別初期レビュー済み（公開未承認）",manual_unverified:"手動入力・未確認",wikidata_cc0:"Wikidata候補・独立確認未完了",wiki_review_candidate:"訂正・祖先レビュー候補"};
@@ -15,7 +21,7 @@ function facts(side,id){const el=$(side+"Facts");el.replaceChildren();const h=re
  for(const source of entries){const p=document.createElement("p"),a=document.createElement("a");a.href=source.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=(fieldNames[source.field]??source.field)+"｜"+source.kind;p.append(a);details.append(p);}
  const note=document.createElement("p");note.textContent="リンクはレビュー資料であり、利用許諾や史実の正確性を保証しません。";details.append(note);el.append(details);
 }
-function refresh(){const s=selected.sire,d=selected.dam;facts("sire",s);facts("dam",d);$("registryResult").hidden=true;try{const p=registry.pairing(s,d);text("crosses",(p.crosses.length?p.crosses.map(c=>c.name+" "+c.sireGenerations.join(",")+"×"+c.damGenerations.join(",")).join(" ／ "):"確認できた共通祖先なし")+(p.incomplete?"｜血統に未判明箇所あり":"｜5代範囲の接続あり"));renderPedigree(s,d);renderMatch(p);$("registryRun").disabled=false;}catch{$("matchMeters").replaceChildren();text("matchSummary","配合相手を選択してください");$("recommendationList").replaceChildren();$("pedigreeBody").replaceChildren();text("pedigreeCoverage","父馬・母馬を選択してください");$("ancestorFacts").replaceChildren();text("crosses","父馬・母馬を選択してください");$("registryRun").disabled=true;}}
+function refresh(){invalidateBirth();const s=selected.sire,d=selected.dam;facts("sire",s);facts("dam",d);$("registryResult").hidden=true;try{const p=registry.pairing(s,d);text("crosses",(p.crosses.length?p.crosses.map(c=>c.name+" "+c.sireGenerations.join(",")+"×"+c.damGenerations.join(",")).join(" ／ "):"確認できた共通祖先なし")+(p.incomplete?"｜血統に未判明箇所あり":"｜5代範囲の接続あり"));renderPedigree(s,d);renderMatch(p);$("registryBirth").disabled=false;}catch{$("matchMeters").replaceChildren();text("matchSummary","配合相手を選択してください");$("recommendationList").replaceChildren();$("pedigreeBody").replaceChildren();text("pedigreeCoverage","父馬・母馬を選択してください");$("ancestorFacts").replaceChildren();text("crosses","父馬・母馬を選択してください");$("registryBirth").disabled=true;}}
 function renderMatch(pair){
  const m=gameCompatibility(pair.sire,pair.dam,$("matchGoal").value);
  text("matchSummary","ゲーム相性 "+m.score+" / 100｜"+m.surface+"｜距離目安 "+m.distance+"m");
@@ -61,7 +67,7 @@ function fill(side,sex){
  text(side+"Selected","選択中："+(registry.facts(selected[side])?.name??"未選択"));
 }
 function initSelection(){$("recommendationList").replaceChildren();$("matchGoal").value="balanced";for(const [side,sex] of [["sire","M"],["dam","F"]]){pages[side]=0;$(side+"Query").value="";$(side+"Filter").value="all";selected[side]=registry.searchPage(sex).rows[0]?.id??null;fill(side,sex);}refresh();}
-$("registryFile").onchange=async()=>{const token=++loadToken;registry=null;$("registryPair").hidden=$("registryResult").hidden=true;text("registryError","");text("registryStatus","読み込み中");try{const file=$("registryFile").files[0];if(!file||file.size>30000000)throw Error("30MB以下のレビュー用JSONを選択してください");const candidate=openReviewRegistry(JSON.parse(await file.text()));if(token!==loadToken)return;registry=candidate;text("registryStatus",registry.count+"件｜牡 "+registry.counts.M+"・牝 "+registry.counts.F+"・せん "+registry.counts.G+"｜公開未承認");initSelection();$("registryPair").hidden=false;}catch(e){if(token!==loadToken)return;text("registryStatus","読み込み失敗");text("registryError",String(e.message??e));}};
+$("registryFile").onchange=async()=>{const token=++loadToken;registry=null;invalidateBirth();$("registryPair").hidden=true;text("registryError","");text("registryStatus","読み込み中");try{const file=$("registryFile").files[0];if(!file||file.size>30000000)throw Error("30MB以下のレビュー用JSONを選択してください");const candidate=openReviewRegistry(JSON.parse(await file.text()));if(token!==loadToken)return;registry=candidate;text("registryStatus",registry.count+"件｜牡 "+registry.counts.M+"・牝 "+registry.counts.F+"・せん "+registry.counts.G+"｜公開未承認");initSelection();$("registryPair").hidden=false;}catch(e){if(token!==loadToken)return;text("registryStatus","読み込み失敗");text("registryError",String(e.message??e));}};
 for(const [side,sex] of [["sire","M"],["dam","F"]]){
  const reset=()=>{if(!registry)return;pages[side]=0;fill(side,sex);};
  $(side+"Query").oninput=reset;$(side+"Filter").onchange=reset;
@@ -69,4 +75,6 @@ for(const [side,sex] of [["sire","M"],["dam","F"]]){
  $(side+"Next").onclick=()=>{pages[side]++;fill(side,sex);};
  $(selectId(side)).onchange=()=>{if(!$(selectId(side)).value)return;selected[side]=$(selectId(side)).value;$("recommendationList").replaceChildren();text(side+"Selected","選択中："+registry.facts(selected[side]).name);refresh();};
 }
-$("registryRun").onclick=()=>{try{text("registryError","");const p=registry.pairing(selected.sire,selected.dam),raw=$("registrySeed").value;if(!/^\d+$/.test(raw)||Number(raw)>4294967295)throw Error("シードは0～4294967295の整数");const run=createRun(p.sire,p.dam,{seed:Number(raw),name:$("registryName").value,lookup:registry.lookup});text("registrySummary",resultText(run)+"｜能力モデル "+registry.profileVersion);$("registryHistory").replaceChildren(...run.career.history.map(r=>{const tr=document.createElement("tr");for(const v of [r.age+"歳 "+r.month+"月",raceLabel(r),r.finish+"着"]){const td=document.createElement("td");td.textContent=v;tr.append(td);}return tr;}));$("registryResult").hidden=false;$("registryResult").scrollIntoView({block:"start"});}catch(e){$("registryResult").hidden=true;text("registryError",String(e.message??e));}};
+for(const id of ["registryName","registrySeed"])$(id).oninput=invalidateBirth;
+$("registryBirth").onclick=()=>{try{invalidateBirth();text("registryError","");const p=registry.pairing(selected.sire,selected.dam),raw=$("registrySeed").value;if(!/^\d+$/.test(raw)||Number(raw)>4294967295)throw Error("シードは0～4294967295の整数");bornRun=createRun(p.sire,p.dam,{seed:Number(raw),name:$("registryName").value,lookup:registry.lookup});text("registryBirthTitle",bornRun.foal.name+" 誕生");$("registryBirthArt").innerHTML=horsePortrait(horseAppearance(bornRun.foal.id),birthAssets);$("registryBirthRare").hidden=!birthDiagnosis(bornRun.foal).exceptional;renderBirthReport($("registryBirthReport"),bornRun.foal);$("registryBirthCard").hidden=false;$("registryBirthCard").scrollIntoView({block:"start"});}catch(e){invalidateBirth();text("registryError",String(e.message??e));}};
+$("registryRun").onclick=()=>{try{text("registryError","");if(!bornRun)throw Error("先に産駒を誕生させてください");const run=bornRun;text("registrySummary",resultText(run)+"｜能力モデル "+registry.profileVersion);$("registryHistory").replaceChildren(...run.career.history.map(r=>{const tr=document.createElement("tr");for(const v of [r.age+"歳 "+r.month+"月",raceLabel(r),r.finish+"着"]){const td=document.createElement("td");td.textContent=v;tr.append(td);}return tr;}));$("registryResult").hidden=false;$("registryResult").scrollIntoView({block:"start"});}catch(e){$("registryResult").hidden=true;text("registryError",String(e.message??e));}};
