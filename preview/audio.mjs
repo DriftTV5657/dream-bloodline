@@ -45,7 +45,19 @@ export function createMixer(context){
  function cue(kind,{volume=.65,speed=1,race=null}={}){
   stop("sfx");if(speed>=8)return;
   const notes=eventMotif(race,kind)??MOTIFS[kind]??[],scale=1/clamp(speed,1,4);
-  for(const [at,hz,dur,wave] of notes)note("sfx",hz,at*scale,dur*scale,clamp(volume,0,1)*.06,wave);
+  const v=clamp(volume,0,1);
+  for(const [at,hz,dur,wave] of notes)note("sfx",hz,at*scale,dur*scale,v*.065,wave);
+  const hit=(at,hz,dur,level,wave="triangle")=>note("sfx",hz,at*scale,dur*scale,v*level,wave);
+  const dramatic=["preview-dark","intro","focus","stretch","red-rise","gold-rise","charge","champion","logo","finale","push","confirmation"].includes(kind);
+  if(dramatic){hit(0,46,.62,.065,"sine");hit(0,92,.22,.037,"triangle");hit(.035,185,.10,.018,"sawtooth");hit(.12,740,.15,.012,"triangle");}
+  if(["intro","red-rise","gold-rise","champion","logo","finale"].includes(kind)){
+   const major=kind==="champion"||kind==="finale"||kind==="logo"||kind==="gold-rise";
+   [0,.16,.32,.55].forEach((at,i)=>{hit(at,major?[196,293.66,392,523.25][i]:[98,146.83,196,261.63][i],.24,.028,"sawtooth");hit(at,55,.16,.042,"sine");});
+   if(major){[392,523.25,659.25,783.99].forEach(hz=>hit(.82,hz,1.05,.026,"triangle"));hit(.82,49,1.05,.064,"sine");}
+  }
+  if(kind==="start"){hit(0,110,.12,.045,"square");hit(.10,55,.28,.06,"sine");hit(.16,740,.16,.018,"sawtooth");}
+  if(kind==="gallop"||kind==="stretch"){for(let i=0;i<8;i++){hit(i*.15,65+(i%2)*25,.095,.036,"triangle");hit(i*.15+.035,145,.055,.016,"sawtooth");}}
+  if(kind==="heartbeat"){hit(0,40,.18,.07,"sine");hit(.2,48,.18,.06,"sine");hit(.68,40,.18,.07,"sine");hit(.87,48,.18,.06,"sine");}
  }
  // Eight-bar original progression, one beat per tick; bass, soft chord, upper melody.
  const chords=[[130.81,261.63,329.63,392],[110,220,261.63,329.63],[87.31,174.61,261.63,349.23],[98,196,246.94,293.66]];
@@ -55,7 +67,7 @@ export function createMixer(context){
   if(b===0||b===2)note("bgm",ch[0],0,.48,v*.035);
   if(b===0)ch.slice(1).forEach(hz=>note("bgm",hz,0,.85,v*.014,"sine"));
   note("bgm",melody[index%melody.length],0,intense?.22:.38,v*.026,"triangle");
-  if(intense)note("bgm",ch[0]*2,.22,.12,v*.016);
+  if(intense){note("bgm",ch[0]*2,.22,.12,v*.025);note("bgm",49,0,.18,v*.065,"sine");note("bgm",ch[1],.02,.32,v*.026,"sawtooth");note("bgm",ch[2]*2,.23,.15,v*.012,"triangle");}
  }
  return {cue,beat,stop,active:()=>nodes.size};
 }
