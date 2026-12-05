@@ -1,5 +1,6 @@
 import {horseAppearance} from "./horse-appearance.mjs";
 import {stickerImage,numberBadge} from "./stickers.mjs";
+import {raceLayers,celebrationDecoration} from "./cinema.mjs";
 // Only the approved raster illustrations may depict horses. All other vector art is decoration.
 const gate='<g fill="none" stroke="currentColor" stroke-width="3"><path d="M8 38H152V106H8Z"/>'+[0,1,2,3,4,5].map(i=>'<path d="M'+(8+i*28.8)+' 38V106"/>').join("")+'<path d="M8 58H152M8 80H152"/></g>';
 const globe='<g fill="none" stroke="currentColor" stroke-width="3"><circle cx="80" cy="66" r="52"/><ellipse cx="80" cy="66" rx="24" ry="52"/><path d="M28 66H132M39 35H121M39 97H121"/></g>';
@@ -7,10 +8,10 @@ const crown='<path d="M28 39 55 65 80 30 105 65 132 39 119 95 41 95Z" fill="curr
 const trophy='<path d="M51 24H109V51Q109 77 80 82Q51 77 51 51Z M51 34H30Q30 60 54 64 M109 34H130Q130 60 106 64 M80 82V107M53 108H107" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>';
 const wreath='<path d="M80 110Q12 95 20 24M80 110Q148 95 140 24" stroke="currentColor" stroke-width="4" fill="none"/>'+[0,1,2,3,4].map(i=>'<ellipse cx="'+(22+i*6)+'" cy="'+(30+i*14)+'" rx="6" ry="13" transform="rotate(-35 '+(22+i*6)+' '+(30+i*14)+')" fill="currentColor"/><ellipse cx="'+(138-i*6)+'" cy="'+(30+i*14)+'" rx="6" ry="13" transform="rotate(35 '+(138-i*6)+' '+(30+i*14)+')" fill="currentColor"/>').join("");
 const wideDefs='<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0c2033"/><stop offset=".7" stop-color="#537b80"/><stop offset="1" stop-color="#c2b495"/></linearGradient><linearGradient id="turf" x2="0" y2="1"><stop stop-color="#49654b"/><stop offset="1" stop-color="#152e23"/></linearGradient><linearGradient id="sand" x2="0" y2="1"><stop stop-color="#a98a62"/><stop offset="1" stop-color="#493323"/></linearGradient><linearGradient id="coat" x2=".5" y2="1"><stop stop-color="#c59869"/><stop offset=".55" stop-color="#7c5439"/><stop offset="1" stop-color="#493123"/></linearGradient><linearGradient id="metal" x2="0" y2="1"><stop stop-color="#fff2c4"/><stop offset=".4" stop-color="#e2b957"/><stop offset="1" stop-color="#896022"/></linearGradient></defs>';
-function track(surface){return '<rect width="640" height="216" fill="url(#sky)"/><circle cx="530" cy="42" r="24" fill="#f0d69a" opacity=".8"/><path d="M0 112 80 88 152 108 250 72 349 112 430 84 640 108V149H0Z" fill="#344b50"/><path d="M0 112H260L280 136H0Z" fill="#c8c9bc"/><path d="M0 121H260M0 128H265" stroke="#34434a" stroke-width="4" stroke-dasharray="6 5"/><path d="M0 144H640V216H0Z" fill="url(#'+(surface==="dirt"?"sand":"turf")+')"/><g class="track-rails" stroke="#eee7d0" fill="none"><path d="M0 137H640M0 151H640" stroke-width="3"/>'+Array.from({length:16},(_,i)=>'<path d="M'+i*48+' 132V160" stroke-width="3"/>').join("")+'</g><g class="track-lines" stroke="#e2d7b0" stroke-opacity=".4" stroke-width="2">'+Array.from({length:12},(_,i)=>'<path d="M'+i*64+' 190l38 -8"/>').join("")+'</g>';}
+function track(surface){return '<rect width="640" height="216" fill="url(#sky)"/><circle cx="530" cy="42" r="24" fill="#f0d69a" opacity=".8"/><path d="M0 112 80 88 152 108 250 72 349 112 430 84 640 108V149H0Z" fill="#344b50"/><path d="M0 112H260L280 136H0Z" fill="#c8c9bc"/><path d="M0 121H260M0 128H265" stroke="#34434a" stroke-width="4" stroke-dasharray="6 5"/><path d="M0 144H640V216H0Z" fill="url(#'+(surface==="dirt"?"sand":"turf")+')"/><g class="track-rails" stroke="#eee7d0" fill="none"><path d="M-48 137H720M-48 151H720" stroke-width="3"/>'+Array.from({length:18},(_,i)=>'<path d="M'+(i*48-48)+' 132V160" stroke-width="3"/>').join("")+'</g><g class="track-lines" stroke="#e2d7b0" stroke-opacity=".4" stroke-width="2">'+Array.from({length:12},(_,i)=>'<path d="M'+i*64+' 190l38 -8"/>').join("")+'</g>';}
 
 const star='<path d="M80 14 94 49 132 51 103 75 113 113 80 92 47 113 57 75 28 51 66 49Z" fill="currentColor"/>';
-const crownSet='<g transform="translate(-10 20) scale(.55)">'+crown+'</g><g transform="translate(34 -4) scale(.58)">'+crown+'</g><g transform="translate(82 20) scale(.55)">'+crown+'</g>';
+const crownSet='<g transform="translate(-10 20) scale(.55)"><g class="crown-one">'+crown+'</g></g><g transform="translate(34 -4) scale(.58)"><g class="crown-two">'+crown+'</g></g><g transform="translate(82 20) scale(.55)"><g class="crown-three">'+crown+'</g></g>';
 const decorations={first:wreath+trophy,trophy:wreath+trophy,legend:star,awakening:'<path d="M36 25 124 107M124 25 36 107" stroke="currentColor" stroke-width="5"/>'+star,"three-crowns":crownSet,crowns:crownSet,"world-victory":globe,world:globe};
 function index(p){return Number.isInteger(p?.original)&&p.original>=0&&p.original<5?p.original:0;}
 function wrap(w,h,body){return '<svg viewBox="0 0 '+w+' '+h+'" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">'+body+'</svg>';}
@@ -25,11 +26,12 @@ export function sceneMarkup(art,{surface="turf",appearance=0,available,number,si
  const d=(p,x,y,w,h)=>draw(p,x,y,w,h,available);
  if(["gate","gallop","stretch","portrait","finish"].includes(art)){
  const body=art==="gate"?'<g transform="translate(90 47) scale(3 .95)">'+gate+'</g>'+d(other,70,65,150,130)+d(p,245,58,150,140)+d(third,420,65,150,130):art==="finish"?'<path d="M485 15V205" stroke="#eae7dc" stroke-width="7"/>'+d(p,230,30,220,175):art==="portrait"?d(p,192,5,256,200):'<g class="runner-far">'+d(other,16,70,165,132)+'</g><g class="runner-main">'+d(p,210,30,220,174)+'</g><g class="runner-far">'+d(third,446,70,165,132)+'</g>';
- return wrap(640,216,wideDefs+track(surface)+body+numberBadge(number,280,4)+'<path d="M0 211H640" stroke="#d4b472" stroke-width="5"/>');
+ const layer=raceLayers(surface,art);
+ return wrap(640,216,wideDefs+track(surface)+layer.behind+body+layer.front+numberBadge(number,280,4)+'<path d="M0 211H640" stroke="#d4b472" stroke-width="5"/>');
  }
  if(art==="photo")return wrap(320,160,'<path d="M160 4V156" stroke="#f3f1e5" stroke-width="2" stroke-dasharray="4 3"/>'+d(p,2,20,154,135)+d(other,164,20,154,135)+numberBadge(number,40,0));
  if(art==="pedigree")return wrap(320,132,d(sireProfile??{original:sireAppearance},0,0,155,132)+d(damProfile??{original:damAppearance},165,0,155,132));
  if(art==="crest")return wrap(174,128,d(p,0,0,174,128));
- if(Object.hasOwn(decorations,art))return wrap(320,160,'<g transform="translate(0 16) scale(.95)">'+decorations[art]+'</g>'+d(p,146,0,170,160));
+ if(Object.hasOwn(decorations,art))return wrap(320,160,celebrationDecoration(art)+'<g transform="translate(0 16) scale(.95)">'+decorations[art]+'</g>'+d(p,146,0,170,160));
  return "";
 }
