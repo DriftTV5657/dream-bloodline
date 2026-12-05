@@ -11,6 +11,7 @@ import {debutReady,spellDecision,beginSpell,spellAction,endSpell} from "./develo
 import {careerRetirement,breedingProfile} from "./retirement.mjs";
 import {ageAppropriate} from "./age-policy.mjs";
 import {preferredRacePool,isOpenFallbackHorse,isOpen} from "./open-fallback.mjs";
+import {annualCampaign,campaignChoice} from "./annual-campaign.mjs";
 import {simulateRace,chooseJockey} from "./race.mjs";
 const clamp=(n)=>Math.max(0,Math.min(100,n));
 const grades=["DEBUT","MAIDEN","WIN","OP","G3","G2","G1"];
@@ -165,7 +166,8 @@ export function simulateCareer(foal,{seed=foal.seed,route="auto",allowLocal=true
   }
   h=weeklyUpdate(h,h.fatigue>35?"rest":h.fitness<85?"normal":"light");
   if(!debutReady(h,week)||h.fatigue>=70||annualStarts>=limit){plan=null;continue;}
-  const protectedTarget=calendar.some(r=>r.eventId&&r.level===6&&!r.international&&r.week>=week&&r.week<=week+8&&classAllows(h,r)&&eligibility(h,r).eligible&&ageAppropriate(h,r)&&routeAllowsRace(h,r,activeRoute(h),ROUTES)&&Math.abs(r.distance-h.optimalDistance)<=600&&r.week-(h.lastRaceWeek??-Infinity)>=(local?5:7));
+  const campaign=annualCampaign(h,calendar,activeRoute(h),week,history);
+  const protectedTarget=Boolean(campaign&&campaign.target.week-week<=8)||calendar.some(r=>r.eventId&&r.level===6&&!r.international&&r.week>=week&&r.week<=week+8&&classAllows(h,r)&&eligibility(h,r).eligible&&ageAppropriate(h,r)&&routeAllowsRace(h,r,activeRoute(h),ROUTES)&&Math.abs(r.distance-h.optimalDistance)<=600&&r.week-(h.lastRaceWeek??-Infinity)>=(local?5:7));
   const spell=spellDecision(h,history,week,{protectedTarget});
   if(spell){h=beginSpell(h,week,spell);events.push({week,type:"spell-start",...h.spell});h=weeklyUpdate(h,"pasture");plan=null;continue;}
   const nextLeg=nextCrownLeg(history,calendar,SERIES,age,week);
@@ -193,7 +195,8 @@ export function simulateCareer(foal,{seed=foal.seed,route="auto",allowLocal=true
    const linked=pool.find(r=>linkedDerbyTrip(h,r,history));
    const invitedDerby=pool.find(r=>r.eventId==="kentucky-derby"&&derbyInvited(history));
    const road=travelEnabled&&age<=3&&(explicitTravel||h.traits.dirt>=h.traits.turf+15)&&h.traits.dirt>=70&&!derbyInvited(history)?pool.filter(r=>r.roadPoints&&r.week<=week+10&&r.week<=(age===3?64:51)).sort((a,b)=>a.week-b.week)[0]:null;
-   plan=linked??available.find(r=>nextLeg!=null&&r.eventId===nextLeg)??invitedDerby??(explicitTravel?pool.find(r=>r.international):null)??priorityTarget??trialTarget??road??chooseCareerRace(available,pool,nextLeg,p.target,week,h.lastRaceWeek,rest,explicitTravel);
+   const campaignRace=campaignChoice(campaign,available.filter(r=>routeAllowsRace(h,r,routeKey,ROUTES)),h,week,rest);
+   plan=linked??available.find(r=>nextLeg!=null&&r.eventId===nextLeg)??invitedDerby??(explicitTravel?pool.find(r=>r.international):null)??priorityTarget??campaignRace??trialTarget??road??chooseCareerRace(available,pool,nextLeg,p.target,week,h.lastRaceWeek,rest,explicitTravel);
    if(!plan)continue;
   }
   if(plan.week!==week)continue;
