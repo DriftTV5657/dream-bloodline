@@ -1,4 +1,5 @@
 import {eligibility} from "./race-eligibility.mjs";
+import {ageAppropriate} from "./age-policy.mjs";
 
 // Route labels are game policy, not actual race-program data.
 export const ROUTES=Object.freeze({
@@ -40,13 +41,13 @@ export function activeRoute(horse) {
   if(horse.age>=4&&d.route==="dirtClassic") return "dirt";
   return d.route;
 }
-const matches=(r,p,h)=> (!p.surface||r.surface===p.surface)&&(!p.registry||r.registries?.includes(p.registry))&&(!p.sex||p.sex===h.sex)&&h.age>=p.minAge&&(p.maxAge==null||h.age<=p.maxAge)&&(!p.months||p.months.includes(r.month))&&(p.minDistance==null||r.distance>=p.minDistance)&&(p.maxDistance==null||r.distance<=p.maxDistance);
+const matches=(r,p,h)=> (!p.surface||r.surface===p.surface)&&(!p.registry||r.registries?.includes(p.registry))&&(!p.sex||p.sex===h.sex)&&(h.age>=p.minAge||(h.age===3&&p.minAge===4))&&(p.maxAge==null||h.age<=p.maxAge)&&(!p.months||h.age<p.minAge||p.months.includes(r.month))&&(p.minDistance==null||r.distance>=p.minDistance)&&(p.maxDistance==null||r.distance<=p.maxDistance);
 export function planRotation(horse,races,nowWeek,{minRest=4,horizon=26,maxFatigue=70}={}) {
   if(!Number.isInteger(nowWeek)||!Number.isInteger(minRest)||minRest<1||!Number.isInteger(horizon)||horizon<1) throw new Error("invalid planning window");
   if(horse.retired||horse.injured||horse.deregistered|| (horse.fatigue??0)>=maxFatigue) return {target:null,prep:[],reason:"rest"};
   const route=activeRoute(horse),p=ROUTES[route];
   const earliest=Math.max(nowWeek,(horse.lastRaceWeek??-Infinity)+minRest);
-  const window=races.filter(r=>Number.isInteger(r.week)&&r.week>=earliest&&r.week<=nowWeek+horizon&&(!p||matches(r,p,horse)));
+  const window=races.filter(r=>Number.isInteger(r.week)&&r.week>=earliest&&r.week<=nowWeek+horizon&&ageAppropriate(horse,r)&&(!p||matches(r,p,horse)));
   // Only current eligibility is known; a target that needs future earnings stays conditional.
   const grade={G1:5,Jpn1:5,G2:4,Jpn2:4,G3:3,Jpn3:3,OP:2,WIN:1,MAIDEN:0,DEBUT:0};
   const rank=r=>grade[r.grade]??0;
