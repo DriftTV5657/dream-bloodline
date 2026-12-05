@@ -39,6 +39,24 @@ export function syntheticCalendar(age,registry){
  }
  return races;
 }
+// Immutable-by-convention calendar cache: no per-horse state is stored here.
+const calendarCache=new Map();
+function indexedCalendar(age,registry,travelEnabled){
+ const key=[age,registry,travelEnabled].join(":");
+ if(!calendarCache.has(key)){
+  const all=[...syntheticCalendar(age,registry),...seriesCalendar(age,registry),...exchangeCalendar(age,registry),...trialCalendar(age,registry),...(travelEnabled?[...japanRoadCalendar(age,registry),...internationalCalendar(age,registry)]:[])];
+  const byWeek=new Map();
+  for(const r of all){if(!byWeek.has(r.week))byWeek.set(r.week,[]);byWeek.get(r.week).push(r);}
+  // Preserve original calendar ordering (the planner uses this for tie breaks).
+  const order=new Map(all.map((r,i)=>[r,i]));
+  calendarCache.set(key,{all,byWeek,order,named:all.filter(r=>r.eventId)});
+ }
+ return calendarCache.get(key);
+}
+function calendarWindow(index,start,end){
+ const out=[];for(let w=start;w<=end;w++)for(const r of index.byWeek.get(w)??[])out.push(r);
+ return out.sort((a,b)=>index.order.get(a)-index.order.get(b));
+}
 function classAllows(h,r){
  if(h.registry==="NAR"){
   if(r.localClass)return localRaceAllowed(h,r);
@@ -112,7 +130,7 @@ export function simulateCareer(foal,{seed=foal.seed,route="auto",allowLocal=true
  const rng=seededRandom(seed),history=[],events=[];
  let h=initializeCondition({...foal,age:2,registry:"JRA",qualifyingEarnings:0,wins:0,g1Wins:0,gradedWins:0,hasG1Win:false,style:styles[Math.floor(rng()*4)],optimalDistance:Number.isFinite(foal.optimalDistance)?Math.max(1000,Math.min(3400,foal.optimalDistance)):distanceFromTraits(foal.traits),observed:{},priorityEntries:[]});
  const observations={turf:[],dirt:[]},distances=[];
- let calendar=[],calendarKey="",plan=null;
+ let calendar=[],calendarIndex=null,calendarKey="",plan=null;
  let annualStarts=0,lastAge=2,injuries=0,retirementWeek=415;
  const retirementPreference=seededRandom((seed^0x9e3779b9)>>>0)();
  const jockeys=[{id:"fictional-a",skill:75},{id:"fictional-b",skill:65}];
@@ -135,7 +153,7 @@ export function simulateCareer(foal,{seed=foal.seed,route="auto",allowLocal=true
    h=transferToLocal({...h,deregistered:true});events.push({week,type:"local-transfer",reason:route==="local"?"chosen-route":"no-central-win"});plan=null;
   }
   const key=age+":"+h.registry;
-  if(key!==calendarKey){calendar=[...syntheticCalendar(age,h.registry),...seriesCalendar(age,h.registry),...exchangeCalendar(age,h.registry),...trialCalendar(age,h.registry),...(travelEnabled?[...japanRoadCalendar(age,h.registry),...internationalCalendar(age,h.registry)]:[])];calendarKey=key;plan=null;}
+  if(key!==calendarKey){calendarIndex=indexedCalendar(age,h.registry,travelEnabled);calendar=calendarIndex.named;calendarKey=key;plan=null;}
   if(h.injured){
    h=weeklyUpdate(h,"rest");plan=null;
    if(!h.injured){h=beginSpell(h,week,{reason:"injury-recovery",weeks:0,trainingWeeks:4});events.push({week,type:"spell-start",...h.spell});}
@@ -157,7 +175,7 @@ export function simulateCareer(foal,{seed=foal.seed,route="auto",allowLocal=true
   const travelRest=history.at(-1)?.international&&week-history.at(-1).week<12;
   if(travelRest&&!calendar.some(r=>r.week>=week&&r.week<=week+12&&linkedDerbyTrip(h,r,history))){plan=null;continue;}
   if(!plan||plan.week<week){
-   const available=calendar.filter(r=>r.week>=week&&r.week<=week+16&&classAllows(h,r)&&eligibility(h,r).eligible&&ageAppropriate(h,r)&&gapOK(r)&&(!travelRest||linkedDerbyTrip(h,r,history))&&(!r.international||canTravel(h,r,history)));
+   const available=calendarWindow(calendarIndex,week,week+16).filter(r=>classAllows(h,r)&&eligibility(h,r).eligible&&ageAppropriate(h,r)&&gapOK(r)&&(!travelRest||linkedDerbyTrip(h,r,history))&&(!r.international||canTravel(h,r,history)));
    const routeKey=age>=3?activeRoute(h):null;
    const explicitTravel=internationalPolicy==="international"||routeKey==="overseas";
    const domesticMajor=available.some(r=>!r.international&&r.eventId&&r.level===6&&routeAllowsRace(h,r,routeKey,ROUTES)&&Math.abs(r.distance-h.optimalDistance)<=600);
