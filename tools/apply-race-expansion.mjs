@@ -1,6 +1,7 @@
 import {readFile,writeFile} from "node:fs/promises";
 import assert from "node:assert/strict";
 import {JRA_MORE,EXCHANGE_MORE} from "./race-expansion-data.mjs";
+import {OVERSEAS_MORE} from "./overseas-expansion-data.mjs";
 const root=process.argv[2];const read=p=>readFile(root+"/"+p,"utf8");const write=(p,s)=>writeFile(root+"/"+p,s);
 const w=(m,d)=>Math.min(51,Math.floor((Date.UTC(2026,m-1,d)-Date.UTC(2026,0,1))/86400000/7));
 const rows=JRA_MORE.split("\n").map(l=>{let [name,venue,min,max,md,surface,distance,grade,sex]=l.split("|");const [m,d]=md.split("/").map(Number);return [name,venue,+min,+max,m,d,surface,+distance,grade,...(sex?[sex]:[])];});
@@ -29,10 +30,15 @@ let trials=await read("engine/trials.mjs");
 const trialDates={yayoi:["弥生賞ディープインパクト記念","中山",3,8],"spring-stakes":["スプリングステークス","中山",3,15],aoba:["青葉賞","東京",4,25],kobe:["神戸新聞杯","阪神",9,21],"st-lite":["セントライト記念","中山",9,13],tulip:["チューリップ賞","阪神",3,1],"fillies-review":["フィリーズレビュー","阪神",3,7],flora:["フローラステークス","東京",4,26],rose:["ローズステークス","阪神",9,13],shion:["紫苑ステークス","中山",9,6],nzt:["ニュージーランドトロフィー","中山",4,11],"churchill-downs":["チャーチルダウンズカップ","阪神",4,4]};
 trials=trials.replace("const trials=", "const metadata="+JSON.stringify(Object.fromEntries(Object.entries(trialDates).map(([id,[name,venue,m,d]])=>[id,{name,venue,month:m,w:w(m,d)}])))+";\nconst trials=").replace('week:52+w,month:Math.floor(w*12/52)+1','name:metadata[eventId].name,venue:metadata[eventId].venue,week:52+metadata[eventId].w,month:metadata[eventId].month');
 await write("engine/trials.mjs",trials);
-let i=await read("engine/international.mjs");i=i.replace('[[\"cattleya\",47,1600,10],[\"zen-nippon\",50,1600,20]]:[[\"hyacinth\",7,1600,30],[\"fukuryu\",12,1800,40]]','[["cattleya",47,1600,10],["zen-nippon",49,1600,20]]:[["hyacinth",7,1600,30],["fukuryu",12,1800,40]]');await write("engine/international.mjs",i);
+let i=await read("engine/international.mjs");i=i.replace('[[\"cattleya\",47,1600,10],[\"zen-nippon\",50,1600,20]]:[[\"hyacinth\",7,1600,30],[\"fukuryu\",12,1800,40]]','[["cattleya",47,1600,10],["zen-nippon",49,1600,20]]:[["hyacinth",7,1600,30],["fukuryu",12,1800,40]]');const overseas=OVERSEAS_MORE.split("\n").map((line,n)=>{const [name,region,venue,md,surface,distance,grade,minAge,maxAge,sex]=line.split("|"),[month,day]=md.split("/").map(Number);return {eventId:"overseas-real-"+n,name,region,venue,month,w:w(month,day),surface,distance:+distance,grade,minAge:+minAge,maxAge:+maxAge,...(sex?{sex}:{})};});
+i=i.replace("const events=", "const extraRaces="+JSON.stringify(overseas)+";\nconst events=");
+i=i.replace('return [...(age>=4?events.filter(e=>e[0]!=="europe-classic").map(make):[]),...special.filter(e=>age>=e[5]&&age<=e[6]).map(make)];','return [...(age>=4?events.filter(e=>e[0]!=="europe-classic").map(make):[]),...special.filter(e=>age>=e[5]&&age<=e[6]).map(make),...extraRaces.filter(r=>age>=r.minAge&&age<=r.maxAge).map(r=>({...r,id:r.eventId+"-"+age,international:true,season:age,week:(age-2)*52+r.w,registries:[registry],minEarnings:r.grade==="G1"?12:8,capacity:16,going:"good",level:r.grade==="G1"?6:r.grade==="G2"?5:4}))];');
+assert.ok(i.includes("...extraRaces.filter"));
+i=i.replace('const events=[["dubai-turf","Dubai","turf",1800,12],["dubai-dirt","Dubai","dirt",2000,12]','const events=[["dubai-turf","Dubai","turf",1800,12],["dubai-dirt","Dubai","dirt",2000,12]');
+await write("engine/international.mjs",i);
 // Keep the exact original registry and its storage hash. Only calendar resources change.
 let html=await read("preview/index.html");html=html.replace(/app\.mjs\?v=[^"]+/,"app.mjs?v=DB-ALPHA-REALRACE-02");await write("preview/index.html",html);
 let app=await read("preview/app.mjs");app=app.replace("./model.mjs?v=realrace01","./model.mjs?v=realrace02");await write("preview/app.mjs",app);
 let model=await read("preview/model.mjs");model=model.replace("../engine/career.mjs?v=realrace01","../engine/career.mjs?v=realrace02");await write("preview/model.mjs",model);
 let src=await read("alpha-sources.html");src=src.replace("</body>",'<p>2026年リステッド競走・交流重賞拡充：<a href="https://www.jra.go.jp/keiba/program/2026/pdf/listed.pdf">JRAリステッド競走一覧</a>、<a href="https://www.keiba.go.jp/dirtgraderace/2026/racelist/index.html">地方競馬2026ダートグレード日程</a>を参考に、競走名・距離・開催時期を独自に整理。全世界の競走網羅ではありません。</p></body>');await write("alpha-sources.html",src);
-console.log(JSON.stringify({newJra:merged.size-old.length,jraNamedRows:merged.size,exchangeRows:combined.length,listedRows:rows.filter(r=>r[8]==="L").length+1}));
+console.log(JSON.stringify({newJra:merged.size-old.length,jraNamedRows:merged.size,exchangeRows:combined.length,overseasAdded:overseas.length,listedRows:rows.filter(r=>r[8]==="L").length+1}));
