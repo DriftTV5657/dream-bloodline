@@ -33,6 +33,7 @@ export function sceneMarkup(art,{surface="turf",appearance=0,available,number,si
  }
  if(art==="photo")return wrap(320,160,'<path d="M160 4V156" stroke="#f3f1e5" stroke-width="2" stroke-dasharray="4 3"/>'+d(p,2,20,154,135)+d(other,164,20,154,135)+numberBadge(number,40,0));
  if(art==="pedigree")return wrap(320,132,d(sireProfile??{original:sireAppearance},0,0,155,132)+d(damProfile??{original:damAppearance},165,0,155,132));
+ if(art==="birth")return wrap(320,160,'<g class="birth-halo" fill="none" stroke="#e9d99a"><ellipse cx="160" cy="80" rx="75" ry="67" opacity=".35"/><ellipse cx="160" cy="80" rx="90" ry="73" opacity=".18"/></g><g class="birth-stars" fill="#ffe9ad">\x3ccircle cx="45" cy="35" r="3"/><circle cx="270" cy="58" r="4"/><circle cx="62" cy="125" r="2"/><circle cx="249" cy="119" r="3"/></g>'+d(p,65,0,190,160));
  if(art==="crest")return wrap(174,128,eventDecoration(race,174,128)+d(p,12,5,150,118));
  if(Object.hasOwn(decorations,art))return wrap(320,160,eventDecoration(race,320,160)+celebrationDecoration(art)+'<g transform="translate(0 16) scale(.95)">'+decorations[art]+'</g>'+d(p,146,0,170,160));
  return "";
