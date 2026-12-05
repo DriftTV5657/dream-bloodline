@@ -6,6 +6,7 @@ on:
       - 'preview/registry-*.mjs'
       - 'preview/registry-lab.html'
       - 'tools/test-registry-bridge.mjs'
+      - 'tools/test-registry-browser.mjs'
       - '.github/workflows/registry-bridge.yml'
   workflow_dispatch:
 permissions:
@@ -33,3 +34,17 @@ jobs:
           node tools/build-ancestor-review.mjs
       - name: Validate bridge and run 100 careers
         run: node tools/test-registry-bridge.mjs registry-review/review/generated/ancestor-expanded-candidate.json
+      - name: Install Chromium test dependency
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Verify registry browser laboratory
+        run: node tools/test-registry-browser.mjs registry-review/review/generated/ancestor-expanded-candidate.json
+      - name: Store registry review screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: registry-browser-review
+          path: registry-browser-report/
+          if-no-files-found: ignore
+          retention-days: 7
