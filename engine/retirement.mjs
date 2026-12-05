@@ -14,6 +14,7 @@ export function careerRetirement(h,history,week,{preference=.5,injuries=0}={}){
  const g1=history.filter(top).length;
  if(h.age>=4&&injuries>=3&&h.durability<55&&gap>=8&&!growing)return "soundness";
  if(w!==51||!h.starts||growing)return null;
+ if(h.age<(h.growthType==="late"?6:h.growthType==="lateNormal"?5:3))return null;
  // Complete the current season rather than retiring in the middle of a target campaign.
  if(h.sex==="M"&&h.registry==="JRA"&&h.age>=3&&g1>=3&&now>=.93&&preference<.24)return "stud";
  if(h.sex==="F"&&h.age>=3&&g1>=2&&now>=.93&&preference<.18)return "breeding";
