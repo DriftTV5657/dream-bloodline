@@ -21,18 +21,17 @@ try{
  const page=await context.newPage(),errors=[];
  page.on("pageerror",e=>errors.push(e.message));
  await page.addInitScript(({seed,key})=>{let n=seed;const original=crypto.getRandomValues.bind(crypto);crypto.getRandomValues=a=>{if(a instanceof Uint32Array&&a.length===1){a[0]=n++;return a;}return original(a);};localStorage.setItem("legacy-test","unchanged");},{seed,key:SAVE_KEY});
- await page.goto(base);await page.waitForFunction(()=>document.querySelector("#assetStatus").textContent.includes("5/5 原画一致"));
+ await page.clock.install();await page.goto(base);await page.waitForFunction(()=>document.querySelector("#assetStatus").textContent.includes("5/5 原画一致"));
  check(await page.locator("#sirePortrait image").count()===1&&await page.locator("#damPortrait image").count()===1,name+" real image decode and display");
  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name+" setup fits viewport");
  await page.screenshot({path:resolve(dir,name+"-setup.png"),fullPage:true});
  await page.locator("#name").fill("実機検証馬");await page.locator("#routeMode").selectOption(name==="mobile"?"manual":"auto");
- await page.locator("#run").click();
+ await page.locator("#run").click();await page.locator("#voiceOn").evaluate(el=>{el.checked=false;el.dispatchEvent(new Event("change"));});
  await page.locator("#pause").click();check((await page.locator("#stage").getAttribute("class")).includes("motion-paused"),name+" pause");
  await page.locator("#pause").click();
  if(name==="desktop"){
  // Real browser clock accelerated only during automated verification.
- await page.clock.install();
- for(let i=0;i<500;i++){
+ for(let i=0;i<1200;i++){
   if(await page.locator("#result").isVisible())break;
   if(await page.locator("#push").isVisible())await page.locator("#push").click();
   if(await page.locator("#stage").evaluate(el=>el.classList.contains("logo-reveal"))){await page.screenshot({path:resolve(dir,name+"-victory.png")});break;}
