@@ -16,7 +16,7 @@ for(const eventId of Object.keys(EVENT_THEMES)){
  assert.ok(win.every(([at,f,d])=>at>=0&&f>=100&&f<2000&&d>0&&at+d<2.5));
  assert.equal(eventMotif({...r,grade:"G2"},"intro"),null);
  assert.equal(eventMotif(r,"heartbeat"),null);
- for(const phase of ["intro","start","stretch"]){
+ for(const phase of ["preview-dark","intro","start","stretch","red-rise","gold-rise","charge","finish"]){
   assert.equal(raceNarration(r,phase,{horse:"テスト"}),raceNarration({...r,finish:18},phase,{horse:"テスト"}));
   assert.equal(raceNarration(r,phase,{speed:8}),"");
   assert.equal(raceNarration(r,phase,{enabled:false}),"");
@@ -25,9 +25,9 @@ for(const eventId of Object.keys(EVENT_THEMES)){
  assert.ok(raceNarration(r,"start").includes("18頭"));
  assert.ok(raceNarration(r,"result",{horse:"テスト"}).includes("制覇"));
  assert.ok(raceNarration({...r,finish:18},"result",{horse:"テスト"}).includes("18着"));
- mixer.cue("intro",{race:r});assert.equal(mixer.active(),6);
- mixer.cue("champion",{race:r});assert.equal(mixer.active(),10);
- mixer.cue("heartbeat",{race:r});assert.equal(mixer.active(),4);
+ mixer.cue("intro",{race:r});assert.equal(mixer.active(),18);
+ mixer.cue("champion",{race:r});assert.equal(mixer.active(),27);
+ mixer.cue("heartbeat",{race:r});assert.equal(mixer.active(),8);
  mixer.stop();assert.equal(mixer.active(),0);
  mixer.cue("champion",{race:r,speed:8});assert.equal(mixer.active(),0);
  mixer.cue("champion",{race:r,volume:0});assert.equal(mixer.active(),0);
@@ -40,9 +40,9 @@ assert.ok(raceNarration({...r,popularity:12},"result").includes("12番人気"));
 assert.ok(raceNarration({...r,international:true},"result").includes("海外G1"));
 assert.ok(raceNarration({...r,finish:2,marginSeconds:.04},"result").includes("わずかな差"));
 assert.ok(!raceNarration({...r,finish:2,marginSeconds:.2},"result").includes("わずか"));
-assert.equal(raceNarration({...r,grade:"OP"},"result"),"");
+assert.ok(raceNarration({...r,grade:"OP"},"result").includes("先頭"));
 assert.equal(eventMotif(null,"intro"),null);
-mixer.cue("intro",{race:null});assert.equal(mixer.active(),MOTIFS.intro.length);mixer.stop();
+mixer.cue("intro",{race:null});assert.equal(mixer.active(),MOTIFS.intro.length+12);mixer.stop();
 for(const tag of ["FIRST G1","BLOODLINE AWAKENING","EXCEPTIONAL TALENT","TRIPLE CROWN","WORLD CHAMPION"]){
  assert.ok(milestoneNarration({tag},"テスト").startsWith("テスト"));
  assert.equal(milestoneNarration({tag},"テスト",{speed:8}),"");
