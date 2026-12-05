@@ -225,7 +225,7 @@ function reviewMode(registry,key=null,founders=[],loaded=null){
  run=null;
  for(const id of ["exportSave","importSave","copy","share","png","copyReplay"])$(id).disabled=!!registry;
  $("reviewExit").disabled=!registry;
- $("reviewStatus").textContent=registry?registry.count+"頭｜未承認・端末内専用セーブ（外部共有不可）":"架空馬モード";
+ $("reviewStatus").textContent=registry?registry.count+"頭｜毛色確認・候補 "+["M","F","G"].flatMap(sex=>registry.search(sex)).filter(h=>realCoat(registry.facts(h.id))).length+"頭（公開未承認）｜端末内専用セーブ":"架空馬モード";
  $("sireSearch").value=$("damSearch").value="";fill("M");fill("F");
 }
 $("pairPedigree").addEventListener("toggle",updatePairPedigree);
