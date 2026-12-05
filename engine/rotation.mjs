@@ -1,5 +1,6 @@
 import {eligibility} from "./race-eligibility.mjs";
 import {ageAppropriate} from "./age-policy.mjs";
+import {localRaceAllowed} from "./local.mjs";
 import {preferredRacePool,isOpenFallbackHorse,isOpen} from "./open-fallback.mjs";
 
 // Route labels are game policy, not actual race-program data.
@@ -48,7 +49,7 @@ export function planRotation(horse,races,nowWeek,{minRest=4,horizon=26,maxFatigu
   if(horse.retired||horse.injured||horse.deregistered|| (horse.fatigue??0)>=maxFatigue) return {target:null,prep:[],reason:"rest"};
   const route=activeRoute(horse),p=ROUTES[route];
   const earliest=Math.max(nowWeek,(horse.lastRaceWeek??-Infinity)+minRest);
-  const window=races.filter(r=>Number.isInteger(r.week)&&r.week>=earliest&&r.week<=nowWeek+horizon&&ageAppropriate(horse,r)&&(!p||matches(r,p,horse)));
+  const window=races.filter(r=>Number.isInteger(r.week)&&r.week>=earliest&&r.week<=nowWeek+horizon&&ageAppropriate(horse,r)&&localRaceAllowed(horse,r)&&(!p||matches(r,p,horse)));
   // Only current eligibility is known; a target that needs future earnings stays conditional.
   const grade={G1:5,Jpn1:5,G2:4,Jpn2:4,G3:3,Jpn3:3,LOCAL:2,A:2,B:1,C:1,OP:2,L:2,WIN:1,MAIDEN:0,DEBUT:0};
   const rank=r=>grade[r.grade]??0;
