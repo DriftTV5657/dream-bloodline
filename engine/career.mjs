@@ -46,16 +46,15 @@ function indexedCalendar(age,registry,travelEnabled){
  if(!calendarCache.has(key)){
   const all=[...syntheticCalendar(age,registry),...seriesCalendar(age,registry),...exchangeCalendar(age,registry),...trialCalendar(age,registry),...(travelEnabled?[...japanRoadCalendar(age,registry),...internationalCalendar(age,registry)]:[])];
   const byWeek=new Map();
-  for(const r of all){if(!byWeek.has(r.week))byWeek.set(r.week,[]);byWeek.get(r.week).push(r);}
-  // Preserve original calendar ordering (the planner uses this for tie breaks).
-  const order=new Map(all.map((r,i)=>[r,i]));
-  calendarCache.set(key,{all,byWeek,order,named:all.filter(r=>r.eventId)});
+  for(const r of all){if(r.eventId)continue;if(!byWeek.has(r.week))byWeek.set(r.week,[]);byWeek.get(r.week).push(r);}
+  // Synthetic entries are week-ordered; named entries retain source order.
+  calendarCache.set(key,{byWeek,named:all.filter(r=>r.eventId)});
  }
  return calendarCache.get(key);
 }
 function calendarWindow(index,start,end){
  const out=[];for(let w=start;w<=end;w++)for(const r of index.byWeek.get(w)??[])out.push(r);
- return out.sort((a,b)=>index.order.get(a)-index.order.get(b));
+ return out.concat(index.named.filter(r=>r.week>=start&&r.week<=end));
 }
 function classAllows(h,r){
  if(h.registry==="NAR"){
