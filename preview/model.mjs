@@ -1,5 +1,5 @@
 import {breed,TRAITS,mixSeed} from "../engine/genetics.mjs";
-import {simulateCareer} from "../engine/career.mjs?v=realrace01";
+import {simulateCareer} from "../engine/career.mjs?v=realrace02";
 export const SPEEDS=Object.freeze([1,2,4,8]);
 export const ROUTE_LABELS=Object.freeze({auto:"おまかせ",classic:"クラシック",mile:"マイル",sprint:"短距離",older:"古馬中長距離",olderSpring:"古馬春",olderAutumn:"古馬秋",filly:"牝馬",dirtClassic:"ダート三冠",dirt:"ダート",local:"地方移籍",overseas:"海外挑戦"});
 const make=(id,name,sex,values,growthType,optimalDistance)=>({id,name,sex,traits:Object.fromEntries(TRAITS.map((t,i)=>[t,values[i]])),growthType,optimalDistance});
