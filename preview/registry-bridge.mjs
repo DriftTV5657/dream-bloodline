@@ -55,7 +55,7 @@ export function openReviewRegistry(raw){
  const lookup=id=>{const h=founders.get(id);return h?structuredClone(h):null;};
  const facts=id=>{const h=byId.get(id);return h?structuredClone(h):null;};
  const normalize=x=>String(x??"").normalize("NFKC").toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s・'’.-]/g,"");
- const index=rows.map(h=>({row:{id:h.id,name:h.name,birthYear:h.birthYear,provenance:h.provenance,sex:h.sex},keys:[h.name,h.source?.english,h.labels?.ja,h.labels?.en].filter(x=>typeof x==="string").map(normalize)}));
+ const index=rows.map(h=>({row:{id:h.id,name:h.name,birthYear:h.birthYear,provenance:h.provenance,sex:h.sex},keys:[h.name,h.source?.english,h.source?.labels?.ja,h.source?.labels?.en,h.labels?.ja,h.labels?.en].filter(x=>typeof x==="string").map(normalize)}));
  const matches=(sex,query="",filter="all")=>{const q=normalize(query);return index.filter(x=>x.row.sex===sex&&(filter==="all"||x.row.provenance===filter)&&x.keys.some(k=>k.includes(q)));};
  const search=(sex,query="")=>matches(sex,query).map(x=>({...x.row}));
  const searchPage=(sex,{query="",filter="all",page=0,limit=50}={})=>{
