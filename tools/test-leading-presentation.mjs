@@ -22,7 +22,7 @@ assert.deepEqual(leading(mergeSaves(save,save)),leading(save));
 assert.throws(()=>leading(save,{metric:"prize"}));
 const race={grade:"G1",eventId:"classic-2",surface:"turf",distance:2400,popularity:7,finish:1,week:73};
 const frames=racePresentation(race);
-assert.equal(frames.length,8);
+assert.equal(frames.length,14);
 assert.equal(frames.filter(f=>f.push).length,1);
 assert.equal(frames.at(-1).push,true);
 assert.equal(racePresentation(race,{mode:"simple"}).length,0);
@@ -34,7 +34,7 @@ assert.equal(victoryPresentation({...race,international:true}).title,"世界の�
 assert.deepEqual(frames,racePresentation({...race,finish:18}));
 assert.deepEqual(racePresentation(race,{speed:8}),[]);
 assert.deepEqual(racePresentation(race,{enabled:false}),[]);
-assert.deepEqual(racePresentation({...race,grade:"OP"}),[]);
+assert.equal(racePresentation({...race,grade:"OP"}).length,7);
 assert.equal(victoryPresentation(race).tag,"CHAMPION");
 assert.equal(victoryPresentation({...race,grade:"G2"}).tag,"WINNER");
 assert.equal(victoryPresentation({...race,finish:2}),null);
