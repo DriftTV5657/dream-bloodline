@@ -196,6 +196,46 @@ export const COAT_CANDIDATES=Object.freeze({
   "manual-loves-only-you-2016": [
     "鹿毛",
     "https://en.wikipedia.org/wiki/Loves_Only_You"
+  ],
+  "manual-northern-dancer-1961": [
+    "鹿毛",
+    "https://en.wikipedia.org/wiki/Northern_Dancer"
+  ],
+  "manual-enable-2014": [
+    "鹿毛",
+    "https://en.wikipedia.org/wiki/Enable_(horse)"
+  ],
+  "manual-frankel-2008": [
+    "鹿毛",
+    "https://en.wikipedia.org/wiki/Frankel_(horse)"
+  ],
+  "manual-flightline-2018": [
+    "鹿毛",
+    "https://en.wikipedia.org/wiki/Flightline_(horse)"
+  ],
+  "manual-black-caviar-2006": [
+    "黒鹿毛",
+    "https://en.wikipedia.org/wiki/Black_Caviar"
+  ],
+  "manual-zenyatta-2004": [
+    "濃色系（Dark Bay/Brown）",
+    "https://en.wikipedia.org/wiki/Zenyatta"
+  ],
+  "manual-native-dancer-1950": [
+    "芦毛",
+    "https://en.wikipedia.org/wiki/Native_Dancer"
+  ],
+  "manual-justify-2015": [
+    "栗毛",
+    "https://en.wikipedia.org/wiki/Justify_(horse)"
+  ],
+  "manual-secretariat-1970": [
+    "栗毛",
+    "https://en.wikipedia.org/wiki/Secretariat_(horse)"
+  ],
+  "manual-american-pharoah-2012": [
+    "鹿毛",
+    "https://en.wikipedia.org/wiki/American_Pharoah"
   ]
 });
 export function realCoat(fact){
@@ -204,6 +244,6 @@ export function realCoat(fact){
  const c=COAT_CANDIDATES[fact.id];return c?{coat:c[0],source:c[1],candidate:true}:null;
 }
 export function coatIllustration(coat){
- return ({"栗毛":0,"黒鹿毛":1,"芦毛":2,"鹿毛":3,"栃栗毛":0,"青鹿毛":1,"青毛":1,"濃色系（Brown）":1,"濃色系（Black/Brown）":1,"濃色系（Black）":1,"白毛":2})[coat]??null;
+ return ({"栗毛":0,"黒鹿毛":1,"芦毛":2,"鹿毛":3,"栃栗毛":0,"青鹿毛":1,"青毛":1,"濃色系（Brown）":1,"濃色系（Black/Brown）":1,"濃色系（Black）":1,"濃色系（Dark Bay/Brown）":1})[coat]??null;
 }
 export function exactCoatIllustration(coat){return ["栗毛","黒鹿毛","芦毛","鹿毛"].includes(coat);}
