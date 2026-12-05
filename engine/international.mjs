@@ -1,16 +1,18 @@
 // Simplified international game calendar; not official entry or invitation rules.
 // References: kentuckyderby.com/prep-races/how-it-works/ ; IFHA Arc 2026 ; Emirates Racing Authority UAE Derby.
+const names={"dubai-turf":"ドバイターフ","dubai-dirt":"ドバイワールドカップ","europe-mile":"クイーンアンステークス","europe-classic":"凱旋門賞","america-dirt":"ブリーダーズカップクラシック","america-turf":"ブリーダーズカップターフ","hongkong-mile":"香港マイル","hongkong-cup":"香港カップ","uae-derby":"UAEダービー","kentucky-derby":"ケンタッキーダービー",arc:"凱旋門賞"};
+const venues={"dubai-turf":"メイダン","dubai-dirt":"メイダン","europe-mile":"アスコット","america-dirt":"キーンランド","america-turf":"キーンランド","hongkong-mile":"シャティン","hongkong-cup":"シャティン","uae-derby":"メイダン","kentucky-derby":"チャーチルダウンズ",arc:"パリロンシャン"};
 const events=[["dubai-turf","Dubai","turf",1800,12],["dubai-dirt","Dubai","dirt",2000,12],["europe-mile","Europe","turf",1600,24],["europe-classic","Europe","turf",2400,39],["america-dirt","USA","dirt",2000,43],["america-turf","USA","turf",2400,43],["hongkong-mile","Hong Kong","turf",1600,48],["hongkong-cup","Hong Kong","turf",2000,48]];
 export function internationalCalendar(age,registry){
  if(age<3||age>9||!["JRA","NAR"].includes(registry))return [];
- const make=([eventId,region,surface,distance,w,minAge=4,maxAge=9,grade="G1",minEarnings=12])=>({id:eventId+"-"+age,eventId,region,international:true,season:age,minAge,maxAge,week:(age-2)*52+w,month:Math.floor(w*12/52)+1,surface,distance,registries:[registry],minEarnings,capacity:eventId==="kentucky-derby"?20:16,going:"good",grade,level:grade==="G2"?5:6});
+ const make=([eventId,region,surface,distance,w,minAge=4,maxAge=9,grade="G1",minEarnings=12])=>({id:eventId+"-"+age,eventId,name:names[eventId],venue:venues[eventId],region,international:true,season:age,minAge,maxAge,week:(age-2)*52+w,month:Math.floor(w*12/52)+1,surface,distance,registries:[registry],minEarnings,capacity:eventId==="kentucky-derby"?20:16,going:"good",grade,level:grade==="G2"?5:6});
  const special=[["uae-derby","Dubai","dirt",1900,12,3,3,"G2",5],["kentucky-derby","USA","dirt",2012,18,3,3,"G1",0],["arc","France","turf",2400,40,3,9,"G1",12]];
  return [...(age>=4?events.filter(e=>e[0]!=="europe-classic").map(make):[]),...special.filter(e=>age>=e[5]&&age<=e[6]).map(make)];
 }
 export function japanRoadCalendar(age,registry){
  if(registry!=="JRA"||![2,3].includes(age))return [];
  const slots=age===2?[["cattleya",47,1600,10],["zen-nippon",50,1600,20]]:[["hyacinth",7,1600,30],["fukuryu",12,1800,40]];
- return slots.map(([eventId,w,distance,roadPoints])=>({id:eventId+"-"+age,eventId,roadPoints,season:age,minAge:age,maxAge:age,week:(age-2)*52+w,month:Math.floor(w*12/52)+1,surface:"dirt",registries:["JRA"],minEarnings:1,capacity:16,going:"good",grade:eventId==="zen-nippon"?"Jpn1":"L",level:eventId==="zen-nippon"?6:3,distance}));
+ return slots.map(([eventId,w,distance,roadPoints])=>({id:eventId+"-"+age,eventId,name:({cattleya:"カトレアステークス","zen-nippon":"全日本2歳優駿",hyacinth:"ヒヤシンスステークス",fukuryu:"伏竜ステークス"})[eventId],venue:({"zen-nippon":"川崎",cattleya:"東京",hyacinth:"東京",fukuryu:"中山"})[eventId],roadPoints,season:age,minAge:age,maxAge:age,week:(age-2)*52+w,month:Math.floor(w*12/52)+1,surface:"dirt",registries:["JRA"],minEarnings:1,capacity:16,going:"good",grade:eventId==="zen-nippon"?"Jpn1":eventId==="hyacinth"?"L":"OP",level:eventId==="zen-nippon"?6:3,distance}));
 }
 export function derbyPoints(history){
  return history.filter(r=>r.roadPoints&&r.age<=3&&r.finish<=5).reduce((n,r)=>n+Math.floor(r.roadPoints*[1,.5,.3,.2,.1][r.finish-1]),0);

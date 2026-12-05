@@ -43,8 +43,7 @@ export function localCalendar(age,registry){
  const out=[];
  for(let w=0;w<52;w++)for(const distance of [1200,1400,1600,1800,2000,2400]){
  const week=(age-2)*52+w,base={season:age,minAge:age,maxAge:age,week,month:Math.floor(w*12/52)+1,surface:"dirt",distance,registries:["NAR"],capacity:12,going:"good",minEarnings:0,venue:"地方"};
- for(const cls of ["C","B","A"])out.push({...base,id:["local",age,w,distance,cls].join("-"),name:cls+"級条件戦",localClass:cls,grade:cls,level:cls==="C"?1:cls==="B"?2:3});
- if(w%5===0)out.push({...base,id:["local-stakes",age,w,distance].join("-"),name:"地方独自重賞",grade:"LOCAL",level:4,minEarnings:5,localStakes:true});
+ for(const cls of ["C","B","A"])out.push({...base,id:["local",age,w,distance,cls].join("-"),name:cls+"級",localClass:cls,grade:cls,level:cls==="C"?1:cls==="B"?2:3});
  }
  return out;
 }

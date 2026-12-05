@@ -13,6 +13,7 @@ import {ageAppropriate} from "./age-policy.mjs";
 import {preferredRacePool,isOpenFallbackHorse,isOpen} from "./open-fallback.mjs";
 import {annualCampaign,campaignChoice,preservesCampaign} from "./annual-campaign.mjs";
 import {simulateRace,chooseJockey} from "./race.mjs";
+import {namedRaceCalendar} from "./real-race-calendar.mjs";
 const clamp=(n)=>Math.max(0,Math.min(100,n));
 const grades=["DEBUT","MAIDEN","WIN","OP","G3","G2","G1"];
 const levels=[0,0,1,3,5,8,12];
@@ -28,7 +29,7 @@ export function syntheticCalendar(age,registry){
   for(const surface of registry==="NAR"?["dirt"]:["turf","dirt"]){
    for(const distance of [1200,1400,1600,1800,2000,2200,2400,2600,3000,3200]){
     if(surface==="dirt"&&distance>2400)continue;
-    for(let level=0;level<grades.length;level++){
+    for(let level=0;level<3;level++){
      if(level>=4&&(w%4!==level%4||age===2&&w<34))continue;
      if(level===6&&age===2&&w<47)continue;
      if(level===6&&age>=3)continue;
@@ -45,7 +46,7 @@ const calendarCache=new Map();
 function indexedCalendar(age,registry,travelEnabled){
  const key=[age,registry,travelEnabled].join(":");
  if(!calendarCache.has(key)){
-  const all=[...syntheticCalendar(age,registry),...seriesCalendar(age,registry),...exchangeCalendar(age,registry),...trialCalendar(age,registry),...(travelEnabled?[...japanRoadCalendar(age,registry),...internationalCalendar(age,registry)]:[])];
+  const all=[...syntheticCalendar(age,registry),...namedRaceCalendar(age,registry),...seriesCalendar(age,registry),...exchangeCalendar(age,registry),...trialCalendar(age,registry),...japanRoadCalendar(age,registry),...(travelEnabled?internationalCalendar(age,registry):[])];
   const byWeek=new Map();
   for(const r of all){if(r.eventId)continue;if(!byWeek.has(r.week))byWeek.set(r.week,[]);byWeek.get(r.week).push(r);}
   // Synthetic entries are week-ordered; named entries retain source order.
