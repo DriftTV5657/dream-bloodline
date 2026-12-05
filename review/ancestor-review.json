@@ -458,6 +458,438 @@
         "https://en.wikipedia.org/wiki/Terlingua_(horse)"
       ],
       "note": "Candidate from referenced Wikipedia pedigree/identity facts; upstream rights and exact revision pending."
+    },
+    {
+      "id": "review-b2-lady-victoria",
+      "name": "レディヴィクトリア",
+      "english": "Lady Victoria",
+      "sex": "F",
+      "birthYear": null,
+      "parentHints": {
+        "sire": "Victoria Park",
+        "dam": "Lady Angela"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Northern_Taste"
+      ],
+      "note": "Wikipedia pedigree/identity candidate; unknown birth year retained; upstream rights and identity review pending.",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "id": "review-b2-victoria-park",
+      "name": "ヴィクトリアパーク",
+      "english": "Victoria Park",
+      "sex": "M",
+      "birthYear": null,
+      "parentHints": {
+        "sire": "Chop Chop",
+        "dam": "Victoriana"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Northern_Taste"
+      ],
+      "note": "Wikipedia pedigree/identity candidate; unknown birth year retained; upstream rights and identity review pending.",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "id": "review-b2-lady-rebecca",
+      "name": "レディレベッカ",
+      "english": "Lady Rebecca",
+      "sex": "F",
+      "birthYear": 1971,
+      "parentHints": {
+        "sire": "Sir Ivor",
+        "dam": "Pocahontas"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Alzao"
+      ],
+      "note": "Wikipedia pedigree/identity candidate; unknown birth year retained; upstream rights and identity review pending.",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "id": "review-b2-sir-ivor",
+      "name": "サーアイヴァー",
+      "english": "Sir Ivor",
+      "sex": "M",
+      "birthYear": 1965,
+      "parentHints": {
+        "sire": "Sir Gaylord",
+        "dam": "Attica"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Alzao"
+      ],
+      "note": "Wikipedia pedigree/identity candidate; unknown birth year retained; upstream rights and identity review pending.",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "id": "review-b2-pocahontas-1955",
+      "name": "ポカホンタス（1955年）",
+      "english": "Pocahontas",
+      "sex": "F",
+      "birthYear": 1955,
+      "parentHints": {
+        "sire": "Roman",
+        "dam": "How"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Alzao"
+      ],
+      "note": "Wikipedia pedigree/identity candidate; unknown birth year retained; upstream rights and identity review pending.",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "id": "review-b2-goofed",
+      "name": "グーフド",
+      "english": "Goofed",
+      "sex": "F",
+      "birthYear": 1960,
+      "parentHints": {
+        "sire": "Court Martial",
+        "dam": "Barra"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Alzao"
+      ],
+      "note": "Wikipedia pedigree/identity candidate; unknown birth year retained; upstream rights and identity review pending.",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "id": "review-b2-barra",
+      "name": "バラ（グーフドの母）",
+      "english": "Barra",
+      "sex": "F",
+      "birthYear": null,
+      "parentHints": {
+        "sire": "Formor",
+        "dam": "La Favorite"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Alzao"
+      ],
+      "note": "Wikipedia pedigree/identity candidate; unknown birth year retained; upstream rights and identity review pending.",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "id": "review-b2-arbitrator",
+      "name": "アービトレイター",
+      "english": "Arbitrator",
+      "sex": "F",
+      "birthYear": null,
+      "parentHints": {
+        "sire": "Peace Chance",
+        "dam": "Mother Goose"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Almahmoud"
+      ],
+      "note": "Wikipedia pedigree/identity candidate; unknown birth year retained; upstream rights and identity review pending.",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "id": "review-b2-peace-chance",
+      "name": "ピースチャンス",
+      "english": "Peace Chance",
+      "sex": "M",
+      "birthYear": null,
+      "parentHints": {
+        "sire": "Chance Shot",
+        "dam": "Peace"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Almahmoud"
+      ],
+      "note": "Wikipedia pedigree/identity candidate; unknown birth year retained; upstream rights and identity review pending.",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "id": "review-b2-mother-goose",
+      "name": "マザーグース（アービトレイターの母）",
+      "english": "Mother Goose",
+      "sex": "F",
+      "birthYear": null,
+      "parentHints": {
+        "sire": "Chicle",
+        "dam": "Flying Witch"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Almahmoud"
+      ],
+      "note": "Wikipedia pedigree/identity candidate; unknown birth year retained; upstream rights and identity review pending.",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "id": "review-b2-polynesian",
+      "name": "ポリネシアン",
+      "english": "Polynesian",
+      "sex": "M",
+      "birthYear": 1942,
+      "parentHints": {
+        "sire": "Unbreakable",
+        "dam": "Black Polly"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Native_Dancer"
+      ],
+      "note": "Wikipedia pedigree/identity candidate; unknown birth year retained; upstream rights and identity review pending.",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "id": "review-b2-geisha",
+      "name": "ゲイシャ（1943年）",
+      "english": "Geisha",
+      "sex": "F",
+      "birthYear": 1943,
+      "parentHints": {
+        "sire": "Discovery",
+        "dam": "Miyako"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Native_Dancer"
+      ],
+      "note": "Wikipedia pedigree/identity candidate; unknown birth year retained; upstream rights and identity review pending.",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "id": "review-b2-unbreakable",
+      "name": "アンブレーカブル（1935年）",
+      "english": "Unbreakable",
+      "sex": "M",
+      "birthYear": 1935,
+      "parentHints": {
+        "sire": "Sickle",
+        "dam": "Blue Grass"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Native_Dancer"
+      ],
+      "note": "Wikipedia pedigree/identity candidate; unknown birth year retained; upstream rights and identity review pending.",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "id": "review-b2-black-polly",
+      "name": "ブラックポリー",
+      "english": "Black Polly",
+      "sex": "F",
+      "birthYear": 1936,
+      "parentHints": {
+        "sire": "Polymelian",
+        "dam": "Black Queen"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Native_Dancer"
+      ],
+      "note": "Wikipedia pedigree/identity candidate; unknown birth year retained; upstream rights and identity review pending.",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "id": "review-b2-discovery",
+      "name": "ディスカバリー（1931年）",
+      "english": "Discovery",
+      "sex": "M",
+      "birthYear": 1931,
+      "parentHints": {
+        "sire": "Display",
+        "dam": "Ariadne"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Native_Dancer"
+      ],
+      "note": "Wikipedia pedigree/identity candidate; unknown birth year retained; upstream rights and identity review pending.",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "id": "review-b2-miyako",
+      "name": "ミヤコ（1935年）",
+      "english": "Miyako",
+      "sex": "F",
+      "birthYear": 1935,
+      "parentHints": {
+        "sire": "John P. Grier",
+        "dam": "La Chica"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Native_Dancer"
+      ],
+      "note": "Wikipedia pedigree/identity candidate; unknown birth year retained; upstream rights and identity review pending.",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "id": "review-b2-nogara",
+      "name": "ノガラ",
+      "english": "Nogara",
+      "sex": "F",
+      "birthYear": 1928,
+      "parentHints": {
+        "sire": "Havresac II",
+        "dam": "Catnip"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Nearco"
+      ],
+      "note": "Wikipedia pedigree/identity candidate; unknown birth year retained; upstream rights and identity review pending.",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "id": "review-b2-havresac-ii",
+      "name": "アヴルサックII",
+      "english": "Havresac II",
+      "sex": "M",
+      "birthYear": 1915,
+      "parentHints": {
+        "sire": "Rabelais",
+        "dam": "Hors Concours"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Nearco"
+      ],
+      "note": "Wikipedia pedigree/identity candidate; unknown birth year retained; upstream rights and identity review pending.",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "id": "review-b2-catnip",
+      "name": "キャットニップ",
+      "english": "Catnip",
+      "sex": "F",
+      "birthYear": 1910,
+      "parentHints": {
+        "sire": "Spearmint",
+        "dam": "Sibola"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Nearco"
+      ],
+      "note": "Wikipedia pedigree/identity candidate; unknown birth year retained; upstream rights and identity review pending.",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "id": "review-b2-queens-hussar",
+      "name": "クイーンズフザー",
+      "english": "Queen's Hussar",
+      "sex": "M",
+      "birthYear": 1960,
+      "parentHints": {
+        "sire": "March Past",
+        "dam": "Jojo"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Highclere_(horse)"
+      ],
+      "note": "Wikipedia pedigree/identity candidate; unknown birth year retained; upstream rights and identity review pending.",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "id": "review-b2-highlight",
+      "name": "ハイライト（1958年）",
+      "english": "Highlight",
+      "sex": "F",
+      "birthYear": 1958,
+      "parentHints": {
+        "sire": "Borealis",
+        "dam": "Hypericum"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Highclere_(horse)"
+      ],
+      "note": "Wikipedia pedigree/identity candidate; unknown birth year retained; upstream rights and identity review pending.",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "id": "review-b2-march-past",
+      "name": "マーチパスト",
+      "english": "March Past",
+      "sex": "M",
+      "birthYear": 1950,
+      "parentHints": {
+        "sire": "Petition",
+        "dam": "Marcelette"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Highclere_(horse)"
+      ],
+      "note": "Wikipedia pedigree/identity candidate; unknown birth year retained; upstream rights and identity review pending.",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "id": "review-b2-jojo",
+      "name": "ジョジョ（1950年）",
+      "english": "Jojo",
+      "sex": "F",
+      "birthYear": 1950,
+      "parentHints": {
+        "sire": "Vilmorin",
+        "dam": "Fairy Jane"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Highclere_(horse)"
+      ],
+      "note": "Wikipedia pedigree/identity candidate; unknown birth year retained; upstream rights and identity review pending.",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "id": "review-b2-borealis",
+      "name": "ボレアリス（1941年）",
+      "english": "Borealis",
+      "sex": "M",
+      "birthYear": 1941,
+      "parentHints": {
+        "sire": "Brumeux",
+        "dam": "Aurora"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Highclere_(horse)"
+      ],
+      "note": "Wikipedia pedigree/identity candidate; unknown birth year retained; upstream rights and identity review pending.",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "id": "review-b2-hypericum",
+      "name": "ハイペリカム",
+      "english": "Hypericum",
+      "sex": "F",
+      "birthYear": 1943,
+      "parentHints": {
+        "sire": "Hyperion",
+        "dam": "Feola"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Highclere_(horse)"
+      ],
+      "note": "Wikipedia pedigree/identity candidate; unknown birth year retained; upstream rights and identity review pending.",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "id": "review-b2-flaming-page",
+      "name": "フレイミングページ",
+      "english": "Flaming Page",
+      "sex": "F",
+      "birthYear": 1959,
+      "parentHints": {
+        "sire": "Bull Page",
+        "dam": "Flaring Top"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Nijinsky_(horse)"
+      ],
+      "note": "Wikipedia pedigree/identity candidate; unknown birth year retained; upstream rights and identity review pending.",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "id": "review-b2-flaring-top",
+      "name": "フレアリングトップ",
+      "english": "Flaring Top",
+      "sex": "F",
+      "birthYear": 1947,
+      "parentHints": {
+        "sire": "Menow",
+        "dam": "Flaming Top"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Nijinsky_(horse)"
+      ],
+      "note": "Wikipedia pedigree/identity candidate; unknown birth year retained; upstream rights and identity review pending.",
+      "checkedOn": "2026-12-06"
     }
   ],
   "links": [
@@ -706,6 +1138,237 @@
       "side": "dam",
       "parent": "review-bolero-rose-1958",
       "source": "https://en.wikipedia.org/wiki/Terlingua_(horse)"
+    },
+    {
+      "child": "manual-northern-taste-1971",
+      "side": "dam",
+      "parent": "review-b2-lady-victoria",
+      "source": "https://en.wikipedia.org/wiki/Northern_Taste",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "child": "review-b2-lady-victoria",
+      "side": "sire",
+      "parent": "review-b2-victoria-park",
+      "source": "https://en.wikipedia.org/wiki/Northern_Taste",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "child": "review-b2-lady-victoria",
+      "side": "dam",
+      "parent": "review-lady-angela-1944",
+      "source": "https://en.wikipedia.org/wiki/Northern_Taste",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "child": "manual-alzao-1980",
+      "side": "dam",
+      "parent": "review-b2-lady-rebecca",
+      "source": "https://en.wikipedia.org/wiki/Alzao",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "child": "review-b2-lady-rebecca",
+      "side": "sire",
+      "parent": "review-b2-sir-ivor",
+      "source": "https://en.wikipedia.org/wiki/Alzao",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "child": "review-b2-lady-rebecca",
+      "side": "dam",
+      "parent": "review-b2-pocahontas-1955",
+      "source": "https://en.wikipedia.org/wiki/Alzao",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "child": "manual-lyphard-1969",
+      "side": "dam",
+      "parent": "review-b2-goofed",
+      "source": "https://en.wikipedia.org/wiki/Alzao",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "child": "review-b2-goofed",
+      "side": "sire",
+      "parent": "wikidata-Q5178255",
+      "source": "https://en.wikipedia.org/wiki/Alzao",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "child": "review-b2-goofed",
+      "side": "dam",
+      "parent": "review-b2-barra",
+      "source": "https://en.wikipedia.org/wiki/Alzao",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "child": "manual-almahmoud-1947",
+      "side": "dam",
+      "parent": "review-b2-arbitrator",
+      "source": "https://en.wikipedia.org/wiki/Almahmoud",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "child": "review-b2-arbitrator",
+      "side": "sire",
+      "parent": "review-b2-peace-chance",
+      "source": "https://en.wikipedia.org/wiki/Almahmoud",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "child": "review-b2-arbitrator",
+      "side": "dam",
+      "parent": "review-b2-mother-goose",
+      "source": "https://en.wikipedia.org/wiki/Almahmoud",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "child": "manual-native-dancer-1950",
+      "side": "sire",
+      "parent": "review-b2-polynesian",
+      "source": "https://en.wikipedia.org/wiki/Native_Dancer",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "child": "manual-native-dancer-1950",
+      "side": "dam",
+      "parent": "review-b2-geisha",
+      "source": "https://en.wikipedia.org/wiki/Native_Dancer",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "child": "review-b2-polynesian",
+      "side": "sire",
+      "parent": "review-b2-unbreakable",
+      "source": "https://en.wikipedia.org/wiki/Native_Dancer",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "child": "review-b2-polynesian",
+      "side": "dam",
+      "parent": "review-b2-black-polly",
+      "source": "https://en.wikipedia.org/wiki/Native_Dancer",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "child": "review-b2-unbreakable",
+      "side": "sire",
+      "parent": "manual-sickle-1924",
+      "source": "https://en.wikipedia.org/wiki/Native_Dancer",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "child": "review-b2-geisha",
+      "side": "sire",
+      "parent": "review-b2-discovery",
+      "source": "https://en.wikipedia.org/wiki/Native_Dancer",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "child": "review-b2-geisha",
+      "side": "dam",
+      "parent": "review-b2-miyako",
+      "source": "https://en.wikipedia.org/wiki/Native_Dancer",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "child": "manual-nearco-1935",
+      "side": "dam",
+      "parent": "review-b2-nogara",
+      "source": "https://en.wikipedia.org/wiki/Nearco",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "child": "review-b2-nogara",
+      "side": "sire",
+      "parent": "review-b2-havresac-ii",
+      "source": "https://en.wikipedia.org/wiki/Nearco",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "child": "review-b2-nogara",
+      "side": "dam",
+      "parent": "review-b2-catnip",
+      "source": "https://en.wikipedia.org/wiki/Nearco",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "child": "manual-highclere-1971",
+      "side": "sire",
+      "parent": "review-b2-queens-hussar",
+      "source": "https://en.wikipedia.org/wiki/Highclere_(horse)",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "child": "manual-highclere-1971",
+      "side": "dam",
+      "parent": "review-b2-highlight",
+      "source": "https://en.wikipedia.org/wiki/Highclere_(horse)",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "child": "review-b2-queens-hussar",
+      "side": "sire",
+      "parent": "review-b2-march-past",
+      "source": "https://en.wikipedia.org/wiki/Highclere_(horse)",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "child": "review-b2-queens-hussar",
+      "side": "dam",
+      "parent": "review-b2-jojo",
+      "source": "https://en.wikipedia.org/wiki/Highclere_(horse)",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "child": "review-b2-highlight",
+      "side": "sire",
+      "parent": "review-b2-borealis",
+      "source": "https://en.wikipedia.org/wiki/Highclere_(horse)",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "child": "review-b2-highlight",
+      "side": "dam",
+      "parent": "review-b2-hypericum",
+      "source": "https://en.wikipedia.org/wiki/Highclere_(horse)",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "child": "review-b2-hypericum",
+      "side": "sire",
+      "parent": "manual-hyperion-1930",
+      "source": "https://en.wikipedia.org/wiki/Highclere_(horse)",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "child": "manual-nijinsky-1967",
+      "side": "dam",
+      "parent": "review-b2-flaming-page",
+      "source": "https://en.wikipedia.org/wiki/Nijinsky_(horse)",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "child": "review-b2-flaming-page",
+      "side": "sire",
+      "parent": "wikidata-Q4996596",
+      "source": "https://en.wikipedia.org/wiki/Nijinsky_(horse)",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "child": "review-b2-flaming-page",
+      "side": "dam",
+      "parent": "review-b2-flaring-top",
+      "source": "https://en.wikipedia.org/wiki/Nijinsky_(horse)",
+      "checkedOn": "2026-12-06"
+    },
+    {
+      "child": "review-miss-disco-1944",
+      "side": "sire",
+      "parent": "review-b2-discovery",
+      "source": "https://en.wikipedia.org/wiki/Native_Dancer",
+      "checkedOn": "2026-12-06"
     }
   ],
   "limitations": [
@@ -713,6 +1376,7 @@
     "No direct JBIS data retrieved. Do not infer independent provenance of every Wikipedia assertion.",
     "Unconfirmed parents and birth years remain unknown. Existing target identities are still draft records.",
     "Princess Olivia links for Tosen Ra and Spielberg remain deferred because the retrieved Wikipedia article directly cites JBIS; seek independent evidence.",
-    "Sunday Silence pedigree is cited to Classic Winner: Sunday Silence (Chef-de-race), not its unrelated JBIS references; the Wishing Well article's JBIS-linked pedigree was excluded. Source-level review is provisional."
+    "Sunday Silence pedigree is cited to Classic Winner: Sunday Silence (Chef-de-race), not its unrelated JBIS references; the Wishing Well article's JBIS-linked pedigree was excluded. Source-level review is provisional.",
+    "2026-12-06 batch 2: Wikipedia pedigree candidates only. No direct JBIS retrieval. Exact revision and upstream rights not independently established; do not publish."
   ]
 }
