@@ -97,7 +97,7 @@ try{
  const registry={schemaVersion:1,status:"review_only_not_for_publication",publicationApproved:false,horses:[["review-s","検証父", "M"],["review-d","検証母","F"]].map(([id,name,sex])=>({id,name,sex,birthYear:2000,parents:{sire:null,dam:null},provenance:"manual_unverified",publicationApproved:false}))};
  const raw=JSON.stringify(registry),upload=async(payload=raw)=>{await page.locator("#reviewFile").setInputFiles({name:"review.json",mimeType:"application/json",buffer:Buffer.from(payload)});await page.waitForFunction(()=>document.querySelector("#reviewStatus").textContent.includes("端末内専用セーブ"));};
  await page.goto(base);await page.waitForFunction(()=>document.querySelector("#assetStatus").textContent.includes("5/5 原画一致"));
- await page.locator("#setup details:first-of-type summary").click();await upload();
+ if(!await page.locator("#reviewFile").isVisible())await page.locator("#setup details:first-of-type summary").click();await upload();
  check(await page.locator("#sire").inputValue()==="review-s"&&await page.locator("#dam").inputValue()==="review-d","review normal game parent selection");
  await page.locator("#random").click();await page.locator("#recommend").click();
  await page.locator("#name").fill("レビュー初代");await page.locator("#run").click();await page.locator("#skip").click();
@@ -111,10 +111,10 @@ try{
  await page.locator("#back").click();await page.locator(reviewParent.sex==="M"?"#sire":"#dam").selectOption(reviewParent.id);
  await page.locator("#name").fill("レビュー二代目");await page.locator("#run").click();await page.locator("#skip").click();
  check(await page.locator("#error").textContent()==="","review second-generation saved");
- await page.reload();await page.locator("#setup details:first-of-type summary").click();await upload();
+ await page.reload();if(!await page.locator("#reviewFile").isVisible())await page.locator("#setup details:first-of-type summary").click();await upload();
  await page.locator("#collectionTop").click();check((await page.locator("#collectionStats").textContent()).includes("生産 2頭"),"review reload restores two generations");
  check(await page.locator("#exportSave").isDisabled()&&await page.locator("#importSave").isDisabled(),"review backup isolation");
- await page.locator("#collectionClose").click();await page.locator("#reviewExit").click();
+ await page.locator("#collectionClose").click();if(!await page.locator("#reviewExit").isVisible())await page.locator("#setup details:first-of-type summary").click();await page.locator("#reviewExit").click();
  check(await page.locator("#sire").inputValue()==="demo-s1","review exit restores demo selection");
  check(await page.evaluate(k=>localStorage.getItem(k)===null,SAVE_KEY),"review never writes demo save");
  await page.locator("#setup-audioReset").evaluate(el=>el.click());await page.locator("#setup-sfxVolume").evaluate(el=>{el.value=37;el.dispatchEvent(new Event("input"));});await page.reload();check(await page.locator("#setup-sfxVolume").inputValue()==="37"&&await page.locator("#sfxVolume").inputValue()==="37","audio preference restored and synchronized");
