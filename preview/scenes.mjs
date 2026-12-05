@@ -1,6 +1,7 @@
 import {horseAppearance} from "./horse-appearance.mjs";
 import {stickerImage,numberBadge} from "./stickers.mjs";
 import {raceLayers,celebrationDecoration} from "./cinema.mjs";
+import {eventDecoration} from "./event-themes.mjs";
 // Only the approved raster illustrations may depict horses. All other vector art is decoration.
 const gate='<g fill="none" stroke="currentColor" stroke-width="3"><path d="M8 38H152V106H8Z"/>'+[0,1,2,3,4,5].map(i=>'<path d="M'+(8+i*28.8)+' 38V106"/>').join("")+'<path d="M8 58H152M8 80H152"/></g>';
 const globe='<g fill="none" stroke="currentColor" stroke-width="3"><circle cx="80" cy="66" r="52"/><ellipse cx="80" cy="66" rx="24" ry="52"/><path d="M28 66H132M39 35H121M39 97H121"/></g>';
@@ -21,17 +22,17 @@ function draw(p,x,y,w,h,available){
  return img||'<g class="missing-horse"><rect x="'+(x+2)+'" y="'+(y+2)+'" width="'+(w-4)+'" height="'+(h-4)+'" rx="9" fill="#26372e" stroke="#bcad8e" stroke-dasharray="4 3"/><text x="'+(x+w/2)+'" y="'+(y+h/2)+'" fill="#f2ead9" font-size="12" text-anchor="middle">素材未導入</text></g>';
 }
 export function horsePortrait(profile,available){return wrap(174,128,draw(profile,0,0,174,128,available));}
-export function sceneMarkup(art,{surface="turf",appearance=0,available,number,sireAppearance=0,damAppearance=1,profile,sireProfile,damProfile}={}){
+export function sceneMarkup(art,{surface="turf",appearance=0,available,number,sireAppearance=0,damAppearance=1,profile,sireProfile,damProfile,race=null}={}){
  const p=profile??{original:appearance},other={original:(index(p)+1)%5},third={original:(index(p)+2)%5};
  const d=(p,x,y,w,h)=>draw(p,x,y,w,h,available);
  if(["gate","gallop","stretch","portrait","finish"].includes(art)){
  const body=art==="gate"?'<g transform="translate(90 47) scale(3 .95)">'+gate+'</g>'+d(other,70,65,150,130)+d(p,245,58,150,140)+d(third,420,65,150,130):art==="finish"?'<path d="M485 15V205" stroke="#eae7dc" stroke-width="7"/>'+d(p,230,30,220,175):art==="portrait"?d(p,192,5,256,200):'<g class="runner-far">'+d(other,16,70,165,132)+'</g><g class="runner-main">'+d(p,210,30,220,174)+'</g><g class="runner-far">'+d(third,446,70,165,132)+'</g>';
  const layer=raceLayers(surface,art);
- return wrap(640,216,wideDefs+track(surface)+layer.behind+body+layer.front+numberBadge(number,280,4)+'<path d="M0 211H640" stroke="#d4b472" stroke-width="5"/>');
+ return wrap(640,216,wideDefs+track(surface)+eventDecoration(race,640,216)+layer.behind+body+layer.front+numberBadge(number,280,4)+'<path d="M0 211H640" stroke="#d4b472" stroke-width="5"/>');
  }
  if(art==="photo")return wrap(320,160,'<path d="M160 4V156" stroke="#f3f1e5" stroke-width="2" stroke-dasharray="4 3"/>'+d(p,2,20,154,135)+d(other,164,20,154,135)+numberBadge(number,40,0));
  if(art==="pedigree")return wrap(320,132,d(sireProfile??{original:sireAppearance},0,0,155,132)+d(damProfile??{original:damAppearance},165,0,155,132));
- if(art==="crest")return wrap(174,128,d(p,0,0,174,128));
- if(Object.hasOwn(decorations,art))return wrap(320,160,celebrationDecoration(art)+'<g transform="translate(0 16) scale(.95)">'+decorations[art]+'</g>'+d(p,146,0,170,160));
+ if(art==="crest")return wrap(174,128,eventDecoration(race,174,128)+d(p,12,5,150,118));
+ if(Object.hasOwn(decorations,art))return wrap(320,160,eventDecoration(race,320,160)+celebrationDecoration(art)+'<g transform="translate(0 16) scale(.95)">'+decorations[art]+'</g>'+d(p,146,0,170,160));
  return "";
 }
