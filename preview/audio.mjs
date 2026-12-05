@@ -2,6 +2,8 @@ import {eventMotif} from "./event-audio.mjs";
 // Original procedural score and sound design, no external recordings or samples.
 // All scheduled sound is owned by this mixer, and can be cancelled on skip/pause.
 export const MOTIFS=Object.freeze({
+ birth:[[0,523.25,.35,"sine"],[.2,659.25,.42,"sine"],[.42,783.99,.65,"triangle"]],
+ "birth-rare":[[0,261.63,.65,"triangle"],[.3,392,.55,"triangle"],[.6,523.25,.8,"triangle"],[.6,659.25,.8,"sine"],[.6,783.99,.8,"sine"]],
  intro:[[0,98,.7,"sine"],[.17,196,.55,"triangle"],[.4,293.66,.7,"triangle"]],
  bloodline:[[0,261.63,.8,"sine"],[.22,329.63,.75,"triangle"],[.44,392,.8,"triangle"],[.66,523.25,.8,"sine"]],
  start:[[0,110,.13,"triangle"],[.12,165,.16,"triangle"],[.25,440,.25,"triangle"],[.42,659.25,.55,"triangle"]],
