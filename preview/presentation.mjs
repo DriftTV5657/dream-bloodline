@@ -18,7 +18,7 @@ export function racePresentation(r,{enabled=true,speed=1,mode="impact",sire="",d
  f.push(frame("RACE ON","レーススタート",horse||"各馬スタート","racing",1900,"gallop","gallop"));
  if(mode!=="standard"&&top)f.push(frame("FOCUS","勝負の舞台へ",horse||label,"focus",1500,"focus","portrait"));
  f.push(frame("FINAL STRETCH","最後の直線", "夢のゴールへ――","stretch",2100,"stretch","stretch"));
- if(mode!=="standard"&&top)f.push(frame("FINISH","ゴールの瞬間","着順発表へ","heartbeat",1250,"heartbeat","finish"));
+ if(mode!=="standard"&&top)f.push(frame("FINISH","ゴールの瞬間","スローモーション演出｜着順発表へ","heartbeat slow-finish",1900,"heartbeat","finish"));
  f.push(frame("RESULT","結果発表",mode==="standard"?"着順を発表します":"PUSHで着順を表示（自動でも進行）","reveal-ready",1750,"push","crest",{push:mode!=="standard"}));
  return f;
 }
