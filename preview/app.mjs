@@ -1,3 +1,4 @@
+import {raceNarration,milestoneNarration} from "./narration.mjs";
 import {FIXTURES,SPEEDS,ROUTE_LABELS,isMajor,raceLabel,createRun,chooseRunRoute,timeline,resultText} from "./model.mjs";
 import {SAVE_KEY,ACHIEVEMENTS,emptySave,decodeSave,encodeSave,mergeSaves,saveRun,parentPool,pedigreeLookup,favorite,breedRegister,setTitle,unlocked,collectionView} from "./save.mjs";
 import {leading,LEADING_METRICS,bestWins} from "./leading.mjs";
@@ -57,11 +58,11 @@ function fill(sex){const id=sex==="M"?"sire":"dam",q=$(id+"Search").value.toLowe
 function parents(){return [parentPool(saved).find(h=>h.id===$("sire").value),parentPool(saved).find(h=>h.id===$("dam").value)];}
 function shuffle(recommended){const pairs=parentPool(saved).filter(h=>h.sex==="M").flatMap(s=>parentPool(saved).filter(h=>h.sex==="F").map(d=>[s,d]));const eligible=recommended?pairs.filter(([s,d])=>Math.abs(s.optimalDistance-d.optimalDistance)<=500&&Math.max(Math.min(s.traits.turf,d.traits.turf),Math.min(s.traits.dirt,d.traits.dirt))>=70):pairs;const [s,d]=rand(eligible.length?eligible:pairs);$("sireSearch").value=$("damSearch").value="";fill("M");fill("F");$("sire").value=s.id;$("dam").value=d.id;refreshPairPortraits();}
 function initAudio(){try{const C=window.AudioContext||window.webkitAudioContext;if(C){context??=new C();mixer??=createMixer(context);context.resume().catch(()=>{});}}catch{}}
-function cue(kind){if(!$("sfxOn").checked||speed===8){mixer?.stop("sfx");return;}mixer?.cue(kind,{volume:Number($("sfxVolume").value)/100,speed});}
+function cue(kind){if(!$("sfxOn").checked||speed===8){mixer?.stop("sfx");return;}mixer?.cue(kind,{volume:Number($("sfxVolume").value)/100,speed,race:activeRace});}
 function chime(win){cue(win?"win":"close");}
 function bgm(){clearInterval(bgmTimer);mixer?.stop("bgm");if(paused||waiting||silentScene||speed===8||$("live").hidden||!$("bgmOn").checked)return;bgmTimer=setInterval(()=>{mixer?.beat(bgmIndex++,{volume:Number($("bgmVolume").value)/100,intense:!!pending});},460);}
 function cancelVoice(){try{window.speechSynthesis?.cancel();}catch{}}
-function speak(message){if(!$("voiceOn").checked||speed>=8||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;try{cancelVoice();const u=new SpeechSynthesisUtterance(message);u.lang="ja-JP";u.rate=Math.min(2,1+speed*.12);u.volume=Number($("voiceVolume").value)/100;window.speechSynthesis.speak(u);}catch{}}
+function speak(message){if(!message)return;if(!$("voiceOn").checked||speed>=8||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;try{cancelVoice();const u=new SpeechSynthesisUtterance(message);u.lang="ja-JP";u.rate=Math.min(2,1+speed*.12);u.volume=Number($("voiceVolume").value)/100;window.speechSynthesis.speak(u);}catch{}}
 function stop(){clearTimeout(timer);timer=null;clearInterval(bgmTimer);mixer?.stop();cancelVoice();}
 function fail(e){stop();text("error",String(e?.message??e));$("setup").hidden=false;$("live").hidden=$("result").hidden=true;}
 function syncMotion(){const el=$("stage");el.className=el.className.replace(/\bmotion-(?:x[1248]|paused)\b/g,"").replace(/\s+/g," ").trim()+" "+motionClasses(speed,paused);}
@@ -79,19 +80,18 @@ function showRace(r){
  else if(fx&&speed<8&&mode!=="simple"&&isMajor(r)&&r.finish===2&&Number.isFinite(r.marginSeconds)&&r.marginSeconds>=.01&&r.marginSeconds<=.05){stage("CLOSE FINISH","僅差の2着",detail+"｜勝ち馬との差 "+r.marginSeconds.toFixed(2)+"秒","major heartbeat","finish");}
  else stage(r.grade,raceLabel(r),detail,fx&&isMajor(r)&&speed<8&&mode!=="simple"?"major":"");
  append(r.age+"歳 "+r.month+"月 "+raceLabel(r)+" "+r.finish+"着");
- if(isMajor(r)&&speed<8){if(!victory&&fx&&mode!=="simple")chime(r.finish===1);else if(!victory)mixer?.stop("sfx");speak(raceLabel(r)+"、"+run.foal.name+"、"+(r.finish===1?"優勝！":r.finish+"着"));}
+ if(isMajor(r)&&speed<8){if(!victory&&fx&&mode!=="simple")chime(r.finish===1);else if(!victory)mixer?.stop("sfx");speak(raceNarration(r,"result",{horse:run.foal.name,mode,speed,enabled:fx}));}
  schedule(resultDelay(r,speed,fx,mode));
 }
 function advancePresentation(){
  if(!pending)return;
  if(!fx||speed===8||$("presentationMode").value==="simple"||!frames.length){showRace(pending);return;}
  const f=frames.shift();const quiet=["silence","heartbeat"].includes(f.cue);if(quiet!==silentScene){silentScene=quiet;bgm();}stage(f.tag,f.title,f.detail,f.cls,f.art);$("push").hidden=!f.push;cue(f.cue);
- if(f.cue==="start")speak(raceLabel(pending)+"、スタートしました。");
- if(f.cue==="stretch")speak("最後の直線、ゴールへ。");
+ if(["intro","start","stretch"].includes(f.cue))speak(raceNarration(pending,f.cue,{horse:run.foal.name,mode:$("presentationMode").value||"impact",speed,enabled:fx}));
  if(silentScene)cancelVoice();
  schedule(f.ms);
 }
-function step(){if(paused||waiting)return;if(pending){advancePresentation();return;}if(celebrations.length){if(!fx||speed===8||$("presentationMode").value==="simple"){celebrations=[];}else{const f=celebrations.shift();stage(f.tag,f.title,f.detail,f.cls,f.art);cue(f.cue);schedule(f.ms);return;}}const item=items[cursor++];if(!item){finish();return;}text("progress",Math.min(cursor,items.length)+" / "+items.length);
+function step(){if(paused||waiting)return;if(pending){advancePresentation();return;}if(celebrations.length){if(!fx||speed===8||$("presentationMode").value==="simple"){celebrations=[];}else{const f=celebrations.shift();stage(f.tag,f.title,f.detail,f.cls,f.art);cue(f.cue);speak(milestoneNarration(f,run.foal.name,{mode:$("presentationMode").value||"impact",speed,enabled:fx}));schedule(f.ms);return;}}const item=items[cursor++];if(!item){finish();return;}text("progress",Math.min(cursor,items.length)+" / "+items.length);
  if(item.kind==="route"){if(manual&&!chosen){waiting=true;stop();$("routePanel").hidden=false;selectOptions("route",Object.entries(ROUTE_LABELS).filter(([key])=>key!=="filly"||run.foal.sex==="F"),run.career.routeDecision?.route??"auto");const past=run.career.history.filter(r=>r.age===2);text("routeInfo","2歳戦績 "+past.length+"戦"+past.filter(r=>r.finish===1).length+"勝。今後の目標を選択してください。");stage("陣営会議","今後の路線","2歳時の戦績をもとに方針を決定");return;}schedule(100);return;}
  if(item.kind==="event"){append(eventText(item));stage("競走生活",eventText(item),"");schedule(450);return;}
  activeRace=item;activeSurface=item.surface;activeNumber=item.gate;frames=racePresentation(item,{enabled:fx,speed,mode:$("presentationMode").value||"impact",sire:run.sire.name,dam:run.dam.name,horse:run.foal.name});if(frames.length){const photo=photoFrame(item);if(photo){frames.splice(frames.length-1,0,photo);}pending=item;advancePresentation();return;}showRace(item);
@@ -104,9 +104,9 @@ $("routeConfirm").onclick=()=>{try{run=chooseRunRoute(run,$("route").value);item
 $("push").onclick=()=>{if(pending&&!$("push").hidden&&!paused&&!waiting){clearTimeout(timer);showRace(pending);}};
 $("pause").onclick=()=>{if(waiting)return;paused=!paused;syncMotion();text("pause",paused?"再開":"一時停止");if(paused)stop();else{bgm();schedule(100);}};
 $("speed").onclick=()=>{speed=SPEEDS[(SPEEDS.indexOf(speed)+1)%SPEEDS.length];syncMotion();text("speed","速度 ×"+speed);mixer?.stop("sfx");bgm();if(speed===8)cancelVoice();if(!paused&&!waiting)schedule(100);};
-$("fx").onclick=()=>{fx=!fx;text("fx","演出 "+(fx?"ON":"OFF"));if(!fx&&pending&&!paused&&!waiting){clearTimeout(timer);showRace(pending);}};
+$("fx").onclick=()=>{fx=!fx;if(!fx){mixer?.stop("sfx");cancelVoice();}text("fx","演出 "+(fx?"ON":"OFF"));if(!fx&&pending&&!paused&&!waiting){clearTimeout(timer);showRace(pending);}};
 $("skip").onclick=()=>{if(manual&&!chosen&&items.some(e=>e.kind==="route")){clearTimeout(timer);pending=null;frames=[];celebrations=[];silentScene=false;mixer?.stop();$("push").hidden=true;cursor=items.findIndex(e=>e.kind==="route");paused=waiting=false;text("pause","一時停止");step();}else finish();};
-$("presentationMode").onchange=()=>{if($("presentationMode").value==="simple"&&pending&&!paused&&!waiting){clearTimeout(timer);showRace(pending);}};
+$("presentationMode").onchange=()=>{if($("presentationMode").value==="simple"){mixer?.stop("sfx");cancelVoice();if(pending&&!paused&&!waiting){clearTimeout(timer);showRace(pending);}}};
 $("bgmOn").onchange=()=>{initAudio();bgm();};$("sfxOn").onchange=()=>{if(!$("sfxOn").checked)mixer?.stop("sfx");};$("sfxVolume").oninput=()=>mixer?.stop("sfx");$("bgmVolume").oninput=()=>mixer?.stop("bgm");$("voiceOn").onchange=()=>{if(!$("voiceOn").checked)cancelVoice();};
 $("replay").onclick=()=>start(run,false);
 $("retry").onclick=()=>{stop();$("result").hidden=true;$("setup").hidden=false;$("name").focus();};
