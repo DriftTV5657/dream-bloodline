@@ -100,6 +100,102 @@ export const COAT_CANDIDATES=Object.freeze({
   "wikidata-Q139923379": [
     "鹿毛",
     "https://en.wikipedia.org/wiki/Going_to_Sky"
+  ],
+  "manual-symboli-rudolf-1981": [
+    "鹿毛",
+    "https://en.wikipedia.org/wiki/Symboli_Rudolf"
+  ],
+  "manual-special-week-1995": [
+    "黒鹿毛",
+    "https://en.wikipedia.org/wiki/Special_Week"
+  ],
+  "manual-agnes-tachyon-1998": [
+    "栗毛",
+    "https://en.wikipedia.org/wiki/Agnes_Tachyon"
+  ],
+  "manual-satono-diamond-2013": [
+    "鹿毛",
+    "https://en.wikipedia.org/wiki/Satono_Diamond"
+  ],
+  "manual-maurice-2011": [
+    "鹿毛",
+    "https://en.wikipedia.org/wiki/Maurice_(horse)"
+  ],
+  "manual-daiwa-major-2001": [
+    "栗毛",
+    "https://en.wikipedia.org/wiki/Daiwa_Major"
+  ],
+  "manual-epiphaneia-2010": [
+    "鹿毛",
+    "https://en.wikipedia.org/wiki/Epiphaneia_(horse)"
+  ],
+  "manual-hearts-cry-2001": [
+    "鹿毛",
+    "https://en.wikipedia.org/wiki/Heart%27s_Cry_(horse)"
+  ],
+  "manual-screen-hero-2004": [
+    "栗毛",
+    "https://en.wikipedia.org/wiki/Screen_Hero"
+  ],
+  "manual-king-kamehameha-2001": [
+    "鹿毛",
+    "https://en.wikipedia.org/wiki/King_Kamehameha_(horse)"
+  ],
+  "manual-lord-kanaloa-2008": [
+    "鹿毛",
+    "https://en.wikipedia.org/wiki/Lord_Kanaloa"
+  ],
+  "wikidata-Q123408155": [
+    "黒鹿毛",
+    "https://en.wikipedia.org/wiki/Ecoro_Duel"
+  ],
+  "manual-oguri-cap-1985": [
+    "芦毛",
+    "https://en.wikipedia.org/wiki/Oguri_Cap"
+  ],
+  "manual-tamamo-cross-1984": [
+    "芦毛",
+    "https://en.wikipedia.org/wiki/Tamamo_Cross"
+  ],
+  "manual-mejiro-ryan-1987": [
+    "鹿毛",
+    "https://en.wikipedia.org/wiki/Mejiro_Ryan"
+  ],
+  "manual-tm-opera-o-1996": [
+    "栗毛",
+    "https://en.wikipedia.org/wiki/T_M_Opera_O"
+  ],
+  "manual-grass-wonder-1995": [
+    "栗毛",
+    "https://en.wikipedia.org/wiki/Grass_Wonder"
+  ],
+  "manual-el-condor-pasa-1995": [
+    "黒鹿毛",
+    "https://en.wikipedia.org/wiki/El_Condor_Pasa_(horse)"
+  ],
+  "manual-seiun-sky-1995": [
+    "芦毛",
+    "https://en.wikipedia.org/wiki/Seiun_Sky"
+  ],
+  "manual-silence-suzuka-1994": [
+    "栗毛",
+    "https://en.wikipedia.org/wiki/Silence_Suzuka"
+  ],
+  "manual-air-groove-1993": [
+    "鹿毛",
+    "https://en.wikipedia.org/wiki/Air_Groove"
+  ],
+  "manual-buena-vista-2006": [
+    "黒鹿毛",
+    "https://en.wikipedia.org/wiki/Buena_Vista_(horse)"
+  ],
+  "manual-cesario-2002": [
+    "濃色系（Black）",
+    "https://en.wikipedia.org/wiki/Cesario_(horse)"
+  ],
+  "manual-loves-only-you-2016": [
+    "鹿毛",
+    "https://en.wikipedia.org/wiki/Loves_Only_You"
   ]
 });
 export function realCoat(fact){
@@ -108,6 +204,6 @@ export function realCoat(fact){
  const c=COAT_CANDIDATES[fact.id];return c?{coat:c[0],source:c[1],candidate:true}:null;
 }
 export function coatIllustration(coat){
- return ({"栗毛":0,"黒鹿毛":1,"芦毛":2,"鹿毛":3,"栃栗毛":0,"青鹿毛":1,"青毛":1,"濃色系（Brown）":1,"濃色系（Black/Brown）":1,"白毛":2})[coat]??null;
+ return ({"栗毛":0,"黒鹿毛":1,"芦毛":2,"鹿毛":3,"栃栗毛":0,"青鹿毛":1,"青毛":1,"濃色系（Brown）":1,"濃色系（Black/Brown）":1,"濃色系（Black）":1,"白毛":2})[coat]??null;
 }
 export function exactCoatIllustration(coat){return ["栗毛","黒鹿毛","芦毛","鹿毛"].includes(coat);}
