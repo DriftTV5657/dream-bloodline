@@ -138,3 +138,6 @@ main:has(#live:not([hidden])){max-width:1150px}
 @media(max-width:600px){#raceInfo{padding:5px 6px}#raceInfoGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}#raceInfoGrid>div{padding:2px 4px}#raceInfoGrid b{font-size:12px}#raceInfoGrid>div:nth-child(6) b,#raceInfoGrid>div:nth-child(7) b{font-size:15px}#raceInfo>small{font-size:9px}.stage.major{min-height:240px}.live-horse-profile{font-size:12px}}
 
 .coat-note{display:block;min-height:1.5em;font-size:12px;color:#52655a;text-align:center}.pair-compatibility{margin:12px 0;padding:14px;border:1px solid #b49555;border-radius:12px;background:linear-gradient(145deg,#fffdf4,#eef5e9)}.pair-compatibility h3,.pair-compatibility h4{margin:0 0 8px}.pair-score{background:#12372d;color:#fff1c8;padding:10px;border-radius:8px;font-weight:900;font-size:21px}.pair-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}.pair-metrics>div{padding:6px;background:#fffef9;border:1px solid #dce3d9;border-radius:6px;font-size:12px}.pair-metrics progress{display:block;width:100%;height:10px;accent-color:#447c5f}.pair-compatibility p{overflow-wrap:anywhere}@media(max-width:480px){.pair-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Keep the internal timeline counter out of the spectator UI. */
+#progress{display:none!important;}
