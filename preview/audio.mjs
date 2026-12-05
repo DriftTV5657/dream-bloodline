@@ -12,6 +12,9 @@ export const MOTIFS=Object.freeze({
  push:[[0,392,.2,"triangle"],[.22,523.25,.3,"triangle"]],
  win:[[0,392,.28,"triangle"],[.18,523.25,.3,"triangle"],[.36,659.25,.32,"triangle"],[.56,783.99,.7,"triangle"]],
  champion:[[0,261.63,.6,"triangle"],[0,130.81,.7,"sine"],[.25,392,.35,"triangle"],[.5,523.25,.35,"triangle"],[.75,659.25,.45,"triangle"],[1.08,783.99,.75,"triangle"],[1.08,523.25,.75,"sine"],[1.08,1046.5,.75,"sine"]],
+ confirmation:[[0,98,.32,"sine"],[.32,196,.3,"triangle"],[.65,392,.3,"triangle"],[.92,659.25,.65,"triangle"]],
+ logo:[[0,130.81,.5,"triangle"],[.18,261.63,.45,"triangle"],[.36,392,.45,"triangle"],[.72,523.25,.8,"triangle"],[.72,659.25,.8,"sine"],[.72,783.99,.8,"sine"]],
+ finale:[[0,261.63,.5,"triangle"],[.42,329.63,.5,"triangle"],[.84,392,.5,"triangle"],[1.26,523.25,.7,"triangle"],[1.8,659.25,1,"triangle"],[1.8,392,1,"sine"],[1.8,523.25,1,"sine"]],
  close:[[0,174.61,.5,"sine"],[.25,130.81,.6,"triangle"]]
 });
 const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,Number.isFinite(n)?n:0));
