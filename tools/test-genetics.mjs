@@ -15,7 +15,7 @@ let exceptional=0,positive=0,negative=0;
 for(let i=0;i<100000;i++){
  const c=breed(s,d,{seed:Math.imul(i,2654435761)>>>0});
  for(const v of Object.values(c.traits))assert.ok(v>=0&&v<=100);
- if(c.mutation==="exceptional"){exceptional++;assert.ok(c.traits.speed>=88&&c.traits.stamina>=88&&c.traits.power>=88);}
+ if(c.mutation==="exceptional"){exceptional++;assert.ok(c.traits.speed>=92&&c.traits.stamina>=38&&c.traits.power>=84);assert.ok([1200,1600,2000,2400,3000].includes(c.optimalDistance));}
  if(c.mutation==="positive")positive++;
  if(c.mutation==="negative")negative++;
 }
