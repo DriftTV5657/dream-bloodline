@@ -1,0 +1,63 @@
+name: Full development regression
+on:
+  push:
+    branches: [rebuild/race-eligibility]
+    paths:
+      - 'engine/**'
+      - 'preview/**'
+      - 'tools/**'
+      - '.github/workflows/full-regression.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    if: github.ref == 'refs/heads/rebuild/race-eligibility'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify original horse assets
+        run: node tools/verify-master-assets.mjs
+      - name: Run all native regression suites
+        shell: bash
+        run: |
+          mkdir -p qa-report
+          failed=0
+          passed=0
+          for file in tools/test-*.mjs; do
+            case "$file" in *browser.mjs) continue;; esac
+            echo "===== $file ====="
+            if node "$file" > "qa-report/$(basename "$file").log" 2>&1; then
+              passed=$((passed+1))
+              echo "PASS $file"
+            else
+              failed=$((failed+1))
+              echo "FAIL $file"
+              cat "qa-report/$(basename "$file").log"
+            fi
+          done
+          echo "Native regression: $passed passed, $failed failed"
+          test "$failed" -eq 0
+      - uses: actions/checkout@v4
+        if: always()
+        with:
+          ref: c3a1382f2e6126e1f50f6f1690b2eb70d727c22d
+          path: registry-review
+          persist-credentials: false
+      - name: Rebuild pinned review registry and audit source coverage
+        if: always()
+        run: |
+          (cd registry-review && node tools/build-unified-registry.mjs && node tools/build-corrected-review.mjs && node tools/build-ancestor-review.mjs)
+          node tools/audit-pinned-registry.mjs registry-review/review/generated/ancestor-expanded-candidate.json
+          node tools/test-registry-bridge.mjs registry-review/review/generated/ancestor-expanded-candidate.json
+      - name: Store development audit (not public approval)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: full-regression-review
+          path: qa-report/
+          retention-days: 7
