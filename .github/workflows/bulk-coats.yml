@@ -1,0 +1,43 @@
+name: Bulk horse coat research
+on:
+  push:
+    branches: [rebuild/spectator-ui]
+    paths:
+      - 'tools/collect-coats.mjs'
+      - '.github/workflows/bulk-coats.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/rebuild/spectator-ui'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/checkout@v4
+        with:
+          ref: c3a1382f2e6126e1f50f6f1690b2eb70d727c22d
+          path: registry-review
+          persist-credentials: false
+      - name: Rebuild pinned registry
+        working-directory: registry-review
+        run: |
+          node tools/build-unified-registry.mjs
+          node tools/build-corrected-review.mjs
+          node tools/build-ancestor-review.mjs
+      - name: Test extraction
+        run: node tools/collect-coats.mjs --self-test
+      - name: Collect full registry in batches
+        env:
+          COAT_MODULE_PATH: coat-output/coat-bulk.generated.mjs
+        run: node tools/collect-coats.mjs registry-review/review/generated/ancestor-expanded-candidate.json coat-output/coat-bulk.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bulk-coat-candidates
+          path: coat-output/
+          if-no-files-found: error
+          retention-days: 7
