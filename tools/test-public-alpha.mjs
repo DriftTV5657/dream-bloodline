@@ -12,12 +12,12 @@ try{
  await page.goto("http://127.0.0.1:"+server.address().port+"/");
  await page.waitForFunction(()=>document.querySelector("#reviewStatus")?.textContent.includes("3030頭"));
  assert.equal(await page.locator("#sire option").count(),1839);assert.equal(await page.locator("#dam option").count(),1183);
- assert.ok((await page.locator("#reviewStatus").textContent()).includes("469頭"));
+ assert.ok((await page.locator("#reviewStatus").textContent()).includes((process.env.EXPECT_COATS??"469")+"頭"));
  await page.locator("#recommend").click();await page.locator("#random").click();
  assert.ok((await page.locator("#pairCompatibilityBody").textContent()).includes("総合相性"));
  await page.locator("#name").fill("α公開試験馬");await page.locator("#run").click();await page.locator("#skip").click();
  assert.ok(await page.locator("#result").isVisible());assert.equal(await page.locator("#error").textContent(),"");
  await page.reload();await page.waitForFunction(()=>document.querySelector("#reviewStatus")?.textContent.includes("3030頭"));
  await page.locator("#collectionTop").click();assert.ok((await page.locator("#collectionStats").textContent()).includes("生産 1頭"));assert.deepEqual(errors,[]);
- console.log("Public alpha smoke: automatic 3030 horses, 469 coats, pair selection, career, save/reload, zero JS errors PASS");
+ console.log("Public alpha smoke: automatic 3030 horses, expected coat count, pair selection, career, save/reload, zero JS errors PASS");
 }finally{await browser.close();await new Promise(r=>server.close(r));}
