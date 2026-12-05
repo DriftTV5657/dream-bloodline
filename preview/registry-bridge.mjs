@@ -54,7 +54,23 @@ export function openReviewRegistry(raw){
  const founders=new Map(rows.map(h=>[h.id,{id:h.id,name:h.name,sex:h.sex,sireId:h.parents.sire,damId:h.parents.dam,...fictionalProfile(h.id)}]));
  const lookup=id=>{const h=founders.get(id);return h?structuredClone(h):null;};
  const facts=id=>{const h=byId.get(id);return h?structuredClone(h):null;};
- const search=(sex,query="")=>{const q=String(query).normalize("NFKC").toLowerCase().trim();return rows.filter(h=>h.sex===sex&&h.name.normalize("NFKC").toLowerCase().includes(q)).map(h=>({id:h.id,name:h.name,birthYear:h.birthYear,provenance:h.provenance}));};
+ const normalize=x=>String(x??"").normalize("NFKC").toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s・'’.-]/g,"");
+ const index=rows.map(h=>({row:{id:h.id,name:h.name,birthYear:h.birthYear,provenance:h.provenance,sex:h.sex},keys:[h.name,h.source?.english,h.labels?.ja,h.labels?.en].filter(x=>typeof x==="string").map(normalize)}));
+ const matches=(sex,query="",filter="all")=>{const q=normalize(query);return index.filter(x=>x.row.sex===sex&&(filter==="all"||x.row.provenance===filter)&&x.keys.some(k=>k.includes(q)));};
+ const search=(sex,query="")=>matches(sex,query).map(x=>({...x.row}));
+ const searchPage=(sex,{query="",filter="all",page=0,limit=50}={})=>{
+  if(!Number.isInteger(page)||page<0||!Number.isInteger(limit)||limit<1||limit>100)throw Error("検索ページが不正です");
+  const all=matches(sex,query,filter),last=Math.max(0,Math.ceil(all.length/limit)-1),current=Math.min(page,last);
+  return {rows:all.slice(current*limit,(current+1)*limit).map(x=>({...x.row})),total:all.length,page:current,pages:last+1,limit};
+ };
+ const pedigree=(sireId,damId)=>{
+  if(byId.get(sireId)?.sex!=="M"||byId.get(damId)?.sex!=="F")throw Error("父馬・母馬を選択してください");
+  const levels=Array.from({length:5},()=>[]);let ids=[sireId,damId];
+  for(let g=1;g<=5;g++){levels[g-1]=ids.map((id,i)=>{const h=byId.get(id);return {id:h?.id??null,name:h?.name??"不明",generation:g,position:i,side:i<ids.length/2?"sire":"dam",provenance:h?.provenance??null};});ids=ids.flatMap(id=>{const p=byId.get(id)?.parents;return [p?.sire??null,p?.dam??null];});}
+  const a=new Set(levels.flat().filter(x=>x.id&&x.side==="sire").map(x=>x.id)),b=new Set(levels.flat().filter(x=>x.id&&x.side==="dam").map(x=>x.id));
+  const common=[...a].filter(id=>b.has(id)),known=levels.flat().filter(x=>x.id).length;
+  return {levels,known,possible:62,complete:known===62,common};
+ };
  const pairing=(sireId,damId)=>{const sire=lookup(sireId),dam=lookup(damId);if(sire?.sex!=="M"||dam?.sex!=="F")throw Error("父馬・母馬を選択してください");const p=pedigreeCrosses(sireId,damId,lookup);return {sire,dam,crosses:p.crosses.map(c=>({...c,name:byId.get(c.id)?.name??c.id})),incomplete:p.incomplete,riskPercent:null};};
- return Object.freeze({count:rows.length,counts:Object.freeze(Object.fromEntries(["M","F","G"].map(s=>[s,rows.filter(h=>h.sex===s).length]))),status:raw.status,publicationApproved:false,profileVersion:PROFILE_VERSION,lookup,facts,search,pairing});
+ return Object.freeze({count:rows.length,counts:Object.freeze(Object.fromEntries(["M","F","G"].map(s=>[s,rows.filter(h=>h.sex===s).length]))),status:raw.status,publicationApproved:false,profileVersion:PROFILE_VERSION,lookup,facts,search,searchPage,pedigree,pairing});
 }
