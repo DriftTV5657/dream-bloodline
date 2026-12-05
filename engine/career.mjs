@@ -118,12 +118,16 @@ export function simulateCareer(foal,{seed=foal.seed,route="auto",allowLocal=true
  const jockeys=[{id:"fictional-a",skill:75},{id:"fictional-b",skill:65}];
  for(let week=0;week<416&&!h.retired;week++){
   const age=2+Math.floor(week/52),w=week%52,month=Math.min(12,Math.floor(w*12/52)+1);
+  if(age!==lastAge){
+   const endReason=careerRetirement(h,history,week-1,{preference:retirementPreference,injuries});
+   if(endReason){retirementWeek=week-1;h={...h,retired:true,retirementReason:endReason};break;}
+  }
   h={...h,age};
   if(age!==lastAge){annualStarts=0;lastAge=age;h={...h,priorityEntries:[]};}
   const local=h.registry==="NAR", limit=age===2?(h.growthType==="late"?2:h.growthType==="lateNormal"?3:4):local?10:h.hasG1Win?5:6;
   const rest=local?5:h.hasG1Win?9:7;
   retirementWeek=week;
-  const reason=careerRetirement(h,history,week,{preference:retirementPreference,injuries});
+  const reason=w===51?null:careerRetirement(h,history,week,{preference:retirementPreference,injuries});
   if(reason){h={...h,retired:true,retirementReason:reason};break;}
   if(age===2&&w===51&&!h.routeDecision){h=chooseRoute(h,route,{age:2,month:12});events.push({week,type:"route",decision:h.routeDecision});plan=null;}
   if(age===3&&h.registry==="JRA"&&!h.injured&&((w>=40&&!h.wins)||(w>=4&&route==="local"&&allowLocal))){
