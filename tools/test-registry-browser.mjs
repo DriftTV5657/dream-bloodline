@@ -4,7 +4,7 @@ import {readFile,mkdir} from "node:fs/promises";
 import {resolve,extname,sep} from "node:path";
 import assert from "node:assert/strict";
 const root=resolve(new URL("..",import.meta.url).pathname);
-const server=createServer(async(req,res)=>{try{const p=resolve(root,"."+decodeURIComponent(new URL(req.url,"http://localhost").pathname));if(!p.startsWith(root+sep))throw Error("invalid path");res.setHeader("Content-Type",({".html":"text/html; charset=utf-8",".mjs":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8"})[extname(p)]??"application/octet-stream");res.end(await readFile(p));}catch{res.statusCode=404;res.end("not found");}});
+const server=createServer(async(req,res)=>{try{const p=resolve(root,"."+decodeURIComponent(new URL(req.url,"http://localhost").pathname));if(!p.startsWith(root+sep))throw Error("invalid path");res.setHeader("Content-Type",({".html":"text/html; charset=utf-8",".mjs":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".webp":"image/webp"})[extname(p)]??"application/octet-stream");res.end(await readFile(p));}catch{res.statusCode=404;res.end("not found");}});
 await new Promise(r=>server.listen(0,"127.0.0.1",r));let browser,n=0;const check=(v,label)=>{assert.ok(v,label);n++;console.log("PASS "+label);};
 try{
  const file=resolve(process.argv[2]),bytes=await readFile(file),source=JSON.parse(bytes),firstM=source.horses.find(h=>h.sex==="M"),firstF=source.horses.find(h=>h.sex==="F");
@@ -29,6 +29,10 @@ try{
  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name+" no horizontal overflow");
  await page.locator("#pedigreePanel summary").click();check(await page.locator("#pedigreeBody td").count()===62,name+" 62 pedigree slots");check(await page.locator("#pedigreeBody td.unknown").count()>0,name+" unknown slots visible");await page.locator("#pedigreeBody button").first().click();check(await page.locator("#ancestorFacts h3").count()===1,name+" ancestor source details");check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name+" pedigree contained scroll");
  await page.screenshot({path:resolve(dir,name+"-registry.png"),fullPage:true,animations:"disabled"});
+ await page.locator("#registryBirth").click();check(await page.locator("#registryBirthCard").isVisible()&&await page.locator("#registryResult").isHidden(),name+" birth before career");
+ check(await page.locator("#registryBirthReport dd").count()===5,name+" five qualitative traits");
+ await page.waitForFunction(()=>document.querySelector("#registryBirthArt image"));check(await page.locator("#registryBirthArt image").count()===1,name+" master birth portrait");
+ await page.screenshot({path:resolve(dir,name+"-birth.png"),fullPage:true,animations:"disabled"});
  await page.locator("#registryRun").click();
  check(await page.locator("#registryResult").isVisible()&&await page.locator("#registryHistory tr").count()>0,name+" actual career result");
  const a=await page.locator("#registrySummary").textContent();await page.locator("#registryRun").click();check(await page.locator("#registrySummary").textContent()===a,name+" reproducible result");
@@ -40,7 +44,7 @@ try{
  const fixedDam=await page.locator("#damSelected").textContent();await page.locator("#recommendSire").click();
  await page.locator(".match-candidate button").first().click();check(await page.locator("#damSelected").textContent()===fixedDam,name+" fixed dam retained");
  await page.locator("#recommendRandom").click();check((await page.locator("#matchSummary").textContent()).includes("/ 100"),name+" recommended random pair");
- await page.locator("#randomPair").click();check(await page.locator("#registryRun").isEnabled(),name+" full random pair");
+ await page.locator("#randomPair").click();check(await page.locator("#registryBirth").isEnabled()&&await page.locator("#registryBirthCard").isHidden(),name+" full random pair invalidates previous foal");
  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name+" compatibility layout fits");
  await page.screenshot({path:resolve(dir,name+"-compatibility.png"),fullPage:true,animations:"disabled"});
  check(await page.evaluate(()=>localStorage.getItem("dream-bloodline.rebuild.preview.v1"))==="legacy-sentinel",name+" existing saves untouched");
