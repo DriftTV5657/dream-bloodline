@@ -9,7 +9,7 @@ export function annualCampaign(h,calendar,route,week,history=[]){
  const individual={sprint:["takamatsunomiya","sprinters"],mile:["nhk-mile","yasuda","mile-championship"],filly:["victoria-mile","queen-elizabeth"]};
  const ids=individual[route];
  if(ids&&(route!=="filly"||h.age>=4)){
-  const goals=calendar.filter(r=>ids.includes(r.eventId)&&ageAppropriate(h,r)&&(!r.sex||r.sex===h.sex)&&r.registries.includes(h.registry)&&Math.abs(r.distance-h.optimalDistance)<=600&&r.week>=week&&!history.some(x=>x.age===h.age&&x.eventId===r.eventId)).sort((a,b)=>a.week-b.week);
+  const goals=calendar.filter(r=>ids.includes(r.eventId)&&ageAppropriate(h,r)&&h.age>=r.minAge&&(r.maxAge==null||h.age<=r.maxAge)&&(!r.sex||r.sex===h.sex)&&r.registries.includes(h.registry)&&Math.abs(r.distance-h.optimalDistance)<=600&&r.week>=week&&!history.some(x=>x.age===h.age&&x.eventId===r.eventId)).sort((a,b)=>a.week-b.week);
   if(goals.length)return {key:route,target:goals[0],legs:goals.map(r=>r.eventId)};
  }
  for(const key of keys){
@@ -32,7 +32,7 @@ export function campaignChoice(campaign,available,h,week,rest){
  if(direct)return direct;
  if(eligibility(h,target).eligible)return null;
  // Prefer a qualifying trial, otherwise a class-appropriate race with recovery time.
- return available.filter(r=>r.week>=week&&!r.international&&((r.week<=target.week-rest&&!r.eventId)||(r.trialFor===target.eventId&&r.week<=target.week-4)))
+ return available.filter(r=>r.week>=week&&!r.international&&((r.week<=target.week-rest&&!r.eventId)||(r.trialFor===target.eventId&&r.week<=target.week-4&&(target.week-r.week>=rest||h.durability>=55))))
  .sort((a,b)=>Number(b.trialFor===target.eventId)-Number(a.trialFor===target.eventId)||b.level-a.level||a.week-b.week)[0]??null;
 }
 
@@ -40,6 +40,7 @@ export function campaignChoice(campaign,available,h,week,rest){
 export function preservesCampaign(campaign,r,week,rest,h){
  if(!campaign||campaign.target.week<week||campaign.target.week-week>16)return true;
  const target=campaign.target;
+ if(r.week<week)return false;
  if(r.id===target.id)return true;
  if(r.week>=target.week)return false;
  const gap=target.week-r.week;
