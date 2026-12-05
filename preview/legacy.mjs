@@ -1,10 +1,11 @@
-import {raceLabel,FIXTURES} from "./model.mjs";
+import {raceLabel} from "./model.mjs";
+import {saveFounders} from "./save.mjs";
 import {bestWins} from "./leading.mjs";
 const top=r=>["G1","Jpn1"].includes(r.grade)&&r.finish===1;
 const key=r=>typeof r.eventId==="string"&&r.eventId.trim()?r.eventId:null;
 const topEvents=h=>new Map((h?.history??[]).filter(r=>top(r)&&key(r)).map(r=>[key(r),raceLabel(r)]));
 export function legacyIndex(save){
- const horses=save.collection.horses,byId=new Map([...FIXTURES,...horses].map(h=>[h.id,h])),children=new Map(),records=new Map(horses.map(h=>[h.id,topEvents(h)]));
+ const horses=save.collection.horses,byId=new Map([...saveFounders(save),...horses].map(h=>[h.id,h])),children=new Map(),records=new Map(horses.map(h=>[h.id,topEvents(h)]));
  for(const h of horses)for(const id of [h.sireId,h.damId]){if(!children.has(id))children.set(id,[]);children.get(id).push(h);}
  const parentsOf=h=>[byId.get(h.sireId),byId.get(h.damId)].filter(Boolean);
  const savedParents=h=>parentsOf(h).filter(p=>records.has(p.id));
