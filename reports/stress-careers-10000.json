@@ -1,0 +1,318 @@
+{
+  "engineCommit": "96cb4b40510896167a82eb389cf19d19ae0c1a75",
+  "testCommit": "c47250c754de332a7147a0d38e11917ac9e8027c",
+  "method": "Actual repository modules executed in JS with imports/exports adapted to an isolated module loader, four non-overlapping seed ranges; synthetic parents, not the live site dataset.",
+  "ranges": [
+    [
+      0,
+      1000
+    ],
+    [
+      1000,
+      3000
+    ],
+    [
+      4000,
+      3000
+    ],
+    [
+      7000,
+      3000
+    ]
+  ],
+  "batches": [
+    {
+      "count": 1000,
+      "starts": 33816,
+      "wins": 3053,
+      "g1Horses": 114,
+      "g1Wins": 268,
+      "transfers": 448,
+      "international": 112,
+      "exclusions": 2515,
+      "priorities": 169,
+      "retirements": {
+        "breeding": 261,
+        "decline": 303,
+        "age": 173,
+        "local-decline": 141,
+        "local-no-win": 84,
+        "injury": 33,
+        "stud": 5
+      },
+      "mutations": {
+        "none": 968,
+        "negative": 14,
+        "positive": 18
+      },
+      "groups": {
+        "35": {
+          "n": 250,
+          "winHorses": 53,
+          "gradedHorses": 1,
+          "g1Horses": 0,
+          "starts": 9739
+        },
+        "55": {
+          "n": 250,
+          "winHorses": 173,
+          "gradedHorses": 22,
+          "g1Horses": 4,
+          "starts": 10137
+        },
+        "70": {
+          "n": 250,
+          "winHorses": 234,
+          "gradedHorses": 106,
+          "g1Horses": 25,
+          "starts": 7837
+        },
+        "90": {
+          "n": 250,
+          "winHorses": 248,
+          "gradedHorses": 179,
+          "g1Horses": 85,
+          "starts": 6103
+        }
+      },
+      "violations": 0,
+      "examples": []
+    },
+    {
+      "count": 3000,
+      "starts": 101783,
+      "wins": 9229,
+      "g1Horses": 340,
+      "g1Wins": 891,
+      "transfers": 1377,
+      "international": 241,
+      "exclusions": 7043,
+      "priorities": 482,
+      "retirements": {
+        "local-no-win": 229,
+        "age": 475,
+        "breeding": 802,
+        "decline": 960,
+        "local-decline": 419,
+        "injury": 102,
+        "soundness": 6,
+        "stud": 7
+      },
+      "mutations": {
+        "none": 2920,
+        "negative": 39,
+        "exceptional": 4,
+        "positive": 37
+      },
+      "groups": {
+        "35": {
+          "n": 750,
+          "winHorses": 174,
+          "gradedHorses": 2,
+          "g1Horses": 1,
+          "starts": 28755
+        },
+        "55": {
+          "n": 750,
+          "winHorses": 523,
+          "gradedHorses": 63,
+          "g1Horses": 10,
+          "starts": 29788
+        },
+        "70": {
+          "n": 750,
+          "winHorses": 688,
+          "gradedHorses": 239,
+          "g1Horses": 56,
+          "starts": 24672
+        },
+        "90": {
+          "n": 750,
+          "winHorses": 747,
+          "gradedHorses": 568,
+          "g1Horses": 273,
+          "starts": 18568
+        }
+      },
+      "violations": 0,
+      "examples": []
+    },
+    {
+      "count": 3000,
+      "starts": 102187,
+      "wins": 8883,
+      "g1Horses": 330,
+      "g1Wins": 798,
+      "transfers": 1358,
+      "international": 247,
+      "exclusions": 7111,
+      "priorities": 438,
+      "retirements": {
+        "local-no-win": 230,
+        "breeding": 782,
+        "decline": 997,
+        "age": 482,
+        "local-decline": 401,
+        "injury": 97,
+        "soundness": 4,
+        "stud": 7
+      },
+      "mutations": {
+        "none": 2881,
+        "negative": 62,
+        "positive": 53,
+        "exceptional": 4
+      },
+      "groups": {
+        "35": {
+          "n": 750,
+          "winHorses": 180,
+          "gradedHorses": 5,
+          "g1Horses": 1,
+          "starts": 29402
+        },
+        "55": {
+          "n": 750,
+          "winHorses": 500,
+          "gradedHorses": 50,
+          "g1Horses": 5,
+          "starts": 29904
+        },
+        "70": {
+          "n": 750,
+          "winHorses": 688,
+          "gradedHorses": 257,
+          "g1Horses": 63,
+          "starts": 24268
+        },
+        "90": {
+          "n": 750,
+          "winHorses": 748,
+          "gradedHorses": 562,
+          "g1Horses": 261,
+          "starts": 18613
+        }
+      },
+      "violations": 0,
+      "examples": []
+    },
+    {
+      "count": 3000,
+      "starts": 101097,
+      "wins": 9514,
+      "g1Horses": 366,
+      "g1Wins": 957,
+      "transfers": 1331,
+      "international": 304,
+      "exclusions": 7220,
+      "priorities": 537,
+      "retirements": {
+        "age": 500,
+        "breeding": 784,
+        "injury": 98,
+        "local-decline": 430,
+        "decline": 960,
+        "local-no-win": 219,
+        "soundness": 3,
+        "stud": 6
+      },
+      "mutations": {
+        "none": 2920,
+        "negative": 37,
+        "positive": 41,
+        "exceptional": 2
+      },
+      "groups": {
+        "35": {
+          "n": 750,
+          "winHorses": 166,
+          "gradedHorses": 2,
+          "g1Horses": 0,
+          "starts": 29431
+        },
+        "55": {
+          "n": 750,
+          "winHorses": 525,
+          "gradedHorses": 59,
+          "g1Horses": 7,
+          "starts": 29377
+        },
+        "70": {
+          "n": 750,
+          "winHorses": 696,
+          "gradedHorses": 273,
+          "g1Horses": 59,
+          "starts": 23492
+        },
+        "90": {
+          "n": 750,
+          "winHorses": 740,
+          "gradedHorses": 582,
+          "g1Horses": 300,
+          "starts": 18797
+        }
+      },
+      "violations": 0,
+      "examples": []
+    }
+  ],
+  "total": {
+    "count": 10000,
+    "starts": 338883,
+    "wins": 30679,
+    "g1Horses": 1150,
+    "g1Wins": 2914,
+    "transfers": 4514,
+    "international": 904,
+    "exclusions": 23889,
+    "priorities": 1626,
+    "retirements": {
+      "breeding": 2629,
+      "decline": 3220,
+      "age": 1630,
+      "local-decline": 1391,
+      "local-no-win": 762,
+      "injury": 330,
+      "stud": 25,
+      "soundness": 13
+    },
+    "mutations": {
+      "none": 9689,
+      "negative": 152,
+      "positive": 149,
+      "exceptional": 10
+    },
+    "groups": {
+      "35": {
+        "n": 2500,
+        "winHorses": 573,
+        "gradedHorses": 10,
+        "g1Horses": 2,
+        "starts": 97327
+      },
+      "55": {
+        "n": 2500,
+        "winHorses": 1721,
+        "gradedHorses": 194,
+        "g1Horses": 26,
+        "starts": 99206
+      },
+      "70": {
+        "n": 2500,
+        "winHorses": 2306,
+        "gradedHorses": 875,
+        "g1Horses": 203,
+        "starts": 80269
+      },
+      "90": {
+        "n": 2500,
+        "winHorses": 2483,
+        "gradedHorses": 1891,
+        "g1Horses": 919,
+        "starts": 62081
+      }
+    },
+    "violations": 0,
+    "examples": []
+  }
+}
