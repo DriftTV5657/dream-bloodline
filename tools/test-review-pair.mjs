@@ -1,0 +1,11 @@
+import assert from "node:assert/strict";
+import {selectReviewPair} from "../preview/review-pair.mjs";
+const horse=(id,sex,optimalDistance,turf)=>({id,sex,optimalDistance,traits:{turf,dirt:30}});
+const s=horse("s","M",2000,90),a=horse("a","F",1200,90),b=horse("b","F",2200,80);
+assert.deepEqual(selectReviewPair([s,a,b],true,()=>0),[s,b]);
+assert.deepEqual(selectReviewPair([s,a,b],false,()=>0),[s,a]);
+assert.deepEqual(selectReviewPair([s,a],true,()=>0),[s,a]);
+assert.throws(()=>selectReviewPair([s]));
+const large=[...Array.from({length:1500},(_,i)=>horse("s"+i,"M",2000,90)),...Array.from({length:1500},(_,i)=>horse("d"+i,"F",2000,90))];
+assert.equal(selectReviewPair(large,true,()=>0.999)[1].sex,"F");
+console.log("review pair tests passed");
