@@ -1,3 +1,4 @@
+import {BULK_COATS} from "./coat-bulk.generated.mjs";
 // Local review candidates only, not approval for distribution. Candidate source links; latest reviewed batch 2026-12-06.
 // Wikipedia colour facts only; upstream independence still requires review.
 export const COAT_CANDIDATES=Object.freeze({
@@ -329,9 +330,10 @@ export const COAT_CANDIDATES=Object.freeze({
 export function realCoat(fact){
  if(!fact)return null;
  if(typeof fact.coat==="string"&&fact.coat.trim())return {coat:fact.coat.trim(),source:fact.source?.fields?.coat?.url??null,candidate:false};
+ const bulk=BULK_COATS[fact.id];if(bulk?.coat&&bulk?.source)return {...bulk,candidate:true};
  const c=COAT_CANDIDATES[fact.id];return c?{coat:c[0],source:c[1],candidate:true}:null;
 }
 export function coatIllustration(coat){
- return ({"栗毛":0,"黒鹿毛":1,"芦毛":2,"鹿毛":3,"栃栗毛":0,"青鹿毛":1,"青毛":1,"濃色系（Brown）":1,"濃色系（Black/Brown）":1,"濃色系（Black）":1,"濃色系（Dark Bay/Brown）":1,"濃色系（Dark Bay/Brown）":1})[coat]??null;
+ return ({"栗毛":0,"黒鹿毛":1,"芦毛":2,"鹿毛":3,"栃栗毛":0,"青鹿毛":1,"青毛":1,"濃色系（Dark Bay）":1,"濃色系（Brown）":1,"濃色系（Black/Brown）":1,"濃色系（Black）":1,"濃色系（Dark Bay/Brown）":1,"濃色系（Dark Bay/Brown）":1})[coat]??null;
 }
 export function exactCoatIllustration(coat){return ["栗毛","黒鹿毛","芦毛","鹿毛"].includes(coat);}
