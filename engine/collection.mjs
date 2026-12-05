@@ -1,5 +1,6 @@
 // Independent, versioned breeding collection; no legacy save mutation.
 import {breed,TRAITS} from "./genetics.mjs";
+import {breedingProfile} from "./retirement.mjs";
 const copy=x=>JSON.parse(JSON.stringify(x));
 const validId=x=>typeof x==="string"&&/^[a-zA-Z0-9_-]{1,100}$/.test(x)&&!["__proto__","constructor","prototype"].includes(x);
 const validName=x=>typeof x==="string"&&x.trim().length>0&&x.trim().length<=40;
@@ -43,12 +44,12 @@ export function recordRetirement(state,id,career){
  if(!h||h.status!=="active"||career?.id!==id||career.retired!==true)throw Error("retirement unavailable");
  const stats={starts:career.starts,wins:career.wins,g1Wins:career.g1Wins};
  if(!Object.values(stats).every(n=>Number.isInteger(n)&&n>=0)||stats.wins>stats.starts||stats.g1Wins>stats.wins)throw Error("invalid career totals");
- return {...state,horses:state.horses.map(x=>x.id===id?{...copy(x),status:"retired",career:stats,retirementReason:typeof career.retirementReason==="string"?career.retirementReason:null}:copy(x))};
+ return {...state,horses:state.horses.map(x=>x.id===id?{...copy(x),status:"retired",career:stats,retirementReason:typeof career.retirementReason==="string"?career.retirementReason:null,retirementAge:Number.isInteger(career.retirementAge)?career.retirementAge:null,breeding:breedingProfile({...career,sex:h.sex})}:copy(x))};
 }
 export function registerBreeding(state,id){
  validateCollection(state);
  const h=state.horses.find(x=>x.id===id);
- if(!h||h.status!=="retired")throw Error("breeding registration unavailable");
+ if(!h||h.status!=="retired"||h.breeding?.eligible===false)throw Error("breeding registration unavailable");
  return {...state,horses:state.horses.map(x=>x.id===id?{...copy(x),status:"breeding"}:copy(x))};
 }
 export function exportCollection(state){return JSON.stringify(validateCollection(state));}
