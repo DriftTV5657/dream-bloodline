@@ -14,7 +14,7 @@ export function previewTheme(r,history=[]){
  const themes=[["王道への挑戦","この一戦に夢を託す。"],["世代最強決定戦","栄光の舞台が幕を開ける。"],["親の夢の続きを","受け継いだ血統、その先へ。"]];
  return themes[Math.abs((r.week??0)+(r.distance??0))%themes.length];
 }
-export function racePresentation(r,{enabled=true,speed=1,mode="impact",sire="",dam="",horse="",history=[]}={}){
+export function racePresentation(r,{enabled=true,speed=1,mode="impact",sire="",dam="",horse="",jockey="",history=[]}={}){
  if(!enabled||speed===8||mode==="simple")return [];
  if(!isMajor(r))return everydayFrames(r,{horse,mode});
  const top=topGrade(r),tier=tierOf(r),label=raceLabel(r),factor=top?1:tier==="silver"?.72:.54;
@@ -29,7 +29,7 @@ export function racePresentation(r,{enabled=true,speed=1,mode="impact",sire="",d
  out.push(f("GATE OPEN","ゲートオープン","各馬一斉にスタート","cutin",2500,"start","gate"));
  out.push(f("RACE ON","レーススタート",horse||"各馬スタート","racing",3600,"gallop","gallop"));
  out.push(f("道中","レースは続く","ゴールへ向かう各馬","racing",3600,"gallop","gallop"));
- if(mode!=="standard")out.push(f("CUT IN",["騎手カットイン","産駒カットイン","勝負の舞台","血統の夢"][variant],horse||label,"focus heat-green",3300,"focus","portrait"));
+ if(mode!=="standard")out.push(f("CUT IN",["騎手カットイン","産駒カットイン","勝負の舞台","血統の夢"][variant],variant===0&&jockey?jockey+" × "+horse:horse||label,"focus heat-green",3300,"focus","portrait"));
  out.push(f("FINAL CORNER","最終コーナー","最後の直線へ","racing",3200,"gallop","gallop"));
  out.push(f("FINAL STRETCH","最後の直線！","各馬、一斉にスパート！","stretch",4200,"stretch","stretch"));
  if(mode!=="standard"){
