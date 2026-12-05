@@ -18,9 +18,9 @@ const decorations={"victory-logo":logo,confirmed:wreath+trophy,"crown-finale":cr
 function index(p){return Number.isInteger(p?.original)&&p.original>=0&&p.original<5?p.original:0;}
 function wrap(w,h,body){return '<svg viewBox="0 0 '+w+' '+h+'" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">'+body+'</svg>';}
 function draw(p,x,y,w,h,available){
- const img=stickerImage(index(p),x,y,w,h,available);
+ const unknown=p?.original===null;const img=unknown?"":stickerImage(index(p),x,y,w,h,available);
  // Explicit missing-material placeholder: never silently replace the approved horse.
- return img||'<g class="missing-horse"><rect x="'+(x+2)+'" y="'+(y+2)+'" width="'+(w-4)+'" height="'+(h-4)+'" rx="9" fill="#26372e" stroke="#bcad8e" stroke-dasharray="4 3"/><text x="'+(x+w/2)+'" y="'+(y+h/2)+'" fill="#f2ead9" font-size="12" text-anchor="middle">素材未導入</text></g>';
+ return img||'<g class="missing-horse"><rect x="'+(x+2)+'" y="'+(y+2)+'" width="'+(w-4)+'" height="'+(h-4)+'" rx="9" fill="#26372e" stroke="#bcad8e" stroke-dasharray="4 3"/><text x="'+(x+w/2)+'" y="'+(y+h/2)+'" fill="#f2ead9" font-size="12" text-anchor="middle">'+(unknown?"毛色未確認・素材なし":"素材未導入")+'</text></g>';
 }
 export function horsePortrait(profile,available){return wrap(174,128,draw(profile,0,0,174,128,available));}
 export function sceneMarkup(art,{surface="turf",appearance=0,available,number,sireAppearance=0,damAppearance=1,profile,sireProfile,damProfile,race=null}={}){
