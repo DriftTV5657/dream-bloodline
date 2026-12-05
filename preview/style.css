@@ -17,3 +17,29 @@
 .stage .scene-art:has(svg[viewBox="0 0 320 160"]),.stage .scene-art:has(svg[viewBox="0 0 320 132"]){width:min(90%,340px);height:150px}.stage .scene-art:has(svg[viewBox="0 0 320 160"]) svg,.stage .scene-art:has(svg[viewBox="0 0 320 132"]) svg{max-height:150px}
 
 .horse-portrait{width:min(100%,174px);height:112px;margin:6px auto;display:grid;place-items:center}.horse-portrait svg{width:100%;height:100%;display:block}.horse-card .horse-portrait{margin:0;float:right;width:110px;height:80px}.horse-card .actions{clear:both}#resultPortrait{height:145px;width:min(100%,205px)}#resultAppearance{text-align:center}
+
+/* MASTER v1 cinematic polish. Animate only intact stickers and independent decorations. */
+.stage{--motion-factor:1}.stage.motion-x2{--motion-factor:.5}.stage.motion-x4{--motion-factor:.25}.stage.motion-x8{--motion-factor:.125}
+.stage.motion-paused,.stage.motion-paused *,.stage.motion-paused:before,.stage.motion-paused:after,.stage.motion-paused *:before,.stage.motion-paused *:after{animation-play-state:paused!important}
+.stage.motion-x8,.stage.motion-x8 *, .stage.motion-x8:before,.stage.motion-x8:after{animation:none!important}
+.stage.racing .track-rails,.stage.racing .track-lines{animation-duration:calc(.58s * var(--motion-factor))}
+.stage.stretch .track-rails,.stage.stretch .track-lines{animation-duration:calc(.31s * var(--motion-factor))}
+.stage.racing .runner-main,.stage.racing .runner-far{animation-duration:calc(.36s * var(--motion-factor))}
+.stage.stretch .runner-main,.stage.stretch .runner-far{animation-duration:calc(.23s * var(--motion-factor))}
+.stage .cinema-streaks{animation:cinema-flow calc(.85s * var(--motion-factor)) linear infinite}.stage.stretch .cinema-streaks{animation-duration:calc(.44s * var(--motion-factor))}
+.stage .cinema-particles{animation:ground-flow calc(.65s * var(--motion-factor)) linear infinite}
+.stage.focus .wide-scene{animation:camera-approach calc(.95s * var(--motion-factor)) ease-out both}
+.stage .celebration-sparks{animation:spark-rise calc(.85s * var(--motion-factor)) ease-out both}
+.stage .crown-one,.stage .crown-two,.stage .crown-three{animation:crown-arrive calc(.4s * var(--motion-factor)) ease-out both}
+.stage .crown-two{animation-delay:calc(.22s * var(--motion-factor))}.stage .crown-three{animation-delay:calc(.44s * var(--motion-factor))}
+.stage .world-orbit{animation:orbit-flow calc(3s * var(--motion-factor)) linear infinite}
+.stage.special .scene-art,.stage.victory .scene-art{width:min(100%,420px);height:auto;aspect-ratio:2/1}
+.stage.special .scene-art svg,.stage.victory .scene-art svg{max-height:none;height:auto}
+.stage .wide-scene svg image,.stage .scene-art svg image{filter:none}
+@keyframes cinema-flow{from{transform:translateX(30px)}to{transform:translateX(-40px)}}
+@keyframes ground-flow{from{transform:translate(16px,2px)}to{transform:translate(-34px,-2px)}}
+@keyframes camera-approach{from{transform:scale(.94)}to{transform:scale(1)}}
+@keyframes spark-rise{from{opacity:0;transform:translateY(8px)}to{opacity:.8;transform:translateY(0)}}
+@keyframes crown-arrive{from{opacity:0;transform:translateY(-9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes orbit-flow{to{stroke-dashoffset:26}}
+@media(prefers-reduced-motion:reduce){.stage,.stage *,.stage:before,.stage:after{animation:none!important;transition:none!important}}
