@@ -1,0 +1,43 @@
+name: Final cross-browser review
+on:
+  push:
+    branches: [rebuild/race-eligibility]
+    paths:
+      - 'preview/**'
+      - 'engine/**'
+      - 'tools/test-final-browser.mjs'
+      - '.github/workflows/final-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.ref == 'refs/heads/rebuild/race-eligibility'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/checkout@v4
+        with:
+          ref: c3a1382f2e6126e1f50f6f1690b2eb70d727c22d
+          path: registry-review
+          persist-credentials: false
+      - name: Build pinned review registry locally
+        working-directory: registry-review
+        run: |
+          node tools/build-unified-registry.mjs
+          node tools/build-corrected-review.mjs
+          node tools/build-ancestor-review.mjs
+      - name: Install browser
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Test full registry in desktop and phone viewport
+        run: node tools/test-final-browser.mjs registry-review/review/generated/ancestor-expanded-candidate.json ${{ matrix.browser }}
