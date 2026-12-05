@@ -21,7 +21,7 @@ export function raceNarration(r,phase,{horse="",mode="impact",speed=1,enabled=tr
    if(Number.isFinite(gap)&&gap>=.01&&gap<=.05)return name+"、僅差を制して優勝！";
    if(r.popularity>=8)return "大波乱！ "+name+"！ "+r.popularity+"番人気から堂々の勝利！";
    if(top&&r.international)return name+"！ 海を越えて、世界の頂点へ！ 海外G1制覇！";
-   return name+"、"+(isMajor(r)?label+"制覇！":"先頭でゴールイン！")+"");
+   return name+"！ "+(isMajor(r)?label+"制覇！ 栄冠をつかみました！":"先頭でゴールイン！ 見事な勝利です！");
   }
   if(r.finish===2&&Number.isFinite(r.marginSeconds)&&r.marginSeconds>=.01&&r.marginSeconds<=.05)return name+"、わずかな差で2着。";
   return name+"、"+r.finish+"着でゴール。";
