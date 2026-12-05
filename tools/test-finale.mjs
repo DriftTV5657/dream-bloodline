@@ -21,7 +21,7 @@ assert.deepEqual(finaleFrames(r,{...options,mode:"standard"}),milestones);
 assert.ok(!finaleFrames(r,{...options,history:history.slice(1)}).some(f=>f.tag==="CROWN FINALE"));
 assert.ok(!finaleFrames(r,{...options,history:history.map(x=>({...x,age:4}))}).some(f=>f.tag==="CROWN FINALE"));
 assert.ok(!finaleFrames(r,{...options,milestones:[]}).some(f=>f.tag==="CROWN FINALE"));
-assert.deepEqual(finaleFrames({...r,grade:"OP"},options),[]);
+assert.deepEqual(finaleFrames({...r,grade:"OP"},options),[]);assert.deepEqual(finaleFrames({...r,grade:"OP"},{milestones:[{tag:"FIRST WIN"}]}),[{tag:"FIRST WIN"}]);
 assert.deepEqual(finaleFrames({...r,grade:"G2"},{history:[],milestones:[]}).map(f=>f.tag),["PHOTO CONFIRMED"]);
 assert.ok(finaleFrames({...r,grade:"Jpn1"},{history:[],milestones:[]}).some(f=>f.title==="Jpn1 VICTORY"));
 const preview=racePresentation(r);
@@ -44,7 +44,7 @@ assert.ok(["crown-one","crown-two","crown-three"].every(c=>sceneMarkup("crown-fi
 for(const speed of [1,2,4,8]){
  let remaining=speechGrace(speed),total=0;
  while(remaining>0){const delay=nextSpeechWait(remaining,true);assert.ok(delay>0&&delay<=100);remaining-=delay;total+=delay;}
- assert.equal(total,speed===1?1200:speed===2?600:0);
+ assert.equal(total,speed===1?3500:speed===2?600:0);
  assert.equal(nextSpeechWait(1000,false),0);
  assert.equal(nextSpeechWait(0,true),0);
 }
