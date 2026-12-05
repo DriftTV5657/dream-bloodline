@@ -62,11 +62,12 @@ function eventText(e){return ({ "local-transfer":"地方競馬へ移籍","injury
 function schedule(ms){clearTimeout(timer);if(!paused&&!waiting)timer=setTimeout(step,Math.max(30,ms/speed));}
 function showRace(r){
  pending=null;frames=[];$("push").hidden=true;
- silentScene=false;bgm();const mode=$("presentationMode").value||"impact";
+ if(silentScene){silentScene=false;bgm();}const mode=$("presentationMode").value||"impact";
  const victory=fx&&speed<8?victoryPresentation(r,{mode,history:run.career.history}):null;
  const detail=r.age+"歳 "+r.month+"月｜"+r.popularity+"番人気 → "+r.finish+"着｜上3F "+r.last3F.toFixed(1)+"秒";
  if(victory){stage(victory.tag,victory.title,victory.detail+"｜"+detail,victory.cls,victory.art);cue(victory.cue);}
- else stage(r.grade,raceLabel(r),detail,fx&&isMajor(r)&&speed<8?"major":"");
+ else if(fx&&speed<8&&mode!=="simple"&&isMajor(r)&&r.finish===2&&r.marginSeconds<=.05){stage("CLOSE FINISH","僅差の2着",detail+"｜勝ち馬との差 "+r.marginSeconds.toFixed(2)+"秒","major heartbeat","finish");}
+ else stage(r.grade,raceLabel(r),detail,fx&&isMajor(r)&&speed<8&&mode!=="simple"?"major":"");
  append(r.age+"歳 "+r.month+"月 "+raceLabel(r)+" "+r.finish+"着");
  if(isMajor(r)&&speed<8){if(!victory)chime(r.finish===1);speak(raceLabel(r)+"、"+run.foal.name+"、"+(r.finish===1?"優勝！":r.finish+"着"));}
  schedule(resultDelay(r,speed,fx,mode));
@@ -74,7 +75,7 @@ function showRace(r){
 function advancePresentation(){
  if(!pending)return;
  if(!fx||speed===8||$("presentationMode").value==="simple"||!frames.length){showRace(pending);return;}
- const f=frames.shift();silentScene=["silence","heartbeat"].includes(f.cue);bgm();stage(f.tag,f.title,f.detail,f.cls,f.art);$("push").hidden=!f.push;cue(f.cue);
+ const f=frames.shift();const quiet=["silence","heartbeat"].includes(f.cue);if(quiet!==silentScene){silentScene=quiet;bgm();}stage(f.tag,f.title,f.detail,f.cls,f.art);$("push").hidden=!f.push;cue(f.cue);
  if(f.cue==="start")speak(raceLabel(pending)+"、スタートしました。");
  if(f.cue==="stretch")speak("最後の直線、ゴールへ。");
  if(silentScene)cancelVoice();
@@ -94,7 +95,7 @@ $("push").onclick=()=>{if(pending&&!$("push").hidden&&!paused&&!waiting){clearTi
 $("pause").onclick=()=>{if(waiting)return;paused=!paused;text("pause",paused?"再開":"一時停止");if(paused)stop();else{bgm();schedule(100);}};
 $("speed").onclick=()=>{speed=SPEEDS[(SPEEDS.indexOf(speed)+1)%SPEEDS.length];text("speed","速度 ×"+speed);if(speed===8)cancelVoice();if(!paused&&!waiting)schedule(100);};
 $("fx").onclick=()=>{fx=!fx;text("fx","演出 "+(fx?"ON":"OFF"));if(!fx&&pending&&!paused&&!waiting){clearTimeout(timer);showRace(pending);}};
-$("skip").onclick=()=>{if(manual&&!chosen&&items.some(e=>e.kind==="route")){clearTimeout(timer);pending=null;frames=[];$("push").hidden=true;cursor=items.findIndex(e=>e.kind==="route");paused=waiting=false;text("pause","一時停止");step();}else finish();};
+$("skip").onclick=()=>{if(manual&&!chosen&&items.some(e=>e.kind==="route")){clearTimeout(timer);pending=null;frames=[];silentScene=false;$("push").hidden=true;cursor=items.findIndex(e=>e.kind==="route");paused=waiting=false;text("pause","一時停止");step();}else finish();};
 $("presentationMode").onchange=()=>{if($("presentationMode").value==="simple"&&pending&&!paused&&!waiting){clearTimeout(timer);showRace(pending);}};
 $("bgmOn").onchange=()=>{initAudio();bgm();};$("voiceOn").onchange=()=>{if(!$("voiceOn").checked)cancelVoice();};
 $("replay").onclick=()=>start(run,false);
