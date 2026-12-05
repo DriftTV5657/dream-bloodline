@@ -1,3 +1,4 @@
+import {GOALS,gameCompatibility,recommendPartners,randomPair} from "../preview/registry-match.mjs";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {openReviewRegistry,fictionalProfile,sourceDetails,PROFILE_VERSION} from "../preview/registry-bridge.mjs";
@@ -10,6 +11,14 @@ const reg=openReviewRegistry(raw),p=reg.pairing("sire","dam");
 check(reg.count===4&&reg.counts.G===1,"counts");
 check(p.crosses[0].name==="ancestor"&&p.crosses[0].sireGenerations[0]===2&&p.crosses[0].damGenerations[0]===2,"common ancestor");
 check(p.incomplete&&p.riskPercent===null,"unknown pedigree not risk estimate");
+for(const goal of Object.keys(GOALS)){
+ const m=gameCompatibility(p.sire,p.dam,goal);check(m.score>=0&&m.score<=100&&m.origin==="fictional_game_balance","game score bounds "+goal);
+ check(m.distance===Math.round((p.sire.optimalDistance+p.dam.optimalDistance)/200)*100,"distance hint");
+ check(recommendPartners(reg,"sire","sire",{goal}).rows[0].id==="dam","fixed sire");
+ check(recommendPartners(reg,"dam","dam",{goal}).rows.every(r=>reg.lookup(r.id).sex==="M"),"fixed dam");
+}
+check(randomPair(reg,()=>0).dam==="dam","random excludes gelding");
+reject(()=>recommendPartners(reg,"sire","gelding"));reject(()=>gameCompatibility(p.sire,p.dam,"invalid"));
 const tree=reg.pedigree("sire","dam");check(tree.levels.map(l=>l.length).join(",")==="2,4,8,16,32","five generation slots");check(tree.known===4&&tree.possible===62&&!tree.complete,"exact unknown count");check(tree.common.length===1&&tree.common[0]==="ancestor","shared ancestor highlight");check(tree.levels.flat().filter(x=>x.id===null).length===58,"unknown slots preserved");
 check(reg.searchPage("M",{limit:1}).total===2&&reg.searchPage("M",{limit:1,page:99}).page===1,"page bounds");check(reg.searchPage("M",{query:"no result"}).total===0,"empty search");check(reg.searchPage("M",{filter:"manual_unverified"}).total===0,"source filter");
 const multilingual=openReviewRegistry(dataset([{...row("name","M",2000),name:"テスト・ホース",labels:{en:"Test Horse"}}]));check(multilingual.search("M","てすとほーす").length===1&&multilingual.search("M","test horse").length===1,"kana and English normalization");
@@ -40,7 +49,15 @@ if(process.argv[2]){
  check(males.length+females.length+actual.counts.G===3030,"all records accounted for");
  for(const [sex,expected] of [["M",males],["F",females]]){const seen=[];for(let page=0;page<Math.ceil(expected.length/50);page++)seen.push(...actual.searchPage(sex,{page}).rows.map(h=>h.id));check(JSON.stringify(seen)===JSON.stringify(expected.map(h=>h.id)),"all pages preserve identity "+sex);}
 
- for(let i=0;i<100;i++){
+ for(const goal of Object.keys(GOALS))for(const [side,anchor,total] of [["sire",males[0].id,females.length],["dam",females[0].id,males.length]]){
+ const result=recommendPartners(actual,side,anchor,{goal});
+ check(result.total===total&&result.rows.length===10,"all eligible candidates "+goal+" "+side);
+ check(result.rows.every((r,i)=>i===0||result.rows[i-1].score>=r.score),"rank order");
+ check(result.rows.every(r=>r.known>=2&&r.known<=62&&r.commonCount>=0),"pedigree review metadata");
+ const expected=actual.search(side==="sire"?"F":"M").map(h=>{const a=actual.lookup(anchor),b=actual.lookup(h.id);return {id:h.id,score:gameCompatibility(side==="sire"?a:b,side==="sire"?b:a,goal).score};}).sort((a,b)=>b.score-a.score||(a.id<b.id?-1:a.id>b.id?1:0)).slice(0,10);
+ check(JSON.stringify(result.rows.map(r=>({id:r.id,score:r.score})))===JSON.stringify(expected),"exact top 10");
+}
+for(let i=0;i<100;i++){
   const pair=actual.pairing(males[i*17%males.length].id,females[i*13%females.length].id);
   const run=createRun(pair.sire,pair.dam,{seed:i+1,name:"検証"+i,lookup:actual.lookup});
   check(run.career.retired&&run.career.starts===run.career.history.length,"real registry career "+i);
