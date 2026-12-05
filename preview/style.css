@@ -43,3 +43,25 @@
 @keyframes crown-arrive{from{opacity:0;transform:translateY(-9px)}to{opacity:1;transform:translateY(0)}}
 @keyframes orbit-flow{to{stroke-dashoffset:26}}
 @media(prefers-reduced-motion:reduce){.stage,.stage *,.stage:before,.stage:after{animation:none!important;transition:none!important}}
+
+/* Event identity: separate decoration, no changes to approved horse pixels. */
+.stage.theme-spring{--event-bg:#28594b;--event-accent:#dbefae}
+.stage.theme-gold{--event-bg:#62451f;--event-accent:#ffe0a0}
+.stage.theme-autumn{--event-bg:#66362b;--event-accent:#ffc07a}
+.stage.theme-sakura{--event-bg:#6b3b53;--event-accent:#ffc5d9}
+.stage.theme-rose{--event-bg:#6c314b;--event-accent:#ffbcc8}
+.stage.theme-jade{--event-bg:#1e5347;--event-accent:#b5eed1}
+.stage.theme-world{--event-bg:#253f6b;--event-accent:#b8deff}
+.stage.theme-winter{--event-bg:#293e62;--event-accent:#e4f1ff}
+.stage.theme-sand{--event-bg:#61412b;--event-accent:#edc394}
+.stage.theme-blue{--event-bg:#25466c;--event-accent:#b8e5ff}
+.stage.theme-purple{--event-bg:#453365;--event-accent:#dfc9ff}
+.stage.theme-night{--event-bg:#202d4a;--event-accent:#f4d8a0}
+.stage.event-theme:not(.special):not(.racing):not(.stretch){background:radial-gradient(ellipse at center,var(--event-bg),#101b18 84%);border-color:var(--event-accent)}
+.stage.event-theme .stage-art{color:var(--event-accent)}
+.stage.event-theme:not(.special) h2{color:var(--event-accent)}
+.stage.event-theme .event-motifs{animation:event-drift calc(2.8s * var(--motion-factor,1)) ease-in-out infinite alternate}
+.stage.event-theme .motif-petal .event-motifs,.stage.event-theme .motif-maple .event-motifs,.stage.event-theme .motif-snow .event-motifs{animation:event-fall calc(3.2s * var(--motion-factor,1)) ease-in-out infinite alternate}
+@keyframes event-drift{from{transform:translateY(-2px)}to{transform:translateY(3px)}}
+@keyframes event-fall{from{transform:translate(0,-5px)}to{transform:translate(4px,7px)}}
+@media(prefers-reduced-motion:reduce){.stage.event-theme .event-motifs{animation:none!important}}
