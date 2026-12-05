@@ -24,6 +24,6 @@ export function raceNarration(r,phase,{horse="",mode="impact",speed=1,enabled=tr
 }
 export function milestoneNarration(frame,horse,{enabled=true,speed=1,mode="impact"}={}){
  if(!enabled||speed>=8||mode==="simple")return "";
- const lines={"FIRST G1":"初めてのG1級制覇。","BLOODLINE AWAKENING":"受け継いだ血統が、今、花開く。","EXCEPTIONAL TALENT":"規格外の才能、新たな伝説へ。","TRIPLE CROWN":"三冠達成！","WORLD CHAMPION":"世界の頂点へ。"};
+ const lines={"PHOTO CONFIRMED":"写真判定の末、勝利が確定！","CROWN FINALE":"三つの冠、忘れられない軌跡。","FIRST G1":"初めてのG1級制覇。","BLOODLINE AWAKENING":"受け継いだ血統が、今、花開く。","EXCEPTIONAL TALENT":"規格外の才能、新たな伝説へ。","TRIPLE CROWN":"三冠達成！","WORLD CHAMPION":"世界の頂点へ。"};
  return Object.hasOwn(lines,frame?.tag)?(horse?horse+"、":"")+lines[frame.tag]:"";
 }
