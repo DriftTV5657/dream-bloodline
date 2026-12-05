@@ -16,9 +16,8 @@ export async function preloadStickers(ImageCtor){
 export function stickerImage(index,x,y,w,h,available){
  if(!available?.has(index))return "";
  const path=stickerPath(index);
- // Source drawings have different orientations; face right for the illustrated racing scene.
- const flip=[0,2,4].includes(index);
- return '<g transform="translate('+x+' '+y+')">'+(flip?'<g transform="translate('+w+' 0) scale(-1 1)">':'')+'<image href="'+path+'" x="0" y="0" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMid meet"/>'+(flip?'</g>':'')+'</g>';
+ // Preserve the original illustration orientation, including the printed decorative number.
+ return '<image href="'+path+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMid meet"/>';
 }
 export function numberBadge(number,x,y){
  if(!Number.isInteger(number)||number<1||number>20)return "";
