@@ -78,3 +78,6 @@
 @keyframes slow-camera{from{transform:scale(.97)}to{transform:scale(1.035)}}
 @keyframes logo-land{from{transform:translateY(-40px) scale(.85);opacity:.3}to{transform:translateY(0) scale(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){.stage.slow-finish .wide-scene,.stage.slow-finish .wide-scene svg,.stage.logo-reveal .giant-logo{animation:none!important}}
+
+/* Browser review: keep the viewing area anchored and compact the mobile pairing panel. */
+#live,#result,#setup,#collectionPanel,#stage{scroll-margin-top:12px}#live{overflow-anchor:none}.stage{min-width:0}.stage.logo-reveal .scene-art{width:min(100%,520px)}.stage.logo-reveal h2{letter-spacing:.035em}.stage.logo-reveal p{font-weight:600}.stage.major{animation:reveal .35s ease-out}.stage.victory{animation:victory-in .4s ease-out}@media(max-width:480px){header{padding:15px 10px}#setup .pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#setup .pair label{min-width:0}#setup .horse-portrait{height:90px}#setup .pair input,#setup .pair select{font-size:14px;padding:8px 5px}.stage.logo-reveal h2{font-size:clamp(29px,8.6vw,42px)}.stage.major{min-height:290px}.stage.logo-reveal .scene-art{width:100%}#live>.actions button{flex:1 1 40%}}
