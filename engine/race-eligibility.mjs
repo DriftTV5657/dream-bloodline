@@ -14,14 +14,15 @@ export function eligibility(horse, race) {
 export function selectField(horses, race) {
   if (!Number.isInteger(race.capacity) || race.capacity < 1) throw new Error("invalid capacity");
   const seen = new Set();
-  return horses.filter(h => {
+  const ranked=horses.filter(h => {
     if (!h.id || seen.has(h.id) || !eligibility(h,race).eligible) return false;
     seen.add(h.id); return true;
-  }).sort((a,b) => Number(eligibility(b,race).reason==="priority") - Number(eligibility(a,race).reason==="priority") || b.qualifyingEarnings-a.qualifyingEarnings || (a.entryBallot??0)-(b.entryBallot??0) || String(a.id).localeCompare(String(b.id))).slice(0,race.capacity);
+  }).sort((a,b) => Number(eligibility(b,race).reason==="priority") - Number(eligibility(a,race).reason==="priority") || b.qualifyingEarnings-a.qualifyingEarnings || (a.entryBallot??0)-(b.entryBallot??0) || String(a.id).localeCompare(String(b.id)));
+  const counts={};return ranked.filter(h=>{const cap=race.registryCaps?.[h.registry]??race.capacity;if((counts[h.registry]??0)>=cap)return false;counts[h.registry]=(counts[h.registry]??0)+1;return true;}).slice(0,race.capacity);
 }
 export function transferToLocal(horse) {
   if (horse.registry !== "JRA" || !horse.deregistered || horse.retired || horse.injured) throw new Error("transfer unavailable");
-  return {...horse, registry:"NAR", deregistered:false, priorityEntries:[]};
+  return {...horse, registry:"NAR", deregistered:false, priorityEntries:[],localWins:0,localStakesWins:0};
 }
 
 // Ballot is seeded by the career simulator, independent of performance scoring.
