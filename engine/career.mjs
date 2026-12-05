@@ -3,7 +3,7 @@ import {seededRandom,TRAITS} from "./genetics.mjs";
 import {initializeCondition,weeklyUpdate,afterRace,retirementDecision,maturity,planWithCondition} from "./condition.mjs";
 import {chooseRoute,activeRoute,ROUTES} from "./rotation.mjs";
 import {SERIES,seriesCalendar,seriesAchievements,dualSurfaceChampion} from "./series.mjs";
-import {internationalCalendar,canTravel,travelCost} from "./international.mjs";
+import {internationalCalendar,japanRoadCalendar,derbyInvited,linkedDerbyTrip,canTravel,travelCost} from "./international.mjs";
 import {eligibility,transferToLocal,entryField} from "./race-eligibility.mjs";
 import {trialCalendar,awardPriority,chooseTrial} from "./trials.mjs";
 import {ageAppropriate} from "./age-policy.mjs";
@@ -119,37 +119,41 @@ export function simulateCareer(foal,{seed=foal.seed,route="auto",allowLocal=true
    h=transferToLocal({...h,deregistered:true});events.push({week,type:"local-transfer"});plan=null;
   }
   const key=age+":"+h.registry;
-  if(key!==calendarKey){calendar=[...syntheticCalendar(age,h.registry),...seriesCalendar(age,h.registry),...trialCalendar(age,h.registry),...(travelEnabled?internationalCalendar(age,h.registry):[])];calendarKey=key;plan=null;}
+  if(key!==calendarKey){calendar=[...syntheticCalendar(age,h.registry),...seriesCalendar(age,h.registry),...trialCalendar(age,h.registry),...(travelEnabled?[...japanRoadCalendar(age,h.registry),...internationalCalendar(age,h.registry)]:[])];calendarKey=key;plan=null;}
   h=weeklyUpdate(h,h.injured||h.fatigue>35?"rest":h.fitness<85?"normal":"light");
   if(h.injured||h.fatigue>=70||annualStarts>=limit||(!local&&age>=4&&w>=26&&w<34)){plan=null;continue;}
   const nextLeg=nextCrownLeg(history,calendar,SERIES,age,week);
   const recentTrial=history.at(-1);
-  const gapOK=(r,atStart=false)=>{const gap=r.week-(h.lastRaceWeek??-Infinity);const targeted=(nextLeg!=null&&r.eventId===nextLeg)||(recentTrial?.trialFor!=null&&r.eventId===recentTrial.trialFor);return gap>=rest||(targeted&&gap>=4&&h.durability>=55&&(!atStart||h.fatigue<=35));};
+  const gapOK=(r,atStart=false)=>{const gap=r.week-(h.lastRaceWeek??-Infinity);const targeted=(nextLeg!=null&&r.eventId===nextLeg)||(recentTrial?.trialFor!=null&&r.eventId===recentTrial.trialFor);return linkedDerbyTrip(h,r,history)||gap>=rest||(targeted&&gap>=4&&h.durability>=55&&(!atStart||h.fatigue<=35));};
   const travelRest=history.at(-1)?.international&&week-history.at(-1).week<12;
-  if(travelRest){plan=null;continue;}
+  if(travelRest&&!calendar.some(r=>r.week>=week&&r.week<=week+12&&linkedDerbyTrip(h,r,history))){plan=null;continue;}
   if(!plan||plan.week<week){
-   const available=calendar.filter(r=>r.week>=week&&r.week<=week+16&&classAllows(h,r)&&eligibility(h,r).eligible&&ageAppropriate(h,r)&&gapOK(r)&&(!r.international||canTravel(h,r,history)));
+   const available=calendar.filter(r=>r.week>=week&&r.week<=week+16&&classAllows(h,r)&&eligibility(h,r).eligible&&ageAppropriate(h,r)&&gapOK(r)&&(!travelRest||linkedDerbyTrip(h,r,history))&&(!r.international||canTravel(h,r,history)));
    const routeKey=age>=3?activeRoute(h):null;
-   const routed=available.filter(r=>routeAllowsRace(h,r,routeKey,ROUTES));
+   const explicitTravel=internationalPolicy==="international"||routeKey==="overseas";
+   const domesticMajor=available.some(r=>!r.international&&r.eventId&&r.level===6&&routeAllowsRace(h,r,routeKey,ROUTES)&&Math.abs(r.distance-h.optimalDistance)<=600);
+   const routed=available.filter(r=>routeAllowsRace(h,r,routeKey,ROUTES)&&(!r.international||explicitTravel||linkedDerbyTrip(h,r,history)||!domesticMajor));
    const suited=routed.filter(r=>Math.abs(r.distance-h.optimalDistance)<=600);
    const pool=preferredRacePool(h,suited.length?suited:routed);
    const p=planWithCondition(h,pool,week,{horizon:16,minRest:rest});
    const priorityTarget=pool.filter(r=>eligibility(h,r).reason==="priority").sort((a,b)=>a.week-b.week)[0];
    const trialTarget=chooseTrial(h,pool,calendar,week,routeKey);
-   plan=available.find(r=>nextLeg!=null&&r.eventId===nextLeg)??priorityTarget??trialTarget??chooseCareerRace(available,pool,nextLeg,p.target,week,h.lastRaceWeek,rest,internationalPolicy==="international"||routeKey==="overseas");
+   const linked=pool.find(r=>linkedDerbyTrip(h,r,history));
+   const road=travelEnabled&&age<=3&&(explicitTravel||h.traits.dirt>=h.traits.turf+15)&&h.traits.dirt>=70&&!derbyInvited(history)?pool.filter(r=>r.roadPoints&&r.week<=week+10&&r.week<=(age===3?64:51)).sort((a,b)=>a.week-b.week)[0]:null;
+   plan=linked??available.find(r=>nextLeg!=null&&r.eventId===nextLeg)??(explicitTravel?pool.find(r=>r.international):null)??priorityTarget??trialTarget??road??chooseCareerRace(available,pool,nextLeg,p.target,week,h.lastRaceWeek,rest,explicitTravel);
    if(!plan)continue;
   }
   if(plan.week!==week)continue;
   const r=plan;plan=null;
   const openFallback=isOpenFallbackHorse(h)&&isOpen(r);
-  if(!gapOK(r,true)||!classAllows(h,r)||!eligibility(h,r).eligible||!ageAppropriate(h,r)||r.international&&!canTravel(h,r,history))continue;
+  if((travelRest&&!linkedDerbyTrip(h,r,history))||!gapOK(r,true)||!classAllows(h,r)||!eligibility(h,r).eligible||!ageAppropriate(h,r)||r.international&&!canTravel(h,r,history))continue;
   const crowded=r.level===6||r.trialFor!=null;
   const entrants=opponents(r,h,rng,crowded?r.capacity-1+Math.floor(rng()*7):r.capacity-1).map(o=>({...o,qualifyingEarnings:crowded?r.minEarnings+Math.floor(rng()*9):r.minEarnings,priorityEntries:crowded&&rng()<.15?[{raceId:r.id,season:r.season}]:[]}));
   const entry=entryField(h,entrants,r,rng);
   if(!entry.accepted){events.push({week,type:"entry-excluded",raceId:r.id,reason:entry.reason,registered:entry.registered});continue;}
   const shortTurn=week-(h.lastRaceWeek??-Infinity)<rest;
   if(shortTurn)h={...h,fatigue:Math.min(100,h.fatigue+15)};
-  if(r.international){h=travelCost(h);events.push({week,type:"international-trip",region:r.region});}
+  if(r.international){h=travelCost(h);events.push({week,type:"international-trip",region:r.region,raceId:r.id});}
   const j=chooseJockey(h,jockeys);h={...h,jockeyId:j.id,jockeySkill:j.skill};
   const out=simulateRace([h,...entry.field.filter(o=>o.id!==h.id)],r,Math.floor(rng()*4294967296));
   const result=out.results.find(x=>x.id===h.id),win=result.finish===1,graded=r.level>=4,g1=r.level===6;
@@ -165,8 +169,8 @@ export function simulateCareer(foal,{seed=foal.seed,route="auto",allowLocal=true
   const observed={};for(const surface of ["turf","dirt"]){const a=observations[surface];if(a.length)observed[surface]=a.reduce((s,x)=>s+x,0)/a.length;}
   observed.distance=[...distances].sort((a,b)=>b.score-a.score)[0].distance;
   h={...h,observed};
-  history.push({...result,raceId:r.id,eventId:r.eventId??null,trialFor:r.trialFor??null,entryReason:entry.reason,registered:entry.registered,fieldSize:entry.field.length,openFallback,shortTurn,international:!!r.international,region:r.region??null,week,age,month,grade:r.grade,registry:h.registry,surface:r.surface,distance:r.distance,earnings,pace:out.pace,jockeyId:j.id});
+  history.push({...result,raceId:r.id,eventId:r.eventId??null,trialFor:r.trialFor??null,roadPoints:r.roadPoints??0,entryReason:entry.reason,registered:entry.registered,fieldSize:entry.field.length,openFallback,shortTurn,international:!!r.international,region:r.region??null,week,age,month,grade:r.grade,registry:h.registry,surface:r.surface,distance:r.distance,earnings,pace:out.pace,jockeyId:j.id});
  }
  if(!h.retired)h={...h,retired:true,retirementReason:"age"};
- const career={...h,history,events};return {...career,achievements:[...achievements(career),...seriesAchievements(history),...(dualSurfaceChampion(history)?["dual-surface-champion"]:[]),...(history.some(r=>r.international&&r.finish===1)?["world-champion"]:[])],hallOfFame:hallOfFame(career)};
+ const career={...h,history,events};return {...career,achievements:[...achievements(career),...seriesAchievements(history),...(dualSurfaceChampion(history)?["dual-surface-champion"]:[]),...(history.some(r=>r.international&&r.finish===1&&r.grade==="G1")?["world-champion"]:[])],hallOfFame:hallOfFame(career)};
 }
