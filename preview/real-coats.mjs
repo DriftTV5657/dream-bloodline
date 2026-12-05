@@ -1,4 +1,4 @@
-// Local review candidates only, not approval for distribution. Checked 2026-12-06.
+// Local review candidates only, not approval for distribution. Candidate source links; latest reviewed batch 2026-12-06.
 // Wikipedia colour facts only; upstream independence still requires review.
 export const COAT_CANDIDATES=Object.freeze({
   "manual-mejiro-mcqueen-1987": [
@@ -236,6 +236,50 @@ export const COAT_CANDIDATES=Object.freeze({
   "manual-american-pharoah-2012": [
     "鹿毛",
     "https://en.wikipedia.org/wiki/American_Pharoah"
+  ],
+  "manual-winx-2011": [
+    "鹿毛",
+    "https://en.wikipedia.org/wiki/Winx_(horse)"
+  ],
+  "manual-galileo-1998": [
+    "鹿毛",
+    "https://en.wikipedia.org/wiki/Galileo_(horse)"
+  ],
+  "manual-sea-the-stars-2006": [
+    "鹿毛",
+    "https://en.wikipedia.org/wiki/Sea_the_Stars"
+  ],
+  "manual-dubawi-2002": [
+    "鹿毛",
+    "https://en.wikipedia.org/wiki/Dubawi"
+  ],
+  "manual-kingman-2011": [
+    "鹿毛",
+    "https://en.wikipedia.org/wiki/Kingman_(British_horse)"
+  ],
+  "manual-forever-young-2021": [
+    "鹿毛",
+    "https://en.wikipedia.org/wiki/Forever_Young_(horse)"
+  ],
+  "manual-do-deuce-2019": [
+    "鹿毛",
+    "https://en.wikipedia.org/wiki/Do_Deuce"
+  ],
+  "manual-shahryar-2018": [
+    "濃色系（Brown）",
+    "https://en.wikipedia.org/wiki/Shahryar_(horse)"
+  ],
+  "manual-efforia-2018": [
+    "鹿毛",
+    "https://en.wikipedia.org/wiki/Efforia"
+  ],
+  "manual-titleholder-2018": [
+    "鹿毛",
+    "https://en.wikipedia.org/wiki/Titleholder_(horse)"
+  ],
+  "manual-sol-oriens-2020": [
+    "鹿毛",
+    "https://en.wikipedia.org/wiki/Sol_Oriens"
   ]
 });
 export function realCoat(fact){
