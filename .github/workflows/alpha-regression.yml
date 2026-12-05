@@ -1,4 +1,4 @@
-name: Alpha 01 full regression
+name: Alpha 01 full regression (revision 2)
 on:
   push:
     branches: [rebuild/spectator-ui]
