@@ -6,7 +6,7 @@ import {raceDetailRows} from "./race-details.mjs";
 import {virtualJockeyName} from "./jockey-casting.mjs";
 const riderName=(r,h)=>virtualJockeyName(r,h.history,h.seed);
 import {reviewStorageKey,loadReviewSave,storeReviewSave} from "./review-save.mjs";
-import {realCoat,coatIllustration,exactCoatIllustration} from "./real-coats.mjs";
+import {realCoat,coatIllustration,exactCoatIllustration} from "./real-coats.mjs?v=coat02";
 import {gameCompatibility} from "./registry-match.mjs";
 import {openReviewRegistry} from "./registry-bridge.mjs";
 import {selectReviewPair} from "./review-pair.mjs";
@@ -110,7 +110,7 @@ const seed=()=>crypto.getRandomValues(new Uint32Array(1))[0];
 const text=(id,value)=>{$(id).textContent=value;};
 function selectOptions(id,rows,selected){const el=$(id);el.replaceChildren(...rows.map(([v,label])=>new Option(label,v)));if(rows.some(r=>r[0]===selected))el.value=selected;}
 function updateSiblings(){const [s,d]=parents(),box=$("savedSiblings");box.replaceChildren();if(!s||!d)return;const hs=savedSiblings(saved,s.id,d.id);text("siblingCount","同配合の保存産駒 "+hs.length+"頭（自家生産のみ）");for(const h of hs.slice(-5).reverse())line(box,"p",h.name+"｜"+h.career.starts+"戦"+h.career.wins+"勝｜G1級 "+h.career.g1Wins+"勝");}
-function refreshPairPortraits(){for(const id of ["sire","dam"]){const h=activePool().find(h=>h.id===$(id).value),el=$(id+"Portrait");if(!el)continue;el.innerHTML=h?horsePortrait(parentAppearance(h.id),availableStickers):"";const coatEl=$(id+"Coat");if(coatEl){coatEl.textContent=h?coatText(h.id):"";const c=h&&realCoat(reviewRegistry?.facts(h.id));if(c?.source){try{const u=new URL(c.source);if(u.protocol==="https:"&&["en.wikipedia.org","ja.wikipedia.org","www.wikidata.org"].includes(u.hostname)&&!u.username&&!u.password){const a=document.createElement("a");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";a.textContent=" 出典を見る";coatEl.append(a);}}catch{}}}}updateSiblings();updatePairPedigree();updatePairCompatibility();}
+function refreshPairPortraits(){for(const id of ["sire","dam"]){const h=activePool().find(h=>h.id===$(id).value),el=$(id+"Portrait");if(!el)continue;el.innerHTML=h?horsePortrait(parentAppearance(h.id),availableStickers):"";const coatEl=$(id+"Coat");if(coatEl){coatEl.textContent=h?coatText(h.id):"";const c=h&&realCoat(reviewRegistry?.facts(h.id));if(c?.source){try{const u=new URL(c.source);if(u.protocol==="https:"&&["en.wikipedia.org","ja.wikipedia.org","fr.wikipedia.org","de.wikipedia.org","it.wikipedia.org","es.wikipedia.org","pt.wikipedia.org","zh.wikipedia.org","www.wikidata.org"].includes(u.hostname)&&!u.username&&!u.password){const a=document.createElement("a");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";a.textContent=" 出典を見る";coatEl.append(a);}}catch{}}}}updateSiblings();updatePairPedigree();updatePairCompatibility();}
 function normalizeName(s){return String(s??"").normalize("NFKC").toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s・'’.-]/g,"");}
 function fill(sex){const id=sex==="M"?"sire":"dam",raw=$(id+"Search").value,q=normalizeName(raw),ids=reviewRegistry?new Set(reviewRegistry.search(sex,raw).map(h=>h.id)):null;selectOptions(id,activePool().filter(h=>h.sex===sex&&(normalizeName(h.name).includes(q)||ids?.has(h.id))).map(h=>[h.id,h.name]),$(id).value);refreshPairPortraits();}
 function updatePairCompatibility(){

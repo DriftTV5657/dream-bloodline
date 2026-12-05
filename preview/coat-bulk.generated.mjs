@@ -1,4 +1,4 @@
-// Source-linked candidate overlay; original registry unchanged.
+// Source-linked candidate overlay. Registry and save key unchanged.
 export const BULK_COATS={
   "wikidata-Q4856485": {
     "coat": "鹿毛",
@@ -3141,6 +3141,555 @@ export const BULK_COATS={
     "source": "https://en.wikipedia.org/w/index.php?oldid=1385093588",
     "entity": "Q11318930",
     "method": "wikipedia-infobox",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "wiki-en-tapitsfly-2007": {
+    "coat": "芦毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1389685313",
+    "entity": "Q16962503",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-natalma-1957": {
+    "coat": "鹿毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1358001467",
+    "entity": "Q6968342",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-bold-reason-1968": {
+    "coat": "鹿毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1090154524",
+    "entity": "Q4939067",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-vice-regent-1967": {
+    "coat": "栗毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1276745514",
+    "entity": "Q11351856",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-kris-s-1977": {
+    "coat": "濃色系（Dark Bay/Brown）",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1369749245",
+    "entity": "Q6437279",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-real-shadai-1979": {
+    "coat": "鹿毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1375425473",
+    "entity": "Q7301055",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-dynaformer-1985": {
+    "coat": "濃色系（Dark Bay）",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1366117526",
+    "entity": "Q5318887",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-seeking-the-gold-1985": {
+    "coat": "鹿毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1365299375",
+    "entity": "Q7445798",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-pioneerof-the-nile-2006": {
+    "coat": "濃色系（Dark Bay/Brown）",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1375491667",
+    "entity": "Q7196854",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-empire-maker-2000": {
+    "coat": "濃色系（Dark Bay）",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1387965116",
+    "entity": "Q5374096",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-toussaud-1989": {
+    "coat": "鹿毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1187440331",
+    "entity": "Q7829411",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-el-gran-senor-1981": {
+    "coat": "鹿毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1342766577",
+    "entity": "Q5351334",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-scat-daddy-2004": {
+    "coat": "鹿毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1349748593",
+    "entity": "Q7430569",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-storm-bird-1978": {
+    "coat": "鹿毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1386024646",
+    "entity": "Q3499831",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-arrogate-2013": {
+    "coat": "芦毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1356986267",
+    "entity": "Q27767484",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-indian-charlie-1995": {
+    "coat": "鹿毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1256404287",
+    "entity": "Q17022164",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-uncle-mo-2008": {
+    "coat": "鹿毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1387236559",
+    "entity": "Q7882768",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-curlin-2004": {
+    "coat": "栗毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1383989447",
+    "entity": "Q933399",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-smart-strike-1992": {
+    "coat": "鹿毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1361639596",
+    "entity": "Q6145306",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-ghostzapper-2000": {
+    "coat": "鹿毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1384340431",
+    "entity": "Q5557464",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-awesome-again-1994": {
+    "coat": "鹿毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1385526376",
+    "entity": "Q4830021",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-candy-ride-1999": {
+    "coat": "鹿毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1379004829",
+    "entity": "Q5032129",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-california-chrome-2011": {
+    "coat": "栗毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1389069130",
+    "entity": "Q16725721",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-lucky-pulpit-2001": {
+    "coat": "栗毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1386927043",
+    "entity": "Q16949594",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-rachel-alexandra-2006": {
+    "coat": "濃色系（Dark Bay）",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1380328725",
+    "entity": "Q3416074",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-urban-sea-1989": {
+    "coat": "栗毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1377412806",
+    "entity": "Q3552196",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-miswaki-1978": {
+    "coat": "栗毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1381979866",
+    "entity": "Q11164164",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-montjeu-1996": {
+    "coat": "鹿毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1376014534",
+    "entity": "Q3322808",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-dubai-millennium-1996": {
+    "coat": "鹿毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1378837344",
+    "entity": "Q1058802",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-invincible-spirit-1997": {
+    "coat": "鹿毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1329287817",
+    "entity": "Q11287797",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-danedream-2008": {
+    "coat": "鹿毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1388270556",
+    "entity": "Q1159459",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-snow-fairy-2007": {
+    "coat": "鹿毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1365488343",
+    "entity": "Q7548226",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-goldikova-2005": {
+    "coat": "鹿毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1339676109",
+    "entity": "Q1083357",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-anabaa-1992": {
+    "coat": "鹿毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1372663630",
+    "entity": "Q4750541",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-lemon-drop-kid-1996": {
+    "coat": "鹿毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1378769295",
+    "entity": "Q6521306",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-marju-1988": {
+    "coat": "濃色系（Brown）",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1341361523",
+    "entity": "Q6766369",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-last-tycoon-1983": {
+    "coat": "鹿毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1373627365",
+    "entity": "Q6494747",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-try-my-best-1975": {
+    "coat": "鹿毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1099968306",
+    "entity": "Q7848413",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-flower-alley-2002": {
+    "coat": "栗毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1369913149",
+    "entity": "Q5462144",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-distorted-humor-1993": {
+    "coat": "栗毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1379525371",
+    "entity": "Q5283060",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-timber-country-1992": {
+    "coat": "栗毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1370968027",
+    "entity": "Q7804636",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-dansili-1996": {
+    "coat": "鹿毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1305290028",
+    "entity": "Q11317458",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-nashwan-1986": {
+    "coat": "栗毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1311481755",
+    "entity": "Q3336192",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-blushing-groom-1974": {
+    "coat": "栗毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1346460339",
+    "entity": "Q2907399",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-glorious-song-1976": {
+    "coat": "鹿毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1334377372",
+    "entity": "Q5571543",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-rahy-1985": {
+    "coat": "栗毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1374622314",
+    "entity": "Q7283646",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-shinzan-1961": {
+    "coat": "鹿毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1386659838",
+    "entity": "Q7497845",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-princely-gift-1951": {
+    "coat": "鹿毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1319293951",
+    "entity": "Q11335681",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-nearco-1935": {
+    "coat": "濃色系（Brown）",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1319296600",
+    "entity": "Q2305063",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-raise-a-native-1961": {
+    "coat": "栗毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1384406932",
+    "entity": "Q11349325",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-royal-charger-1942": {
+    "coat": "栗毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1319064289",
+    "entity": "Q7373937",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-bold-ruler-1954": {
+    "coat": "濃色系（Dark Bay）",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1379746723",
+    "entity": "Q4939078",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-somethingroyal-1952": {
+    "coat": "鹿毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1333777637",
+    "entity": "Q7560283",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-princequillo-1940": {
+    "coat": "鹿毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1379163879",
+    "entity": "Q7244431",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-almahmoud-1947": {
+    "coat": "栗毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1357258182",
+    "entity": "Q4733659",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-buckpasser-1963": {
+    "coat": "鹿毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1379160169",
+    "entity": "Q4983454",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-tom-fool-1949": {
+    "coat": "鹿毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1382101946",
+    "entity": "Q7815827",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-ravens-pass-2005": {
+    "coat": "栗毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1305249475",
+    "entity": "Q7296379",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-elusive-quality-1993": {
+    "coat": "鹿毛",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1357004553",
+    "entity": "Q5367962",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-golden-sixty-2015": {
+    "coat": "濃色系（Brown）",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1369487203",
+    "entity": "Q86730909",
+    "language": "en",
+    "license": "CC-BY-SA-4.0",
+    "referenceReview": "candidate"
+  },
+  "manual-broad-brush-1983": {
+    "coat": "濃色系（Brown）",
+    "method": "wikipedia-infobox",
+    "source": "https://en.wikipedia.org/w/index.php?oldid=1353232306",
+    "entity": "Q4971854",
+    "language": "en",
     "license": "CC-BY-SA-4.0",
     "referenceReview": "candidate"
   }

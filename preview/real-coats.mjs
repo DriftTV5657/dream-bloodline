@@ -1,4 +1,4 @@
-import {BULK_COATS} from "./coat-bulk.generated.mjs";
+import {BULK_COATS} from "./coat-bulk.generated.mjs?v=coat02";
 // Local review candidates only, not approval for distribution. Candidate source links; latest reviewed batch 2026-12-06.
 // Wikipedia colour facts only; upstream independence still requires review.
 export const COAT_CANDIDATES=Object.freeze({
