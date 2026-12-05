@@ -1,4 +1,5 @@
 import {isMajor,raceLabel} from "./model.mjs";
+import {themeFor} from "./event-themes.mjs";
 export const MODES=Object.freeze({impact:"インパクト",standard:"競馬中継",dramatic:"ドラマチック",simple:"シンプル"});
 const topGrade=r=>["G1","Jpn1"].includes(r.grade);
 const tierOf=r=>topGrade(r)?"elite":r.grade.endsWith("2")?"silver":"bronze";
@@ -9,9 +10,9 @@ export function racePresentation(r,{enabled=true,speed=1,mode="impact",sire="",d
  const length=top?1:mid?.72:.5;
  const frame=(tag,title,detail,cls,ms,cue,art="none",extra={})=>({tag,title,detail,cls:"major "+tier+" "+cls,ms:Math.round(ms*length),cue,art,...extra});
  const entry=r.popularity+"番人気｜"+(r.surface==="turf"?"芝":"ダート")+" "+r.distance+"m";
- const f=[];
+ const f=[],theme=themeFor(r);
  if(mode!=="standard")f.push(frame("DREAM BLOODLINE","その夢の先へ。","", "blackout",1050,"silence","none"));
- f.push(frame(mode==="standard"?"RACE PREVIEW":"NEXT RACE",mode==="standard"?label:"次回予告",label+"｜"+r.grade,"teaser",1900,"intro","crest"));
+ f.push(frame(mode==="standard"?"RACE PREVIEW":"NEXT RACE",mode==="standard"?label:"次回予告",label+"｜"+r.grade+(theme?"｜"+theme.line:""),"teaser",1900,"intro","crest"));
  if((top||mode==="dramatic")&&sire&&dam&&mode!=="standard")f.push(frame("BLOODLINE","受け継がれた夢",sire+" × "+dam,"bloodline",1800,"bloodline","pedigree"));
  f.push(frame(r.grade+"｜出走",label,entry,"cutin",1800,"start","gate"));
  f.push(frame("RACE ON","レーススタート",horse||"各馬スタート","racing",1900,"gallop","gallop"));
