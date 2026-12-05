@@ -26,7 +26,7 @@ try{
  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name+" setup fits viewport");
  await page.screenshot({path:resolve(dir,name+"-setup.png"),fullPage:true});
  await page.locator("#name").fill("実機検証馬");await page.locator("#routeMode").selectOption(name==="mobile"?"manual":"auto");
- await page.locator("#run").click();await page.locator("#voiceOn").evaluate(el=>{el.checked=false;el.dispatchEvent(new Event("change"));});
+ await page.locator("#run").click();check(await page.locator("#stage").evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1;}),name+" initial stage visible");await page.locator("#voiceOn").evaluate(el=>{el.checked=false;el.dispatchEvent(new Event("change"));});
  await page.locator("#pause").click();check((await page.locator("#stage").getAttribute("class")).includes("motion-paused"),name+" pause");
  await page.locator("#pause").click();
  if(name==="desktop"){
@@ -34,7 +34,7 @@ try{
  for(let i=0;i<1200;i++){
   if(await page.locator("#result").isVisible())break;
   if(await page.locator("#push").isVisible())await page.locator("#push").click();
-  if(await page.locator("#stage").evaluate(el=>el.classList.contains("logo-reveal"))){await page.screenshot({path:resolve(dir,name+"-victory.png")});break;}
+  if(await page.locator("#stage").evaluate(el=>el.classList.contains("logo-reveal"))){await page.clock.runFor(450);check(await page.locator("#stage").evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=-1&&r.bottom<=innerHeight+1;}),name+" complete victory stage visible");await page.locator("#stage").screenshot({path:resolve(dir,name+"-victory.png"),animations:"disabled"});break;}
   await page.clock.runFor(500);
  }
  // Ensure the victory is reachable independently of the frame screenshot.
@@ -45,7 +45,7 @@ try{
  }
  for(let i=0;i<3;i++)await page.locator("#speed").click();
  check((await page.locator("#speed").textContent()).includes("×8"),name+" 8x");
- await page.locator("#skip").click();check(await page.locator("#result").isVisible(),name+" retirement");
+ await page.locator("#skip").click();check(await page.locator("#result").isVisible(),name+" retirement");check(await page.locator("#result h2").evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;}),name+" result heading visible");
  check((await page.locator("#error").textContent())==="",name+" no save error");
  const saved=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),SAVE_KEY);
  check(saved.collection.horses.length===1,name+" persisted career");
