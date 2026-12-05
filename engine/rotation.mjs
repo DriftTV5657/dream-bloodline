@@ -50,7 +50,7 @@ export function planRotation(horse,races,nowWeek,{minRest=4,horizon=26,maxFatigu
   const earliest=Math.max(nowWeek,(horse.lastRaceWeek??-Infinity)+minRest);
   const window=races.filter(r=>Number.isInteger(r.week)&&r.week>=earliest&&r.week<=nowWeek+horizon&&ageAppropriate(horse,r)&&(!p||matches(r,p,horse)));
   // Only current eligibility is known; a target that needs future earnings stays conditional.
-  const grade={G1:5,Jpn1:5,G2:4,Jpn2:4,G3:3,Jpn3:3,OP:2,L:2,WIN:1,MAIDEN:0,DEBUT:0};
+  const grade={G1:5,Jpn1:5,G2:4,Jpn2:4,G3:3,Jpn3:3,LOCAL:2,A:2,B:1,C:1,OP:2,L:2,WIN:1,MAIDEN:0,DEBUT:0};
   const rank=r=>grade[r.grade]??0;
   const candidates=isOpenFallbackHorse(horse)?preferredRacePool(horse,window.filter(r=>eligibility(horse,r).eligible)):window.filter(r=>{const e=eligibility(horse,r);return e.eligible||e.reason==="earnings";});
   const target=candidates.sort((a,b)=>rank(b)-rank(a)||a.week-b.week||String(a.id).localeCompare(String(b.id)))[0];
