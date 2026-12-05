@@ -1,3 +1,5 @@
+import {preparationFrames,debutFrames} from "../preview/preparation.mjs";
+import {sceneMarkup} from "../preview/scenes.mjs";
 import {birthDiagnosis,birthFrames} from "../preview/birth.mjs";
 import {GOALS,gameCompatibility,recommendPartners,randomPair} from "../preview/registry-match.mjs";
 import assert from "node:assert/strict";
@@ -50,6 +52,15 @@ for(const opts of [{speed:8},{enabled:false},{mode:"simple"}])check(birthFrames(
 check(birthFrames({...a,foal:{...a.foal,mutation:"exceptional"}}).some(f=>f.tag==="A RARE BEGINNING"),"rare reveal");
 check(!birthFrames({...a,foal:{...a.foal,mutation:"none"}}).some(f=>f.tag==="A RARE BEGINNING"),"ordinary birth");
 check(!birthFrames({...a,foal:{...a.foal,mutation:"exceptional"}},{mode:"standard"}).some(f=>f.tag==="A RARE BEGINNING"),"standard mode");
+const prep=preparationFrames(a.foal);check(prep.map(f=>f.tag).join(",")==="GROWING UP,STABLE,TRAINING,POTENTIAL CHECK","pre-debut sequence");
+check(prep.reduce((t,f)=>t+f.ms,0)===3700,"short duration");
+for(const opts of [{speed:8},{enabled:false},{mode:"simple"}])check(preparationFrames(a.foal,opts).length===0&&debutFrames(a.career.history[0],opts).length===0,"skip preparation");
+check(preparationFrames(a.foal,{mode:"standard"}).length===2,"compact broadcast mode");
+check(debutFrames(null).length===0,"never invent a debut");
+const example={grade:"MAIDEN",age:3,month:9,registry:"NAR",surface:"dirt",distance:1600};
+check(debutFrames(example)[0].title==="初出走"&&debutFrames(example)[0].detail.includes("地方"),"first start is not always debut grade");
+check(debutFrames({...example,grade:"DEBUT"})[0].title==="新馬戦デビュー","debut grade");
+for(const art of ["pasture","stable","training"])for(let i=0;i<5;i++){const svg=sceneMarkup(art,{appearance:i,available:new Set([0,1,2,3,4])});check(svg.includes("<image")&&svg.includes('preserveAspectRatio="xMidYMid meet"')&&!svg.includes("scale(-1"),"approved art "+art+" "+i);}
 check(a.career.retired&&a.career.history.length===a.career.starts,"retirement");
 check(chooseRunRoute(a,"mile").career.history.filter(r=>r.age===2).length===a.career.history.filter(r=>r.age===2).length,"route");
 if(process.argv[2]){
@@ -69,7 +80,7 @@ if(process.argv[2]){
 }
 for(let i=0;i<100;i++){
   const pair=actual.pairing(males[i*17%males.length].id,females[i*13%females.length].id);
-  const run=createRun(pair.sire,pair.dam,{seed:i+1,name:"検証"+i,lookup:actual.lookup});const beforeBirth=JSON.stringify(run);birthFrames(run);check(JSON.stringify(run)===beforeBirth,"birth preserves career "+i);
+  const run=createRun(pair.sire,pair.dam,{seed:i+1,name:"検証"+i,lookup:actual.lookup});const beforeBirth=JSON.stringify(run);birthFrames(run);preparationFrames(run.foal);const first=run.career.history[0],debut=debutFrames(first);check(JSON.stringify(run)===beforeBirth,"birth and training preserve career "+i);check(first?debut.length===1&&debut[0].detail.includes(first.age+"歳 "+first.month+"月")&&JSON.stringify(debut)===JSON.stringify(debutFrames({...first,finish:999,popularity:999}))&&debut[0].detail.includes(first.distance+"m"):debut.length===0,"first entry matches record and no outcome leak "+i);
   check(run.career.retired&&run.career.starts===run.career.history.length,"real registry career "+i);
   check(pair.riskPercent===null&&run.foal.traits&&run.foal.sireId===pair.sire.id,"real registry profile "+i);const t=actual.pedigree(pair.sire.id,pair.dam.id);check(t.levels.flat().length===62&&t.known+t.levels.flat().filter(x=>!x.id).length===62&&JSON.stringify([...t.common].sort())===JSON.stringify(pair.crosses.map(c=>c.id).sort()),"pedigree and engine agree "+i);
  }
