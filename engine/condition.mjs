@@ -18,11 +18,11 @@ export function initializeCondition(h){
  return {...h,durability:clamp(num(h.durability,"durability")),fatigue:0,fitness:45,injuryWeeks:0,injured:false,retired:false,starts:0};
 }
 export function weeklyUpdate(h,action="rest"){
- if(!["rest","light","normal","hard"].includes(action))throw new Error("invalid action");
+ if(!["rest","light","normal","hard","pasture","rebuild"].includes(action))throw new Error("invalid action");
  if(h.retired)return {...h};
  const fatigue=num(h.fatigue,"fatigue"),fitness=num(h.fitness,"fitness");
  if(h.injured){const left=Math.max(0,h.injuryWeeks-1);return {...h,injuryWeeks:left,injured:left>0,fatigue:clamp(fatigue-12),fitness:clamp(fitness-2)};}
- const changes={rest:[-14,-2],light:[-7,1],normal:[5,4],hard:[13,6]}[action];
+ const changes={rest:[-14,-2],light:[-7,1],normal:[5,4],hard:[13,6],pasture:[-18,-4],rebuild:[2,8]}[action];
  return {...h,fatigue:clamp(fatigue+changes[0]),fitness:clamp(fitness+changes[1])};
 }
 export function raceRisk(h,week){
