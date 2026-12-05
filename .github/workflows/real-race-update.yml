@@ -1,0 +1,43 @@
+name: Real race names alpha update
+on:
+  push:
+    branches: [rebuild/spectator-ui]
+    paths: ['.github/workflows/real-race-update.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: publication
+      - name: Apply real race calendar to latest public alpha
+        run: |
+          sha256sum publication/preview/alpha-registry.json publication/preview/coat-bulk.generated.mjs > before.sha
+          node tools/apply-real-races.mjs publication
+          sha256sum -c before.sha
+          node tools/test-real-races.mjs publication
+      - name: Browser test public entry and save
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium
+          EXPECT_COATS=$(node --input-type=module -e 'import {readFileSync} from "node:fs"; import {realCoat} from "./publication/preview/real-coats.mjs"; console.log(JSON.parse(readFileSync("publication/preview/alpha-registry.json")).horses.filter(realCoat).length)') node tools/test-public-alpha.mjs publication
+      - name: Stage validated update
+        run: |
+          cd publication
+          git checkout -b release/alpha-real-races-01
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add engine/real-race-calendar.mjs engine/career.mjs engine/local.mjs engine/international.mjs preview/model.mjs preview/app.mjs preview/index.html alpha-sources.html
+          git diff --cached --stat
+          git diff --quiet HEAD -- preview/alpha-registry.json preview/coat-bulk.generated.mjs preview/style.css
+          git commit -m 'Use real named flat race fixtures across domestic and international programs'
+          git push origin HEAD:refs/heads/release/alpha-real-races-01
