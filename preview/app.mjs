@@ -3,6 +3,7 @@ import {SAVE_KEY,ACHIEVEMENTS,emptySave,decodeSave,encodeSave,mergeSaves,saveRun
 import {leading,LEADING_METRICS,bestWins} from "./leading.mjs";
 import {racePresentation,victoryPresentation,resultDelay} from "./presentation.mjs";
 import {sceneMarkup,horsePortrait} from "./scenes.mjs";
+import {motionClasses} from "./cinema.mjs";
 import {horseAppearance,appearanceLabel} from "./horse-appearance.mjs";
 import {createMixer} from "./audio.mjs";
 import {photoFrame,specialVictory} from "./special.mjs";
@@ -62,7 +63,8 @@ function cancelVoice(){try{window.speechSynthesis?.cancel();}catch{}}
 function speak(message){if(!$("voiceOn").checked||speed>=8||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;try{cancelVoice();const u=new SpeechSynthesisUtterance(message);u.lang="ja-JP";u.rate=Math.min(2,1+speed*.12);u.volume=Number($("voiceVolume").value)/100;window.speechSynthesis.speak(u);}catch{}}
 function stop(){clearTimeout(timer);timer=null;clearInterval(bgmTimer);mixer?.stop();cancelVoice();}
 function fail(e){stop();text("error",String(e?.message??e));$("setup").hidden=false;$("live").hidden=$("result").hidden=true;}
-function stage(tag,title,detail,cls="",art="none"){text("stageTag",tag);text("stageTitle",title);text("stageDetail",detail);$("stage").className="stage"+(cls?" "+cls:"");$("stageArt").className="scene-art"+(["gate","gallop","stretch","portrait","finish"].includes(art)?" wide-scene":"");$("stageArt").innerHTML=sceneMarkup(art,{surface:activeSurface,available:availableStickers,appearance:appearanceIndex(run?.foal.id),sireAppearance:appearanceIndex(run?.sire.id),damAppearance:appearanceIndex(run?.dam.id),number:activeNumber,profile:horseAppearance(run?.foal.id),sireProfile:horseAppearance(run?.sire.id),damProfile:horseAppearance(run?.dam.id)});}
+function syncMotion(){const el=$("stage");el.className=el.className.replace(/\bmotion-(?:x[1248]|paused)\b/g,"").replace(/\s+/g," ").trim()+" "+motionClasses(speed,paused);}
+function stage(tag,title,detail,cls="",art="none"){text("stageTag",tag);text("stageTitle",title);text("stageDetail",detail);$("stage").className="stage"+(cls?" "+cls:"");syncMotion();$("stageArt").className="scene-art"+(["gate","gallop","stretch","portrait","finish"].includes(art)?" wide-scene":"");$("stageArt").innerHTML=sceneMarkup(art,{surface:activeSurface,available:availableStickers,appearance:appearanceIndex(run?.foal.id),sireAppearance:appearanceIndex(run?.sire.id),damAppearance:appearanceIndex(run?.dam.id),number:activeNumber,profile:horseAppearance(run?.foal.id),sireProfile:horseAppearance(run?.sire.id),damProfile:horseAppearance(run?.dam.id)});}
 function append(message){const div=document.createElement("div");div.textContent=message;$("log").prepend(div);}
 function eventText(e){return ({ "local-transfer":"地方競馬へ移籍","injury":e.careerEnding?"故障により引退":"故障・休養へ","spell-start":"放牧・調整開始","spell-end":"復帰調教完了","entry-excluded":"出走除外・次走を再検討","priority-earned":"優先出走権を獲得","retirement":"引退"})[e.type]??e.type;}
 function schedule(ms){clearTimeout(timer);if(!paused&&!waiting)timer=setTimeout(step,Math.max(30,ms/speed));}
@@ -99,8 +101,8 @@ $("sire").onchange=refreshPairPortraits;$("dam").onchange=refreshPairPortraits;$
 $("run").onclick=()=>{try{text("error","");const [s,d]=parents();if(!s||!d)throw Error("父馬と母馬を選択してください");let value=seed();while(saved.collection.horses.some(h=>h.id==="preview-"+value.toString(16)))value=seed();start(createRun(s,d,{seed:value,name:$("name").value,lookup:pedigreeLookup(saved)}),$("routeMode").value==="manual");}catch(e){fail(e);}};
 $("routeConfirm").onclick=()=>{try{run=chooseRunRoute(run,$("route").value);items=timeline(run);cursor=items.findIndex(e=>e.kind==="route")+1;chosen=true;waiting=false;paused=false;$("routePanel").hidden=true;bgm();schedule(100);}catch(e){fail(e);}};
 $("push").onclick=()=>{if(pending&&!$("push").hidden&&!paused&&!waiting){clearTimeout(timer);showRace(pending);}};
-$("pause").onclick=()=>{if(waiting)return;paused=!paused;text("pause",paused?"再開":"一時停止");if(paused)stop();else{bgm();schedule(100);}};
-$("speed").onclick=()=>{speed=SPEEDS[(SPEEDS.indexOf(speed)+1)%SPEEDS.length];text("speed","速度 ×"+speed);mixer?.stop("sfx");bgm();if(speed===8)cancelVoice();if(!paused&&!waiting)schedule(100);};
+$("pause").onclick=()=>{if(waiting)return;paused=!paused;syncMotion();text("pause",paused?"再開":"一時停止");if(paused)stop();else{bgm();schedule(100);}};
+$("speed").onclick=()=>{speed=SPEEDS[(SPEEDS.indexOf(speed)+1)%SPEEDS.length];syncMotion();text("speed","速度 ×"+speed);mixer?.stop("sfx");bgm();if(speed===8)cancelVoice();if(!paused&&!waiting)schedule(100);};
 $("fx").onclick=()=>{fx=!fx;text("fx","演出 "+(fx?"ON":"OFF"));if(!fx&&pending&&!paused&&!waiting){clearTimeout(timer);showRace(pending);}};
 $("skip").onclick=()=>{if(manual&&!chosen&&items.some(e=>e.kind==="route")){clearTimeout(timer);pending=null;frames=[];celebrations=[];silentScene=false;mixer?.stop();$("push").hidden=true;cursor=items.findIndex(e=>e.kind==="route");paused=waiting=false;text("pause","一時停止");step();}else finish();};
 $("presentationMode").onchange=()=>{if($("presentationMode").value==="simple"&&pending&&!paused&&!waiting){clearTimeout(timer);showRace(pending);}};
