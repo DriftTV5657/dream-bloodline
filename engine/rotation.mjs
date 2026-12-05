@@ -1,5 +1,6 @@
 import {eligibility} from "./race-eligibility.mjs";
 import {ageAppropriate} from "./age-policy.mjs";
+import {preferredRacePool,isOpenFallbackHorse,isOpen} from "./open-fallback.mjs";
 
 // Route labels are game policy, not actual race-program data.
 export const ROUTES=Object.freeze({
@@ -49,12 +50,12 @@ export function planRotation(horse,races,nowWeek,{minRest=4,horizon=26,maxFatigu
   const earliest=Math.max(nowWeek,(horse.lastRaceWeek??-Infinity)+minRest);
   const window=races.filter(r=>Number.isInteger(r.week)&&r.week>=earliest&&r.week<=nowWeek+horizon&&ageAppropriate(horse,r)&&(!p||matches(r,p,horse)));
   // Only current eligibility is known; a target that needs future earnings stays conditional.
-  const grade={G1:5,Jpn1:5,G2:4,Jpn2:4,G3:3,Jpn3:3,OP:2,WIN:1,MAIDEN:0,DEBUT:0};
+  const grade={G1:5,Jpn1:5,G2:4,Jpn2:4,G3:3,Jpn3:3,OP:2,L:2,WIN:1,MAIDEN:0,DEBUT:0};
   const rank=r=>grade[r.grade]??0;
-  const candidates=window.filter(r=>{const e=eligibility(horse,r);return e.eligible||e.reason==="earnings";});
+  const candidates=isOpenFallbackHorse(horse)?preferredRacePool(horse,window.filter(r=>eligibility(horse,r).eligible)):window.filter(r=>{const e=eligibility(horse,r);return e.eligible||e.reason==="earnings";});
   const target=candidates.sort((a,b)=>rank(b)-rank(a)||a.week-b.week||String(a.id).localeCompare(String(b.id)))[0];
   if(!target)return {target:null,prep:[],reason:"no-race"};
-  const available=window.filter(r=>r.week<=target.week-minRest&&eligibility(horse,r).eligible&&rank(r)<=rank(target)&&!(horse.hasG1Win&&rank(r)<3));
+  const available=window.filter(r=>r.week<=target.week-minRest&&eligibility(horse,r).eligible&&rank(r)<=rank(target)&&!(isOpenFallbackHorse(horse)&&rank(r)<3));
   const prep=available.sort((a,b)=>b.week-a.week||rank(b)-rank(a))[0];
-  return {route,target:{id:target.id,week:target.week,conditional:!eligibility(horse,target).eligible},prep:prep?[{id:prep.id,week:prep.week}]:[],reason:"planned"};
+  return {route,target:{id:target.id,week:target.week,conditional:!eligibility(horse,target).eligible},prep:prep?[{id:prep.id,week:prep.week}]:[],reason:isOpenFallbackHorse(horse)&&isOpen(target)?"open-fallback":"planned"};
 }
