@@ -58,7 +58,7 @@
 .stage.theme-purple{--event-bg:#453365;--event-accent:#dfc9ff}
 .stage.theme-night{--event-bg:#202d4a;--event-accent:#f4d8a0}
 .stage.event-theme:not(.special):not(.racing):not(.stretch){background:radial-gradient(ellipse at center,var(--event-bg),#101b18 84%);border-color:var(--event-accent)}
-.stage.event-theme .stage-art{color:var(--event-accent)}
+.stage.event-theme .scene-art{color:var(--event-accent)}
 .stage.event-theme:not(.special) h2{color:var(--event-accent)}
 .stage.event-theme .event-motifs{animation:event-drift calc(2.8s * var(--motion-factor,1)) ease-in-out infinite alternate}
 .stage.event-theme .motif-petal .event-motifs,.stage.event-theme .motif-maple .event-motifs,.stage.event-theme .motif-snow .event-motifs{animation:event-fall calc(3.2s * var(--motion-factor,1)) ease-in-out infinite alternate}
