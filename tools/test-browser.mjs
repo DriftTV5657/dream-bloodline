@@ -107,8 +107,8 @@ try{
  await page.locator("#breedResult").click();
  const savedReview=await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith("dream-bloodline.rebuild.review.v1.")).map(k=>JSON.parse(localStorage.getItem(k))));
  check(savedReview.length===1&&savedReview[0].collection.horses[0].status==="breeding","review breeding registration");
- const parent=savedReview[0].collection.horses[0];
- await page.locator("#back").click();await page.locator(parent.sex==="M"?"#sire":"#dam").selectOption(parent.id);
+ const reviewParent=savedReview[0].collection.horses[0];
+ await page.locator("#back").click();await page.locator(reviewParent.sex==="M"?"#sire":"#dam").selectOption(reviewParent.id);
  await page.locator("#name").fill("レビュー二代目");await page.locator("#run").click();await page.locator("#skip").click();
  check(await page.locator("#error").textContent()==="","review second-generation saved");
  await page.reload();await page.locator("#setup details summary").click();await upload();
@@ -117,6 +117,8 @@ try{
  await page.locator("#collectionClose").click();await page.locator("#reviewExit").click();
  check(await page.locator("#sire").inputValue()==="demo-s1","review exit restores demo selection");
  check(await page.evaluate(k=>localStorage.getItem(k)===null,SAVE_KEY),"review never writes demo save");
+ await page.locator("#setup-audioReset").evaluate(el=>el.click());await page.locator("#setup-sfxVolume").evaluate(el=>{el.value=37;el.dispatchEvent(new Event("input"));});await page.reload();check(await page.locator("#setup-sfxVolume").inputValue()==="37"&&await page.locator("#sfxVolume").inputValue()==="37","audio preference restored and synchronized");
+ await page.locator("#collectionTop").click();await page.locator("[data-collection=progress]").click();check((await page.locator("#collectionList").textContent()).includes("勝ち上がり率"),"collection progress visible");
  check(errors.length===0,"review no uncaught JS errors: "+errors.join(";"));await context.close();
  console.log("Browser checks passed: "+passed);
 }finally{await browser?.close();await new Promise(r=>server.close(r));}

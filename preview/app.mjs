@@ -1,3 +1,4 @@
+import {AUDIO_DEFAULTS,readAudio,writeAudio,paginate,collectionProgress,savedSiblings} from "./beta-features.mjs";
 import {raceDetailRows} from "./race-details.mjs";
 import {reviewStorageKey,loadReviewSave,storeReviewSave} from "./review-save.mjs";
 import {openReviewRegistry} from "./registry-bridge.mjs";
@@ -25,7 +26,7 @@ if(typeof Image!=="undefined")preloadStickers(Image).then(v=>{availableStickers=
 let reviewRegistry=null,reviewParents=[],reviewToken=0,reviewKey=null,demoSaved=null,demoBlocked=false;
 const activePool=()=>parentPool(saved);
 const activeLookup=()=>pedigreeLookup(saved);
-let saved=emptySave(),storageBlocked=false,collectionTab="all",albumId=null;
+let saved=emptySave(),storageBlocked=false,collectionTab="all",albumId=null,collectionPage=0;
 try{const raw=localStorage.getItem(SAVE_KEY);if(raw)saved=decodeSave(raw);}catch{storageBlocked=true;}
 function commit(next){if(storageBlocked)throw Error("検証版セーブを読み込めないため保存停止中です。元データは上書きしません。");if(reviewRegistry)storeReviewSave(localStorage,reviewKey,next);else localStorage.setItem(SAVE_KEY,encodeSave(next));saved=next;refreshTitle();}
 function refreshTitle(){text("playerTitle",saved.title?"称号："+ACHIEVEMENTS[saved.title][0]:"称号未設定");}
@@ -37,7 +38,8 @@ function renderCollection(){
  text("collectionStats","生産 "+all.length+"頭｜殿堂 "+all.filter(h=>h.hall).length+"頭｜実績 "+earned.length+"/"+Object.keys(ACHIEVEMENTS).length);
  selectOptions("titleSelect",[["","称号なし"],...earned.map(id=>[id,ACHIEVEMENTS[id][0]])],saved.title??"");
  const list=$("collectionList");list.replaceChildren();
- $("leadingControls").hidden=collectionTab!=="leading";
+ $("leadingControls").hidden=collectionTab!=="leading";$("collectionPager").hidden=true;
+ if(collectionTab==="progress"){const p=collectionProgress(saved);for(const [label,value] of [["生産頭数",p.produced+"頭"],["勝ち上がり",p.winners+"頭"],["勝ち上がり率",p.produced?(p.winners/p.produced*100).toFixed(1)+"%":"—"],["通算成績",p.starts+"戦"+p.wins+"勝"],["重賞勝利",p.graded+"勝"],["G1級勝利",p.g1+"勝"],["殿堂入り",p.hall+"頭"],["繁殖登録",p.breeding+"頭"],["最高世代",p.generations+"世代"],["実績達成",earned.length+"/"+Object.keys(ACHIEVEMENTS).length]])line(list,"p",label+"： "+value);return;}
  if(collectionTab==="legacy"){renderLegacy(list,legacyIndex(saved));return;}
  if(collectionTab==="album"){renderAlbum(list,legacyIndex(saved));return;}
  if(collectionTab==="leading"){
@@ -47,7 +49,8 @@ function renderCollection(){
  for(const r of rows){const card=document.createElement("article");card.className="leading-grid";const rank=document.createElement("span");rank.className="rank";rank.textContent=r.rank;const info=document.createElement("div"),name=document.createElement("h3"),value=document.createElement("p"),detail=document.createElement("p"),best=document.createElement("p");name.textContent=r.name;value.className="metric";value.textContent=LEADING_METRICS[metric]+"："+(metric==="winRate"?r.winRate.toFixed(1)+"%":r[metric]+(metric==="count"?"頭":"勝"));detail.textContent="産駒 "+r.count+"頭｜"+r.starts+"戦"+r.wins+"勝｜G1級 "+r.g1+"勝｜重賞 "+r.graded+"勝";best.textContent="代表産駒："+r.best.name+"（G1級"+r.best.g1+"勝）";info.append(name,value,detail,best);card.append(rank,info);list.append(card);}return;
  }
  if(collectionTab==="achievements"){for(const [id,[name,desc,hidden]] of Object.entries(ACHIEVEMENTS)){const div=document.createElement("p"),has=earned.includes(id);div.textContent=(has?"✓ ":"🔒 ")+(hidden&&!has?"？？？":name+" ― "+desc);list.append(div);}return;}
- const horses=collectionView(saved,collectionTab,$("collectionSearch").value);
+ const page=paginate(collectionView(saved,collectionTab,$("collectionSearch").value),collectionPage);collectionPage=page.page;const horses=page.rows;
+ $("collectionPager").hidden=page.pages<=1;text("collectionPageLabel",(page.page+1)+" / "+page.pages+"（"+page.total+"頭）");$("collectionPrev").disabled=page.page===0;$("collectionNext").disabled=page.page===page.pages-1;
  if(!horses.length){list.textContent="該当する産駒はいません。";return;}
  for(const h of horses){const card=document.createElement("article");card.className="horse-card";const title=document.createElement("h3");title.textContent=h.name+" "+(h.sex==="M"?"牡":"牝")+"｜第"+h.generation+"世代"+(h.hall?" ★殿堂":"");const info=document.createElement("p");const lookup=pedigreeLookup(saved);info.textContent=(lookup(h.sireId)?.name??h.sireId)+" × "+(lookup(h.damId)?.name??h.damId)+"｜"+h.career.starts+"戦"+h.career.wins+"勝｜G1級 "+h.career.g1Wins+"勝";const portrait=document.createElement("div");portrait.className="horse-portrait";portrait.innerHTML=horsePortrait(horseAppearance(h.id),availableStickers);const look=document.createElement("p");look.textContent=appearanceLabel(horseAppearance(h.id),availableStickers);card.append(title,portrait,look,info);
  const actions=document.createElement("div");actions.className="actions";
@@ -97,7 +100,8 @@ const rand=a=>a[Math.floor(Math.random()*a.length)];
 const seed=()=>crypto.getRandomValues(new Uint32Array(1))[0];
 const text=(id,value)=>{$(id).textContent=value;};
 function selectOptions(id,rows,selected){const el=$(id);el.replaceChildren(...rows.map(([v,label])=>new Option(label,v)));if(rows.some(r=>r[0]===selected))el.value=selected;}
-function refreshPairPortraits(){for(const id of ["sire","dam"]){const h=activePool().find(h=>h.id===$(id).value),el=$(id+"Portrait");if(!el)continue;el.innerHTML=h?horsePortrait(horseAppearance(h.id),availableStickers):"";}}
+function updateSiblings(){const [s,d]=parents(),box=$("savedSiblings");box.replaceChildren();if(!s||!d)return;const hs=savedSiblings(saved,s.id,d.id);text("siblingCount","同配合の保存産駒 "+hs.length+"頭（自家生産のみ）");for(const h of hs.slice(-5).reverse())line(box,"p",h.name+"｜"+h.career.starts+"戦"+h.career.wins+"勝｜G1級 "+h.career.g1Wins+"勝");}
+function refreshPairPortraits(){for(const id of ["sire","dam"]){const h=activePool().find(h=>h.id===$(id).value),el=$(id+"Portrait");if(!el)continue;el.innerHTML=h?horsePortrait(horseAppearance(h.id),availableStickers):"";}updateSiblings();}
 function fill(sex){const id=sex==="M"?"sire":"dam",q=$(id+"Search").value.toLowerCase();selectOptions(id,activePool().filter(h=>h.sex===sex&&h.name.toLowerCase().includes(q)).map(h=>[h.id,h.name]),$(id).value);refreshPairPortraits();}
 function parents(){return [activePool().find(h=>h.id===$("sire").value),activePool().find(h=>h.id===$("dam").value)];}
 function shuffle(recommended){if(reviewRegistry){const [s,d]=selectReviewPair(activePool(),recommended);$("sireSearch").value=$("damSearch").value="";fill("M");fill("F");$("sire").value=s.id;$("dam").value=d.id;refreshPairPortraits();return;}const pairs=activePool().filter(h=>h.sex==="M").flatMap(s=>activePool().filter(h=>h.sex==="F").map(d=>[s,d]));const eligible=recommended?pairs.filter(([s,d])=>Math.abs(s.optimalDistance-d.optimalDistance)<=500&&Math.max(Math.min(s.traits.turf,d.traits.turf),Math.min(s.traits.dirt,d.traits.dirt))>=70):pairs;const [s,d]=rand(eligible.length?eligible:pairs);$("sireSearch").value=$("damSearch").value="";fill("M");fill("F");$("sire").value=s.id;$("dam").value=d.id;refreshPairPortraits();}
@@ -157,7 +161,12 @@ $("speed").onclick=()=>{speed=SPEEDS[(SPEEDS.indexOf(speed)+1)%SPEEDS.length];sy
 $("fx").onclick=()=>{fx=!fx;if(!fx){birthQueue=[];mixer?.stop("sfx");cancelVoice();}text("fx","演出 "+(fx?"ON":"OFF"));if(!fx&&pending&&!paused&&!waiting){clearTimeout(timer);showRace(pending);}};
 $("skip").onclick=()=>{if(manual&&!chosen&&items.some(e=>e.kind==="route")){clearTimeout(timer);birthQueue=[];pending=null;frames=[];celebrations=[];silentScene=false;mixer?.stop();$("push").hidden=true;cursor=items.findIndex(e=>e.kind==="route");paused=waiting=false;text("pause","一時停止");step();}else finish();};
 $("presentationMode").onchange=()=>{if($("presentationMode").value==="simple"){birthQueue=[];mixer?.stop("sfx");cancelVoice();if(pending&&!paused&&!waiting){clearTimeout(timer);showRace(pending);}}};
-$("bgmOn").onchange=()=>{initAudio();bgm();};$("sfxOn").onchange=()=>{if(!$("sfxOn").checked)mixer?.stop("sfx");};$("sfxVolume").oninput=()=>mixer?.stop("sfx");$("bgmVolume").oninput=()=>mixer?.stop("bgm");$("voiceOn").onchange=()=>{if(!$("voiceOn").checked)cancelVoice();};
+const audioKeys=Object.keys(AUDIO_DEFAULTS);
+function applyAudio(p){for(const k of audioKeys)for(const id of [k,"setup-"+k]){const el=$(id);if(typeof p[k]==="boolean")el.checked=p[k];else el.value=p[k];}}
+function audioChanged(k,el){const p=Object.fromEntries(audioKeys.map(id=>[id,typeof AUDIO_DEFAULTS[id]==="boolean"?$(id).checked:Number($(id).value)]));p[k]=typeof AUDIO_DEFAULTS[k]==="boolean"?el.checked:Number(el.value);applyAudio(p);writeAudio(localStorage,p);if(k==="sfxOn"||k==="sfxVolume")mixer?.stop("sfx");if(k==="bgmOn"||k==="bgmVolume"){if(!$("live").hidden)initAudio();bgm();}if(k==="voiceOn"&&!p.voiceOn||k==="voiceVolume")cancelVoice();}
+applyAudio(readAudio(localStorage));
+for(const k of audioKeys)for(const id of [k,"setup-"+k])$(id)[typeof AUDIO_DEFAULTS[k]==="boolean"?"onchange":"oninput"]=()=>audioChanged(k,$(id));
+for(const id of ["audioReset","setup-audioReset"])$(id).onclick=()=>{applyAudio(AUDIO_DEFAULTS);writeAudio(localStorage,AUDIO_DEFAULTS);mixer?.stop();cancelVoice();bgm();};
 $("replay").onclick=()=>start(run,false);
 $("retry").onclick=()=>{stop();$("result").hidden=true;$("setup").hidden=false;revealPanel("setup");$("name").focus({preventScroll:true});};
 $("back").onclick=()=>{stop();$("result").hidden=true;$("setup").hidden=false;revealPanel("setup");};
@@ -171,15 +180,15 @@ $("collectionTop").onclick=openCollection;$("collectionResult").onclick=openColl
 $("collectionClose").onclick=()=>{$("collectionPanel").hidden=true;$("setup").hidden=false;refreshParents();revealPanel("setup");};
 $("favoriteResult").onclick=()=>safe(()=>{commit(favorite(saved,run.foal.id));resultButtons();});
 $("breedResult").onclick=()=>safe(()=>{commit(breedRegister(saved,run.foal.id));resultButtons();refreshParents();});
-for(const b of document.querySelectorAll("[data-collection]"))b.onclick=()=>{collectionTab=b.dataset.collection;renderCollection();};
-$("collectionSearch").oninput=renderCollection;$("leadingRole").onchange=renderCollection;$("leadingMetric").onchange=renderCollection;
+for(const b of document.querySelectorAll("[data-collection]"))b.onclick=()=>{collectionTab=b.dataset.collection;collectionPage=0;renderCollection();};
+$("collectionSearch").oninput=()=>{collectionPage=0;renderCollection();};$("collectionPrev").onclick=()=>{collectionPage--;renderCollection();};$("collectionNext").onclick=()=>{collectionPage++;renderCollection();};$("leadingRole").onchange=renderCollection;$("leadingMetric").onchange=renderCollection;
 $("titleSelect").onchange=()=>safe(()=>{commit(setTitle(saved,$("titleSelect").value));renderCollection();});
 $("exportSave").onclick=()=>safe(()=>{if(reviewRegistry)throw Error("レビュー用セーブの書き出しは禁止です");const blob=new Blob([encodeSave(saved)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="dream-bloodline-preview-save.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
 $("importSave").onclick=()=>{if(!reviewRegistry)$("importFile").click();};
 $("importFile").onchange=async()=>{const f=$("importFile").files?.[0];$("importFile").value="";if(!f)return;try{if(f.size>20000000)throw Error("ファイルが大きすぎます");const incoming=decodeSave(await f.text());if(reviewRegistry)throw Error("レビュー用セーブは統合できません");commit(mergeSaves(saved,incoming));refreshParents();renderCollection();text("error","セーブを統合しました");}catch(e){text("error","読み込み失敗："+e.message);}};
 function reviewMode(registry,key=null,founders=[],loaded=null){
  if(registry){if(!reviewRegistry){demoSaved=saved;demoBlocked=storageBlocked;}saved=loaded;storageBlocked=false;}else if(reviewRegistry){saved=demoSaved;storageBlocked=demoBlocked;demoSaved=null;}
- reviewRegistry=registry;reviewKey=key;reviewParents=founders;collectionTab="all";albumId=null;refreshTitle();
+ reviewRegistry=registry;reviewKey=key;reviewParents=founders;collectionTab="all";collectionPage=0;albumId=null;refreshTitle();
  run=null;
  for(const id of ["exportSave","importSave","copy","share","png"])$(id).disabled=!!registry;
  $("reviewExit").disabled=!registry;
