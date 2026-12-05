@@ -1,0 +1,35 @@
+name: Registry bridge validation
+on:
+  push:
+    branches: [rebuild/race-eligibility]
+    paths:
+      - 'preview/registry-*.mjs'
+      - 'preview/registry-lab.html'
+      - 'tools/test-registry-bridge.mjs'
+      - '.github/workflows/registry-bridge.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.ref == 'refs/heads/rebuild/race-eligibility'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/checkout@v4
+        with:
+          ref: c3a1382f2e6126e1f50f6f1690b2eb70d727c22d
+          path: registry-review
+          persist-credentials: false
+      - name: Rebuild pinned review data (not publication approved)
+        working-directory: registry-review
+        run: |
+          node tools/build-unified-registry.mjs
+          node tools/build-corrected-review.mjs
+          node tools/build-ancestor-review.mjs
+      - name: Validate bridge and run 100 careers
+        run: node tools/test-registry-bridge.mjs registry-review/review/generated/ancestor-expanded-candidate.json
