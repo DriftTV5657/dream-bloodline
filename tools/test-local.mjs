@@ -3,6 +3,8 @@ import {exchangeCalendar,localCalendar,localClass,localRaceAllowed} from "../eng
 import {eligibility,selectField,transferToLocal} from "../engine/race-eligibility.mjs";
 import {ageAppropriate} from "../engine/age-policy.mjs";
 import {syntheticCalendar} from "../engine/career.mjs";
+import {preferredRacePool} from "../engine/open-fallback.mjs";
+import {planRotation} from "../engine/rotation.mjs";
 const h={id:"local",registry:"NAR",age:4,qualifyingEarnings:20,gradedWins:1,sex:"M",localWins:0};
 const get=(id,age=4)=>exchangeCalendar(age,"NAR").find(r=>r.eventId===id);
 assert.equal(localClass(h),"C");
@@ -26,4 +28,7 @@ const r=get("teio"),field=selectField(Array.from({length:40},(_,i)=>({...h,id:"h
 assert.equal(field.length,16);
 assert.equal(field.filter(x=>x.registry==="JRA").length,8);
 assert.equal(field.filter(x=>x.registry==="NAR").length,8);
-console.log("20 local and exchange assertions passed");
+const c=localCalendar(4,"NAR").filter(r=>r.week===110&&r.distance===2000);
+assert.equal(preferredRacePool(h,c.filter(r=>r.localClass==="C")).length,1);
+assert.equal(planRotation(h,c,104).target.id,c.find(r=>r.localClass==="C").id);
+console.log("22 local and exchange assertions passed");
