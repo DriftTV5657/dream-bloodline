@@ -1,0 +1,38 @@
+import {readFile,writeFile} from "node:fs/promises";
+import assert from "node:assert/strict";
+import {JRA_MORE,EXCHANGE_MORE} from "./race-expansion-data.mjs";
+const root=process.argv[2];const read=p=>readFile(root+"/"+p,"utf8");const write=(p,s)=>writeFile(root+"/"+p,s);
+const w=(m,d)=>Math.min(51,Math.floor((Date.UTC(2026,m-1,d)-Date.UTC(2026,0,1))/86400000/7));
+const rows=JRA_MORE.split("\n").map(l=>{let [name,venue,min,max,md,surface,distance,grade,sex]=l.split("|");const [m,d]=md.split("/").map(Number);return [name,venue,+min,+max,m,d,surface,+distance,grade,...(sex?[sex]:[])];});
+assert.equal(rows.filter(r=>r[8]==="L").length,62);
+let s=await read("engine/real-race-calendar.mjs");
+const start=s.indexOf("const R=["),end=s.indexOf("\n];",start);
+assert.ok(start>=0&&end>start);
+const old=JSON.parse("["+s.slice(start+9,end).trim().replace(/,\s*$/,"")+"]");
+const merged=new Map(old.map(r=>[r[0],r]));for(const row of rows)merged.set(row[0],row);
+s=s.slice(0,start)+"const R=[\n"+[...merged.values()].map(r=>" "+JSON.stringify(r)).join(",\n")+s.slice(end);
+await write("engine/real-race-calendar.mjs",s);
+let loc=await read("engine/local.mjs");
+const ex=EXCHANGE_MORE.split("\n").map(l=>{const [id,name,venue,min,max,md,dist,grade,sex]=l.split("|");const [m,d]=md.split("/").map(Number);return [id,name,venue,+min,w(m,d),+dist,grade,sex??null,+max,m];});
+const a=loc.indexOf("const slots=["),b=loc.indexOf("\n];",a);assert.ok(a>=0&&b>a);
+const original=JSON.parse("["+loc.slice(a+13,b).trim().replace(/,\s*$/,"")+"]");
+const dates={"kawasaki-kinen":[4,8],kashiwa:[5,5],sakitama:[6,24],teio:[7,1],nambu:[10,12],"jbc-classic":[11,3],"jbc-sprint":[11,3],"jbc-ladies":[11,3],"tokyo-daishoten":[12,29],diolite:[3,11],"nihon-tv":[9,30],"tokyo-hai":[10,8],"urawa-kinen":[11,25],empress:[5,13],"saga-kinen":[2,12],kurofune:[3,24],mercury:[7,20],cluster:[8,11],hakusan:[9,22],february:[2,22],champions:[12,6]};
+const combined=original.map(r=>{const [m,d]=dates[r[0]];return [...r.slice(0,4),w(m,d),...r.slice(5,7),r[7]??null,9,m];}).concat(ex);
+loc=loc.slice(0,a)+"const slots=[\n"+combined.map(r=>" "+JSON.stringify(r)).join(",\n")+loc.slice(b);
+loc=loc.replace('||age<3||age>9)return [];','||age<2||age>9)return [];').replace('slots.filter(s=>age>=s[3]).map(([eventId,name,venue,minAge,w,distance,grade,sex])','slots.filter(s=>age>=s[3]&&age<=s[8]).map(([eventId,name,venue,minAge,w,distance,grade,sex,maxAge,month])').replace('minAge,maxAge:9,week:(age-2)*52+w,month:Math.floor(w*12/52)+1','minAge,maxAge,week:(age-2)*52+w,month');
+await write("engine/local.mjs",loc);
+// Keep established event IDs, trial links, and the explicit user policy for 3yo mixed-age G1s.
+const metadata={"classic-1":["皐月賞","中山",4,19],"classic-2":["日本ダービー","東京",5,31],"classic-3":["菊花賞","京都",10,25],"filly-1":["桜花賞","阪神",4,12],"filly-2":["オークス","東京",5,24],"filly-3":["秋華賞","京都",10,18],"spring-1":["大阪杯","阪神",4,5],"spring-2":["天皇賞（春）","京都",5,3],"spring-3":["宝塚記念","阪神",6,14],"autumn-1":["天皇賞（秋）","東京",11,1],"autumn-2":["ジャパンカップ","東京",11,29],"autumn-3":["有馬記念","中山",12,27],"dirt-1":["羽田盃","大井",4,29],"dirt-2":["東京ダービー","大井",6,10],"dirt-3":["ジャパンダートクラシック","大井",10,7],"nhk-mile":["NHKマイルカップ","東京",5,10],yasuda:["安田記念","東京",6,7],sprinters:["スプリンターズステークス","中山",9,27],"mile-championship":["マイルチャンピオンシップ","京都",11,22],"queen-elizabeth":["エリザベス女王杯","京都",11,15],takamatsunomiya:["高松宮記念","中京",3,29],"victoria-mile":["ヴィクトリアマイル","東京",5,17]};
+let series=await read("engine/series.mjs");series=series.replace("const programMinAge=", "const metadata="+JSON.stringify(Object.fromEntries(Object.entries(metadata).map(([id,[name,venue,m,d]])=>[id,{name,venue,month:m,w:w(m,d)}])))+";\nconst programMinAge=");
+series=series.replace('week:(age-2)*52+w,month:Math.floor(w*12/52)+1','name:metadata[eventId].name,venue:metadata[eventId].venue,week:(age-2)*52+metadata[eventId].w,month:metadata[eventId].month');await write("engine/series.mjs",series);
+let trials=await read("engine/trials.mjs");
+const trialDates={yayoi:["弥生賞ディープインパクト記念","中山",3,8],"spring-stakes":["スプリングステークス","中山",3,15],aoba:["青葉賞","東京",4,25],kobe:["神戸新聞杯","阪神",9,21],"st-lite":["セントライト記念","中山",9,13],tulip:["チューリップ賞","阪神",3,1],"fillies-review":["フィリーズレビュー","阪神",3,7],flora:["フローラステークス","東京",4,26],rose:["ローズステークス","阪神",9,13],shion:["紫苑ステークス","中山",9,6],nzt:["ニュージーランドトロフィー","中山",4,11],"churchill-downs":["チャーチルダウンズカップ","阪神",4,4]};
+trials=trials.replace("const trials=", "const metadata="+JSON.stringify(Object.fromEntries(Object.entries(trialDates).map(([id,[name,venue,m,d]])=>[id,{name,venue,month:m,w:w(m,d)}])))+";\nconst trials=").replace('week:52+w,month:Math.floor(w*12/52)+1','name:metadata[eventId].name,venue:metadata[eventId].venue,week:52+metadata[eventId].w,month:metadata[eventId].month');
+await write("engine/trials.mjs",trials);
+let i=await read("engine/international.mjs");i=i.replace('[[\"cattleya\",47,1600,10],[\"zen-nippon\",50,1600,20]]:[[\"hyacinth\",7,1600,30],[\"fukuryu\",12,1800,40]]','[["cattleya",47,1600,10],["zen-nippon",49,1600,20]]:[["hyacinth",7,1600,30],["fukuryu",12,1800,40]]');await write("engine/international.mjs",i);
+// Keep the exact original registry and its storage hash. Only calendar resources change.
+let html=await read("preview/index.html");html=html.replace(/app\.mjs\?v=[^"]+/,"app.mjs?v=DB-ALPHA-REALRACE-02");await write("preview/index.html",html);
+let app=await read("preview/app.mjs");app=app.replace("./model.mjs?v=realrace01","./model.mjs?v=realrace02");await write("preview/app.mjs",app);
+let model=await read("preview/model.mjs");model=model.replace("../engine/career.mjs?v=realrace01","../engine/career.mjs?v=realrace02");await write("preview/model.mjs",model);
+let src=await read("alpha-sources.html");src=src.replace("</body>",'<p>2026年リステッド競走・交流重賞拡充：<a href="https://www.jra.go.jp/keiba/program/2026/pdf/listed.pdf">JRAリステッド競走一覧</a>、<a href="https://www.keiba.go.jp/dirtgraderace/2026/racelist/index.html">地方競馬2026ダートグレード日程</a>を参考に、競走名・距離・開催時期を独自に整理。全世界の競走網羅ではありません。</p></body>');await write("alpha-sources.html",src);
+console.log(JSON.stringify({newJra:merged.size-old.length,jraNamedRows:merged.size,exchangeRows:combined.length,listedRows:rows.filter(r=>r[8]==="L").length+1}));
