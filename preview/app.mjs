@@ -34,7 +34,7 @@ let reviewRegistry=null,reviewParents=[],reviewToken=0,reviewKey=null,demoSaved=
 const activePool=()=>parentPool(saved);
 const activeLookup=()=>pedigreeLookup(saved);
 function parentAppearance(id){const fact=reviewRegistry?.facts(id);if(!fact)return horseAppearance(id);return {original:coatIllustration(realCoat(fact)?.coat)};}
-function coatText(id){const fact=reviewRegistry?.facts(id);if(!fact)return "";const c=realCoat(fact);return c?c.coat+(c.candidate?"（出典候補・要確認）":"")+(exactCoatIllustration(c.coat)?"":"｜近似イラスト"):"毛色未確認";}
+function coatText(id){const fact=reviewRegistry?.facts(id);if(!fact)return "";const c=realCoat(fact);return c?c.coat+(c.candidate?"（出典候補・要確認）":"")+(coatIllustration(c.coat)===null?"｜対応イラスト未実装":exactCoatIllustration(c.coat)?"":"｜近似イラスト"):"毛色未確認";}
 let saved=emptySave(),storageBlocked=false,collectionTab="all",albumId=null,collectionPage=0;
 try{const raw=localStorage.getItem(SAVE_KEY);if(raw)saved=decodeSave(raw);}catch{storageBlocked=true;}
 function commit(next){if(storageBlocked)throw Error("検証版セーブを読み込めないため保存停止中です。元データは上書きしません。");if(reviewRegistry)storeReviewSave(localStorage,reviewKey,next);else localStorage.setItem(SAVE_KEY,encodeSave(next));saved=next;refreshTitle();}
