@@ -26,6 +26,7 @@ reject(()=>recommendPartners(reg,"sire","gelding"));reject(()=>gameCompatibility
 const tree=reg.pedigree("sire","dam");check(tree.levels.map(l=>l.length).join(",")==="2,4,8,16,32","five generation slots");check(tree.known===4&&tree.possible===62&&!tree.complete,"exact unknown count");check(tree.common.length===1&&tree.common[0]==="ancestor","shared ancestor highlight");check(tree.levels.flat().filter(x=>x.id===null).length===58,"unknown slots preserved");
 check(reg.searchPage("M",{limit:1}).total===2&&reg.searchPage("M",{limit:1,page:99}).page===1,"page bounds");check(reg.searchPage("M",{query:"no result"}).total===0,"empty search");check(reg.searchPage("M",{filter:"manual_unverified"}).total===0,"source filter");
 const multilingual=openReviewRegistry(dataset([{...row("name","M",2000),name:"テスト・ホース",labels:{en:"Test Horse"}}]));check(multilingual.search("M","てすとほーす").length===1&&multilingual.search("M","test horse").length===1,"kana and English normalization");
+const sourceAlias=openReviewRegistry(dataset([{...row("alias","M",2000),name:"別名",source:{labels:{en:"Original English Name",ja:"オリジナル"}}}]));check(sourceAlias.search("M","original english name").length===1&&sourceAlias.search("M","おりじなる").length===1,"actual Wikidata source labels searchable");
 check(reg.lookup("sire").sireId==="ancestor","ancestry bridge");
 check(reg.search("M","SIRE").length===1&&reg.search("F","sire").length===0,"sex search");
 check(JSON.stringify(fictionalProfile("sire"))===JSON.stringify(fictionalProfile("sire")),"repeatable profile");
