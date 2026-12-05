@@ -93,3 +93,21 @@ html{overflow-anchor:none}.stage.major,.stage.victory{animation:stage-fade .35s 
 
 /* Memorial album, derived only from existing save records. */
 .memorial-album{padding:16px;border:1px solid #b49555;border-radius:12px;background:linear-gradient(145deg,#fffdf4,#edf3e9);overflow-wrap:anywhere}.memorial-album small{color:#856a33;letter-spacing:.12em;font-size:11px}.memorial-album h3{border-top:1px solid #d5d9cd;padding-top:12px;margin-top:18px}.memorial-album .horse-portrait{width:min(100%,220px);height:150px;margin:8px auto}.memorial-album button,.legacy-record button{margin:4px 4px 4px 0;max-width:100%;overflow-wrap:anywhere}.legacy-record,.generation-row{padding:10px 12px;border:1px solid var(--line);border-radius:9px;margin:8px 0;background:#f7f9f3}.legacy-record p{font-weight:600}.generation-row{font-variant-numeric:tabular-nums}
+
+/* OP Beta-inspired broadcast restoration. All master horse images unchanged. */
+#live{background:linear-gradient(155deg,#fffef7,#e7eee6);border:1px solid #b3bcae}
+#liveName{font-weight:900;letter-spacing:.06em}
+.stage.everyday{min-height:clamp(235px,38vw,340px);border:2px solid #91ab9c;background:radial-gradient(ellipse at 50% 24%,#55766b,#142b2b 74%);box-shadow:inset 0 0 34px #071918a0,0 5px 12px #092c1b30}
+.stage.everyday .wide-scene{width:min(100%,640px);height:auto;aspect-ratio:640/216}.stage.everyday .wide-scene svg{max-height:none}
+.stage.everyday.entry{background:linear-gradient(120deg,#203944,#526e7a,#182d38)}.stage.everyday.stretch{background:linear-gradient(115deg,#0a2821,#396b48,#0a2821)}
+.stage.major.charge,.stage.major.duel,.stage.major.announce{background:radial-gradient(ellipse at center,#8b2823,#240c18 72%);border:2px solid #f29c77;box-shadow:inset 0 0 35px #fa553c55}
+.stage.major.heat-gold{background:radial-gradient(ellipse at center,#b37a27,#312113 67%,#110e0b);border-color:#ffdc82;box-shadow:inset 0 0 44px #ffcf5b55}
+.stage.charge h2,.stage.duel h2,.stage.announce h2{font-weight:1000;font-style:italic;color:#fff1d0;text-shadow:0 3px 0 #78291d,0 0 17px #ffc673;font-size:clamp(28px,6.8vw,48px)}
+.stage.charge .scene-art,.stage.duel .scene-art,.stage.announce .scene-art{animation:cutin-slide calc(.45s * var(--motion-factor,1)) ease-out both}
+@keyframes cutin-slide{from{transform:translateX(-12%);opacity:.4}to{transform:translateX(0);opacity:1}}
+.stage.race-result{background:radial-gradient(ellipse at 50% 30%,#435d6a,#172c36 70%)}.stage.ordinary-win{background:radial-gradient(ellipse at center,#b18c3c,#285442 70%);border-color:#ffe4a0}.stage.placed{border-color:#b9d0e7}.stage.missed{background:radial-gradient(ellipse at center,#42535c,#17232a 76%)}
+#stageRank{position:relative;z-index:2;font-size:clamp(39px,9vw,70px);font-weight:1000;line-height:1.03;letter-spacing:.04em;font-variant-numeric:tabular-nums;margin:2px 0 5px;text-shadow:0 3px 1px #15232b,0 5px 12px #0008}
+#stageRank.rank-first{color:#ffe49b;text-shadow:0 3px 0 #875d1e,0 0 21px #f8d58a88;animation:rank-rise calc(.5s * var(--motion-factor,1)) ease-out both}#stageRank.rank-placed{color:#dcf0ff}#stageRank.rank-other{color:#e6e8e6}
+@keyframes rank-rise{from{transform:scale(.78);opacity:.45}to{transform:scale(1);opacity:1}}
+.race-scoreboard{display:grid;grid-template-columns:1.35fr repeat(3,1fr);gap:5px;margin-top:8px;border:1px solid #758d83;border-radius:10px;background:#132d29;padding:7px;color:#fff6dd}.race-scoreboard div{min-width:0;text-align:center;padding:4px 2px;background:linear-gradient(135deg,#263f39,#172b27);border:1px solid #ffffff14;border-radius:6px}.race-scoreboard small,.race-scoreboard b{display:block;white-space:nowrap}.race-scoreboard small{font-size:10px;color:#d0c5a6}.race-scoreboard b{font-size:clamp(13px,3.3vw,21px);font-variant-numeric:tabular-nums;color:#f4d99a}
+@media(max-width:480px){.stage.everyday{min-height:225px;padding:12px 8px}.stage.race-result .scene-art{height:90px}.stage.race-result .scene-art svg{max-height:90px}.race-scoreboard{gap:3px;padding:4px}}@media(prefers-reduced-motion:reduce){#stageRank,.stage.charge .scene-art,.stage.duel .scene-art,.stage.announce .scene-art{animation:none!important}}

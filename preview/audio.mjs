@@ -18,6 +18,7 @@ export const MOTIFS=Object.freeze({
  confirmation:[[0,98,.32,"sine"],[.32,196,.3,"triangle"],[.65,392,.3,"triangle"],[.92,659.25,.65,"triangle"]],
  logo:[[0,130.81,.5,"triangle"],[.18,261.63,.45,"triangle"],[.36,392,.45,"triangle"],[.72,523.25,.8,"triangle"],[.72,659.25,.8,"sine"],[.72,783.99,.8,"sine"]],
  finale:[[0,261.63,.5,"triangle"],[.42,329.63,.5,"triangle"],[.84,392,.5,"triangle"],[1.26,523.25,.7,"triangle"],[1.8,659.25,1,"triangle"],[1.8,392,1,"sine"],[1.8,523.25,1,"sine"]],
+ charge:[[0,110,.14,"triangle"],[.14,165,.16,"triangle"],[.29,220,.2,"triangle"],[.46,330,.23,"triangle"],[.68,440,.4,"triangle"]],
  close:[[0,174.61,.5,"sine"],[.25,130.81,.6,"triangle"]]
 });
 const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,Number.isFinite(n)?n:0));
