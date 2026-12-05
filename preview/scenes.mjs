@@ -1,52 +1,35 @@
-import {horseAppearance,customSticker} from "./horse-appearance.mjs";
+import {horseAppearance} from "./horse-appearance.mjs";
 import {stickerImage,numberBadge} from "./stickers.mjs";
-// Original vector artwork for illustrative scenes, not reconstructed race positions.
-const horse='<path d="M12 78 30 64 48 69 59 48 82 35 99 40 119 26 126 9 132 25 148 32 154 45 145 53 133 49 124 65 112 75 100 77 89 98 103 113 100 118 81 105 78 94 63 86 50 100 33 111 28 106 44 90 49 80 31 78 16 85Z" fill="currentColor"/><path d="M77 40 68 25 81 17 93 21 99 36 111 47 104 53 88 40 82 51 70 57 65 50Z" fill="currentColor"/><circle cx="82" cy="14" r="8" fill="currentColor"/>';
-const wreath='<path d="M80 110Q12 95 20 24M80 110Q148 95 140 24" stroke="currentColor" stroke-width="4" fill="none"/>'+[0,1,2,3,4].map(i=>'<ellipse cx="'+(22+i*6)+'" cy="'+(30+i*14)+'" rx="6" ry="13" transform="rotate(-35 '+(22+i*6)+' '+(30+i*14)+')" fill="currentColor"/><ellipse cx="'+(138-i*6)+'" cy="'+(30+i*14)+'" rx="6" ry="13" transform="rotate(35 '+(138-i*6)+' '+(30+i*14)+')" fill="currentColor"/>').join("");
-const crown='<path d="M28 39 55 65 80 30 105 65 132 39 119 95 41 95Z" fill="currentColor"/><path d="M42 103H118" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>';
-const trophy='<path d="M51 24H109V51Q109 77 80 82Q51 77 51 51Z M51 34H30Q30 60 54 64 M109 34H130Q130 60 106 64 M80 82V107M53 108H107" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>';
-const crest='<path d="M80 12 138 32 128 90 80 119 32 90 22 32Z" stroke="currentColor" stroke-width="3" fill="none"/><g transform="translate(34 22) scale(.58)">'+horse+'</g>';
+// Only the approved raster illustrations may depict horses. All other vector art is decoration.
 const gate='<g fill="none" stroke="currentColor" stroke-width="3"><path d="M8 38H152V106H8Z"/>'+[0,1,2,3,4,5].map(i=>'<path d="M'+(8+i*28.8)+' 38V106"/>').join("")+'<path d="M8 58H152M8 80H152"/></g>';
 const globe='<g fill="none" stroke="currentColor" stroke-width="3"><circle cx="80" cy="66" r="52"/><ellipse cx="80" cy="66" rx="24" ry="52"/><path d="M28 66H132M39 35H121M39 97H121"/></g>';
-const arts={crest,gate,gallop:'<g class="gallop-horse">'+horse+'</g>',stretch:'<path d="M0 110 160 84M0 125 160 95" stroke="currentColor" opacity=".4"/><g class="gallop-horse">'+horse+'</g>',portrait:'<g transform="translate(-24 -5) scale(1.3)">'+horse+'</g>',pedigree:'<g transform="translate(-6 18) scale(.55)">'+horse+'</g><g transform="translate(166 18) scale(-.55 .55)">'+horse+'</g><path d="M80 92V116M40 89H120" stroke="currentColor" stroke-width="3"/>',finish:'<path d="M120 4V126M128 4V126" stroke="currentColor" stroke-width="3"/><g transform="translate(-8 12) scale(.75)">'+horse+'</g>',trophy:wreath+trophy,crowns:wreath+crown,world:globe};
-// Wide cinematic artwork. The galloping group is an illustration, never a positional replay.
-const runner='<g stroke="#231b17" stroke-width="1.2" stroke-linejoin="round"><path d="M36 55Q18 42 7 56L4 74Q15 60 35 65" fill="#292521"/><path d="M47 75 42 91 24 112 18 109 33 87 37 69M76 76 88 93 113 101 115 108 84 101 66 81" fill="#594132"/><path d="M29 61Q32 45 55 44L82 48 102 29 113 14 119 8 124 22 139 28 150 42 145 48 130 46 123 39 114 55Q104 74 85 80L53 79Q31 80 29 61Z" fill="url(#coat)"/><path d="M105 32 113 15 116 23 111 42 104 51" fill="#312820"/><path d="M126 27 130 29 127 31Z" fill="#101010"/><path d="M45 76 55 91 79 116 73 120 45 98 35 81M91 76 110 83 136 78 139 84 112 94 86 85" fill="#8d664a"/><path d="M54 44 62 39 88 46 82 63 54 59Z" fill="#d7ddd3"/><path d="M61 43 63 26 84 20 95 33 112 42 108 48 88 41 78 34 74 49Z" fill="#224b61"/><path d="M70 41 88 45 87 60 77 66 73 62 80 57 76 50" fill="#e7e6d9"/><path d="M83 19 87 8 101 10 104 20 96 25Z" fill="#bf934c"/><path d="M97 18 105 19 104 23 98 24Z" fill="#d6bc94"/><path d="M110 44 135 39" fill="none" stroke="#d9c9ad"/></g>';
+const crown='<path d="M28 39 55 65 80 30 105 65 132 39 119 95 41 95Z" fill="currentColor"/><path d="M42 103H118" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>';
+const trophy='<path d="M51 24H109V51Q109 77 80 82Q51 77 51 51Z M51 34H30Q30 60 54 64 M109 34H130Q130 60 106 64 M80 82V107M53 108H107" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>';
+const wreath='<path d="M80 110Q12 95 20 24M80 110Q148 95 140 24" stroke="currentColor" stroke-width="4" fill="none"/>'+[0,1,2,3,4].map(i=>'<ellipse cx="'+(22+i*6)+'" cy="'+(30+i*14)+'" rx="6" ry="13" transform="rotate(-35 '+(22+i*6)+' '+(30+i*14)+')" fill="currentColor"/><ellipse cx="'+(138-i*6)+'" cy="'+(30+i*14)+'" rx="6" ry="13" transform="rotate(35 '+(138-i*6)+' '+(30+i*14)+')" fill="currentColor"/>').join("");
 const wideDefs='<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0c2033"/><stop offset=".7" stop-color="#537b80"/><stop offset="1" stop-color="#c2b495"/></linearGradient><linearGradient id="turf" x2="0" y2="1"><stop stop-color="#49654b"/><stop offset="1" stop-color="#152e23"/></linearGradient><linearGradient id="sand" x2="0" y2="1"><stop stop-color="#a98a62"/><stop offset="1" stop-color="#493323"/></linearGradient><linearGradient id="coat" x2=".5" y2="1"><stop stop-color="#c59869"/><stop offset=".55" stop-color="#7c5439"/><stop offset="1" stop-color="#493123"/></linearGradient><linearGradient id="metal" x2="0" y2="1"><stop stop-color="#fff2c4"/><stop offset=".4" stop-color="#e2b957"/><stop offset="1" stop-color="#896022"/></linearGradient></defs>';
 function track(surface){return '<rect width="640" height="216" fill="url(#sky)"/><circle cx="530" cy="42" r="24" fill="#f0d69a" opacity=".8"/><path d="M0 112 80 88 152 108 250 72 349 112 430 84 640 108V149H0Z" fill="#344b50"/><path d="M0 112H260L280 136H0Z" fill="#c8c9bc"/><path d="M0 121H260M0 128H265" stroke="#34434a" stroke-width="4" stroke-dasharray="6 5"/><path d="M0 144H640V216H0Z" fill="url(#'+(surface==="dirt"?"sand":"turf")+')"/><g class="track-rails" stroke="#eee7d0" fill="none"><path d="M0 137H640M0 151H640" stroke-width="3"/>'+Array.from({length:16},(_,i)=>'<path d="M'+i*48+' 132V160" stroke-width="3"/>').join("")+'</g><g class="track-lines" stroke="#e2d7b0" stroke-opacity=".4" stroke-width="2">'+Array.from({length:12},(_,i)=>'<path d="M'+i*64+' 190l38 -8"/>').join("")+'</g>';}
-// Original chibi sticker-style vector approximation; reference image is not embedded.
-const coats=[["#cf8747","#8a4d27","#f6c28b","#b83d3f"],["#65514c","#302927","#ad9184","#245da6"],["#a8a4a7","#494448","#dfdadc","#c04042"],["#9d5e4a","#3c2d2d","#d99a7b","#ba433a"],["#e4a56a","#514137","#ffcf99","#39794c"]];
-function chibi(i=0){
- const [coat,mane,muzzle,cloth]=coats[i%5],num=[6,2,9,15,5][i%5];
- return '<g stroke="#fffdf7" stroke-width="13" stroke-linejoin="round" paint-order="stroke"><g stroke="#30231f" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"><path d="M42 62Q15 38 6 54Q15 78 40 81" fill="'+mane+'"/><path d="M48 97Q34 112 18 104L31 86M86 103Q105 118 117 105L100 91" fill="'+coat+'"/><ellipse cx="67" cy="82" rx="43" ry="30" fill="'+coat+'"/><path d="M43 100Q28 116 20 111L34 95M91 101Q111 116 121 105L104 94" fill="#fff9ed"/><path d="M43 100Q28 116 20 111M91 101Q111 116 121 105" fill="none"/><path d="M45 53L77 52 86 83 52 91Z" fill="'+cloth+'"/><path d="M49 57L73 56 80 79 56 85Z" fill="none" stroke="#f9e1a3" stroke-width="2"/><text x="62" y="77" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="22" fill="#fff" stroke="none">'+num+'</text><path d="M79 53Q62 39 77 24Q81 9 99 19L111 7Q124 18 118 37Q134 20 145 27Q149 43 135 53" fill="'+mane+'"/><path d="M91 34Q76 7 85 4Q101 8 105 28M116 31Q126 6 136 10Q141 24 130 42" fill="'+coat+'"/><ellipse cx="117" cy="61" rx="39" ry="38" fill="'+coat+'"/><path d="M89 33Q104 20 125 26L119 45 106 50 108 61 98 68 94 52Z" fill="#fff8eb" stroke="none" opacity="'+(i%2===0?"1":"0")+'"/><ellipse cx="137" cy="79" rx="24" ry="18" fill="'+muzzle+'"/><path d="M89 40Q114 28 139 44M98 39L113 87M115 64Q145 54 158 72" fill="none" stroke="#49352c" stroke-width="6"/><circle cx="114" cy="86" r="6" fill="#e0c6a5"/><ellipse cx="126" cy="54" rx="5" ry="8" fill="#241c19" stroke="none"/><circle cx="127" cy="51" r="1.8" fill="#fff" stroke="none"/><ellipse cx="145" cy="78" rx="2.5" ry="4" fill="#39251d" stroke="none"/><path d="M118 67l4 -1" stroke="#df937c" stroke-width="3"/></g></g>';
+
+const star='<path d="M80 14 94 49 132 51 103 75 113 113 80 92 47 113 57 75 28 51 66 49Z" fill="currentColor"/>';
+const crownSet='<g transform="translate(-10 20) scale(.55)">'+crown+'</g><g transform="translate(34 -4) scale(.58)">'+crown+'</g><g transform="translate(82 20) scale(.55)">'+crown+'</g>';
+const decorations={first:wreath+trophy,trophy:wreath+trophy,legend:star,awakening:'<path d="M36 25 124 107M124 25 36 107" stroke="currentColor" stroke-width="5"/>'+star,"three-crowns":crownSet,crowns:crownSet,"world-victory":globe,world:globe};
+function index(p){return Number.isInteger(p?.original)&&p.original>=0&&p.original<5?p.original:0;}
+function wrap(w,h,body){return '<svg viewBox="0 0 '+w+' '+h+'" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">'+body+'</svg>';}
+function draw(p,x,y,w,h,available){
+ const img=stickerImage(index(p),x,y,w,h,available);
+ // Explicit missing-material placeholder: never silently replace the approved horse.
+ return img||'<g class="missing-horse"><rect x="'+(x+2)+'" y="'+(y+2)+'" width="'+(w-4)+'" height="'+(h-4)+'" rx="9" fill="#26372e" stroke="#bcad8e" stroke-dasharray="4 3"/><text x="'+(x+w/2)+'" y="'+(y+h/2)+'" fill="#f2ead9" font-size="12" text-anchor="middle">素材未導入</text></g>';
 }
-const sticker=(i,x,y,scale=1)=>'<g transform="translate('+x+' '+y+') scale('+scale+')">'+chibi(i)+'</g>';
-const star='<path d="M80 14 94 49 132 51 103 75 113 113 80 92 47 113 57 75 28 51 66 49Z" fill="currentColor" stroke="#fff0b8" stroke-width="2"/>';
-const specialArts={
- first:wreath+trophy,
- awakening:'<g transform="translate(2 12) scale(.48)">'+chibi(0)+'</g><g transform="translate(82 12) scale(.48)">'+chibi(1)+'</g><path d="M80 75V112M58 94H102" stroke="#ffe3a0" stroke-width="5"/><g transform="translate(46 56) scale(.48)">'+chibi(2)+'</g>',
- legend:star+'<g transform="translate(35 36) scale(.58)">'+chibi(4)+'</g>',
- "three-crowns":'<g transform="translate(-10 20) scale(.55)">'+crown+'</g><g transform="translate(34 -4) scale(.58)">'+crown+'</g><g transform="translate(82 20) scale(.55)">'+crown+'</g><path d="M25 110H135" stroke="currentColor" stroke-width="4"/>',
- "world-victory":globe+'<g transform="translate(47 55) scale(.45)">'+chibi(0)+'</g>',
- photo:'<path d="M83 0V132" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/><g transform="translate(7 5) scale(.48)">'+chibi(0)+'</g><g transform="translate(9 68) scale(.48)">'+chibi(1)+'</g>'
-};
-function wideScene(art,surface,{appearance=0,available,number,profile}={}){
- const actual=(i,x,y,w,h,main=false)=>{const p=main&&profile?profile:horseAppearance("illustration:"+i);return (p.original!==null?stickerImage(p.original,x,y,w,h,available):"")||customSticker(p,x,y,w,h,main?number:null);};
- const other=(appearance+1)%5,third=(appearance+2)%5;
- const scene=art==="gate"?'<g transform="translate(90 47) scale(3 .95)">'+gate+'</g>'+actual(other,75,72,145,130)+actual(appearance,250,65,145,130,true)+actual(third,425,72,145,130):art==="finish"?'<path d="M485 15V205" stroke="#eae7dc" stroke-width="7"/>'+actual(appearance,235,35,215,170,true):art==="portrait"?actual(appearance,200,6,245,200,true):'<g class="runner-far">'+actual(other,16,70,165,132)+'</g><g class="runner-main">'+actual(appearance,210,30,220,174,true)+'</g><g class="runner-far">'+actual(third,446,70,165,132)+'</g>';
- return '<svg viewBox="0 0 640 216" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">'+wideDefs+track(surface)+scene+numberBadge(number,280,4)+'<path d="M0 211H640" stroke="#d4b472" stroke-width="5"/></svg>';
-}
-export function horsePortrait(profile,available,number=null){
- const p=profile??horseAppearance("default");
- const art=(p.original!==null?stickerImage(p.original,0,0,174,128,available):"")||customSticker(p,0,0,174,128,number);
- return '<svg viewBox="0 0 174 128" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">'+art+'</svg>';
-}
+export function horsePortrait(profile,available){return wrap(174,128,draw(profile,0,0,174,128,available));}
 export function sceneMarkup(art,{surface="turf",appearance=0,available,number,sireAppearance=0,damAppearance=1,profile,sireProfile,damProfile}={}){
- if(["gate","gallop","stretch","portrait","finish"].includes(art))return wideScene(art,surface,{appearance,available,number,profile});
- const p=profile??horseAppearance("illustration:"+appearance);
- const draw=(h,x,y,w,height,n=null)=>(h.original!==null?stickerImage(h.original,x,y,w,height,available):"")||customSticker(h,x,y,w,height,n);
- if(art==="photo")return '<svg viewBox="0 0 320 160" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M160 4V156" stroke="#f3f1e5" stroke-width="2" stroke-dasharray="4 3"/>'+draw(p,2,10,154,140,number)+customSticker(horseAppearance("photo-opponent:"+appearance),164,10,154,140)+'</svg>';
- if(art==="pedigree")return '<svg viewBox="0 0 320 132" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'+draw(sireProfile??horseAppearance("illustration:"+sireAppearance),0,0,155,132)+draw(damProfile??horseAppearance("illustration:"+damAppearance),165,0,155,132)+'</svg>';
- if(["first","legend","world-victory","awakening","three-crowns","trophy","crowns","world"].includes(art))return '<svg viewBox="0 0 320 160" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g transform="translate(0 16) scale(.95)">'+(specialArts[art]??arts[art])+'</g>'+draw(p,146,0,170,160,number)+'</svg>';
- if(Object.hasOwn(specialArts,art))return '<svg viewBox="0 0 160 132" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'+specialArts[art]+'</svg>';
- return Object.hasOwn(arts,art)?'<svg viewBox="0 0 160 132" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">'+arts[art]+'</svg>':"";
+ const p=profile??{original:appearance},other={original:(index(p)+1)%5},third={original:(index(p)+2)%5};
+ const d=(p,x,y,w,h)=>draw(p,x,y,w,h,available);
+ if(["gate","gallop","stretch","portrait","finish"].includes(art)){
+ const body=art==="gate"?'<g transform="translate(90 47) scale(3 .95)">'+gate+'</g>'+d(other,70,65,150,130)+d(p,245,58,150,140)+d(third,420,65,150,130):art==="finish"?'<path d="M485 15V205" stroke="#eae7dc" stroke-width="7"/>'+d(p,230,30,220,175):art==="portrait"?d(p,192,5,256,200):'<g class="runner-far">'+d(other,16,70,165,132)+'</g><g class="runner-main">'+d(p,210,30,220,174)+'</g><g class="runner-far">'+d(third,446,70,165,132)+'</g>';
+ return wrap(640,216,wideDefs+track(surface)+body+numberBadge(number,280,4)+'<path d="M0 211H640" stroke="#d4b472" stroke-width="5"/>');
+ }
+ if(art==="photo")return wrap(320,160,'<path d="M160 4V156" stroke="#f3f1e5" stroke-width="2" stroke-dasharray="4 3"/>'+d(p,2,20,154,135)+d(other,164,20,154,135)+numberBadge(number,40,0));
+ if(art==="pedigree")return wrap(320,132,d(sireProfile??{original:sireAppearance},0,0,155,132)+d(damProfile??{original:damAppearance},165,0,155,132));
+ if(art==="crest")return wrap(174,128,d(p,0,0,174,128));
+ if(Object.hasOwn(decorations,art))return wrap(320,160,'<g transform="translate(0 16) scale(.95)">'+decorations[art]+'</g>'+d(p,146,0,170,160));
+ return "";
 }
