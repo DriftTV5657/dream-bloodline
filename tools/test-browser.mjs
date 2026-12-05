@@ -30,15 +30,17 @@ try{
  await page.locator("#pause").click();check((await page.locator("#stage").getAttribute("class")).includes("motion-paused"),name+" pause");
  await page.locator("#pause").click();
  if(name==="desktop"){
+ const seenPrep=new Set();let debutDetail="";
  // Real browser clock accelerated only during automated verification.
  for(let i=0;i<1200;i++){
   if(await page.locator("#result").isVisible())break;
+  const tag=await page.locator("#stageTag").textContent();if(["GROWING UP","STABLE","TRAINING","POTENTIAL CHECK","DEBUT DAY"].includes(tag)){seenPrep.add(tag);if(tag==="TRAINING"&&!seenPrep.has("training-shot")){await page.locator("#stage").screenshot({path:resolve(dir,name+"-training.png"),animations:"disabled"});seenPrep.add("training-shot");}if(tag==="DEBUT DAY")debutDetail=await page.locator("#stageDetail").textContent();}
   if(await page.locator("#push").isVisible())await page.locator("#push").click();
   if(await page.locator("#stage").evaluate(el=>el.classList.contains("logo-reveal"))){await page.clock.runFor(450);check(await page.locator("#stage").evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=-1&&r.bottom<=innerHeight+1;}),name+" complete victory stage visible");await page.locator("#stage").screenshot({path:resolve(dir,name+"-victory.png"),animations:"disabled"});break;}
   await page.clock.runFor(500);
  }
  // Ensure the victory is reachable independently of the frame screenshot.
- check(await page.locator("#stage").evaluate(el=>el.classList.contains("logo-reveal")),name+" G1 logo reached");
+ check(await page.locator("#stage").evaluate(el=>el.classList.contains("logo-reveal")),name+" G1 logo reached");check(["GROWING UP","STABLE","TRAINING","POTENTIAL CHECK","DEBUT DAY"].every(x=>seenPrep.has(x)),name+" ordered preparation and debut scenes reached");check(debutDetail.includes(expected.career.history[0].age+"歳 "+expected.career.history[0].month+"月")&&debutDetail.includes(expected.career.history[0].distance+"m"),name+" actual first race metadata");
  }else{
  await page.locator("#skip").click();check(await page.locator("#routePanel").isVisible(),name+" manual route checkpoint");
  await page.locator("#route").selectOption("mile");await page.locator("#routeConfirm").click();
