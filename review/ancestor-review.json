@@ -476,22 +476,6 @@
       "checkedOn": "2026-12-06"
     },
     {
-      "id": "review-b2-victoria-park",
-      "name": "ヴィクトリアパーク",
-      "english": "Victoria Park",
-      "sex": "M",
-      "birthYear": null,
-      "parentHints": {
-        "sire": "Chop Chop",
-        "dam": "Victoriana"
-      },
-      "sources": [
-        "https://en.wikipedia.org/wiki/Northern_Taste"
-      ],
-      "note": "Wikipedia pedigree/identity candidate; unknown birth year retained; upstream rights and identity review pending.",
-      "checkedOn": "2026-12-06"
-    },
-    {
       "id": "review-b2-lady-rebecca",
       "name": "レディレベッカ",
       "english": "Lady Rebecca",
@@ -1149,7 +1133,7 @@
     {
       "child": "review-b2-lady-victoria",
       "side": "sire",
-      "parent": "review-b2-victoria-park",
+      "parent": "wikidata-Q400989",
       "source": "https://en.wikipedia.org/wiki/Northern_Taste",
       "checkedOn": "2026-12-06"
     },
@@ -1377,6 +1361,7 @@
     "Unconfirmed parents and birth years remain unknown. Existing target identities are still draft records.",
     "Princess Olivia links for Tosen Ra and Spielberg remain deferred because the retrieved Wikipedia article directly cites JBIS; seek independent evidence.",
     "Sunday Silence pedigree is cited to Classic Winner: Sunday Silence (Chef-de-race), not its unrelated JBIS references; the Wishing Well article's JBIS-linked pedigree was excluded. Source-level review is provisional.",
-    "2026-12-06 batch 2: Wikipedia pedigree candidates only. No direct JBIS retrieval. Exact revision and upstream rights not independently established; do not publish."
+    "2026-12-06 batch 2: Wikipedia pedigree candidates only. No direct JBIS retrieval. Exact revision and upstream rights not independently established; do not publish.",
+    "Victoria Park uses existing Wikidata Q400989 record; excluded a duplicate candidate. Its birth year remains unknown because existing evidence flags a JBIS reference."
   ]
 }
