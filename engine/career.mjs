@@ -25,7 +25,7 @@ export function syntheticCalendar(age,registry){
   if(age===2&&w<22)continue;
   const month=Math.min(12,Math.floor(w*12/52)+1),week=(age-2)*52+w;
   for(const surface of registry==="NAR"?["dirt"]:["turf","dirt"]){
-   for(const distance of [1200,1600,2000,2400,3000]){
+   for(const distance of [1200,1400,1600,1800,2000,2200,2400,2600,3000,3200]){
     if(surface==="dirt"&&distance>2400)continue;
     for(let level=0;level<grades.length;level++){
      if(level>=4&&(w%4!==level%4||age===2&&w<34))continue;
@@ -162,7 +162,7 @@ export function simulateCareer(foal,{seed=foal.seed,route="auto",allowLocal=true
    const explicitTravel=internationalPolicy==="international"||routeKey==="overseas";
    const domesticMajor=available.some(r=>!r.international&&r.eventId&&r.level===6&&routeAllowsRace(h,r,routeKey,ROUTES)&&Math.abs(r.distance-h.optimalDistance)<=600);
    const routed=available.filter(r=>routeAllowsRace(h,r,routeKey,ROUTES)&&(!r.international||explicitTravel||linkedDerbyTrip(h,r,history)||!domesticMajor));
-   const suited=routed.filter(r=>Math.abs(r.distance-h.optimalDistance)<=600);
+   const suited=routed.filter(r=>Math.abs(r.distance-h.optimalDistance)<=(r.eventId?600:250));
    const distancePool=suited.length?suited:routed;
    // Explore the other surface only when viable; avoid arbitrary dirt-first ID sorting.
    const bestSurface=h.traits.turf>=h.traits.dirt?"turf":"dirt";
