@@ -21,8 +21,8 @@ export function racePresentation(r,{enabled=true,speed=1,mode="impact",sire="",d
  const f=(tag,title,detail,cls,ms,cue,art="none",extra={})=>({tag,title,detail,cls:"major "+tier+" "+cls,ms:Math.round(ms*factor),cue,art,...extra});
  const out=[],theme=previewTheme(r,history),variant=Math.abs((r.week??0)*13+(r.popularity??0)*7+(r.distance??0))%4;
  if(mode!=="standard"){
- out.push(f("NEXT RACE",theme[0],theme[1],"blackout",2400,"preview-dark"));
- out.push(f("次回予告",label,theme[1],"teaser heat-blue",4200,"intro","crest"));
+ out.push(f("NEXT RACE",theme[0],"―― 運命のゲートが、今、開く。","blackout",2800,"preview-dark"));
+ out.push(f("次回予告",label,theme[1]+" その瞬間を、見逃すな。","teaser heat-blue",4600,"intro","crest"));
  if(sire&&dam&&(top||variant===0))out.push(f("BLOODLINE","受け継がれた夢",sire+" × "+dam,"bloodline",3400,"bloodline","pedigree"));
  }
  out.push(f("出走情報",label,r.grade+"｜"+r.popularity+"番人気","entry",3700,"entry","gate"));
@@ -31,11 +31,11 @@ export function racePresentation(r,{enabled=true,speed=1,mode="impact",sire="",d
  out.push(f("道中","レースは続く","ゴールへ向かう各馬","racing",3600,"gallop","gallop"));
  if(mode!=="standard")out.push(f("CUT IN",["騎手カットイン","産駒カットイン","勝負の舞台","血統の夢"][variant],horse||label,"focus heat-green",3300,"focus","portrait"));
  out.push(f("FINAL CORNER","最終コーナー","最後の直線へ","racing",3200,"gallop","gallop"));
- out.push(f("FINAL STRETCH","最後の直線","夢のゴールへ――","stretch",3600,"stretch","stretch"));
+ out.push(f("FINAL STRETCH","最後の直線！","各馬、一斉にスパート！","stretch",4200,"stretch","stretch"));
  if(mode!=="standard"){
- out.push(f("残り400m","最後の勝負","演出上の盛り上がり","charge heat-red",3000,"red-rise","stretch"));
- if(top||variant%2===0)out.push(f("残り200m","ゴールへ！","結果は変化しません","charge heat-gold",2800,"gold-rise","stretch"));
- out.push(f("残り100m","ゴール目前","各馬ゴールへ","duel heat-red",2200,"charge","stretch"));
+ out.push(f("残り400m","ここが勝負だ！","最後の直線・観戦イメージ","charge heat-red",3400,"red-rise","stretch"));
+ if(top||variant%2===0)out.push(f("残り200m","譲れない一戦！","最後の攻防・観戦イメージ","charge heat-gold",3200,"gold-rise","stretch"));
+ out.push(f("残り100m","最後のひと伸び！","ゴール目前・観戦イメージ","duel heat-red",2600,"charge","stretch"));
  }
  out.push(f("FINISH","ゴールの瞬間","着順発表へ","heartbeat slow-finish",3000,"heartbeat","finish"));
  out.push(f("RESULT","着順発表",mode==="standard"?"着順を発表します":"PUSHで表示（自動進行あり）","reveal-ready",3500,"push","crest",{push:mode!=="standard"}));
@@ -60,7 +60,7 @@ export function everydayFrames(r,{horse="",mode="impact"}={}){
  f("RACE ON","発走！",horse||"各馬スタート","racing",1700,"gallop","gallop"),
  f("道中","レースは続く","各馬ゴールへ","racing",1800,"gallop","gallop"),
  f("FINAL CORNER","最終コーナー","最後の直線へ","racing",1500,"gallop","gallop"),
- f("FINAL STRETCH","最後の直線","ゴールまであとわずか","stretch",2000,"stretch","stretch"),
+ f("FINAL STRETCH","最後の直線！","各馬、最後の勝負へ！","stretch",3000,"stretch","stretch"),
  f("FINISH","ゴール！","着順発表へ","finish",1300,"finish","finish")];
 }
 export function liveRaceTotals(history){const wins=history.filter(r=>r.finish===1);return {starts:history.length,wins:wins.length,g1:wins.filter(r=>["G1","Jpn1"].includes(r.grade)).length,g2:wins.filter(r=>["G2","Jpn2"].includes(r.grade)).length,g3:wins.filter(r=>["G3","Jpn3"].includes(r.grade)).length};}
