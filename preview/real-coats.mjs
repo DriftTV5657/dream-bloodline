@@ -280,6 +280,50 @@ export const COAT_CANDIDATES=Object.freeze({
   "manual-sol-oriens-2020": [
     "鹿毛",
     "https://en.wikipedia.org/wiki/Sol_Oriens"
+  ],
+  "manual-tapit-2001": [
+    "芦毛",
+    "https://en.wikipedia.org/wiki/Tapit"
+  ],
+  "manual-ap-indy-1989": [
+    "濃色系（Dark Bay/Brown）",
+    "https://en.wikipedia.org/wiki/A.P._Indy"
+  ],
+  "manual-mr-prospector-1970": [
+    "鹿毛",
+    "https://en.wikipedia.org/wiki/Mr._Prospector"
+  ],
+  "manual-sadlers-wells-1981": [
+    "鹿毛",
+    "https://en.wikipedia.org/wiki/Sadler%27s_Wells_(horse)"
+  ],
+  "manual-danzig-1977": [
+    "鹿毛",
+    "https://en.wikipedia.org/wiki/Danzig_(horse)"
+  ],
+  "manual-danehill-1986": [
+    "鹿毛",
+    "https://en.wikipedia.org/wiki/Danehill_(horse)"
+  ],
+  "manual-crocus-2017": [
+    "濃色系（Brown）",
+    "https://en.wikipedia.org/wiki/Daring_Tact"
+  ],
+  "wikidata-Q118798617": [
+    "鹿毛",
+    "https://en.wikipedia.org/wiki/Wilson_Tesoro"
+  ],
+  "manual-seattle-slew-1974": [
+    "濃色系（Dark Bay/Brown）",
+    "https://en.wikipedia.org/wiki/Seattle_Slew"
+  ],
+  "manual-storm-cat-1983": [
+    "黒鹿毛",
+    "https://en.wikipedia.org/wiki/Storm_Cat"
+  ],
+  "manual-king-halo-1995": [
+    "鹿毛",
+    "https://en.wikipedia.org/wiki/King_Halo"
   ]
 });
 export function realCoat(fact){
@@ -288,6 +332,6 @@ export function realCoat(fact){
  const c=COAT_CANDIDATES[fact.id];return c?{coat:c[0],source:c[1],candidate:true}:null;
 }
 export function coatIllustration(coat){
- return ({"栗毛":0,"黒鹿毛":1,"芦毛":2,"鹿毛":3,"栃栗毛":0,"青鹿毛":1,"青毛":1,"濃色系（Brown）":1,"濃色系（Black/Brown）":1,"濃色系（Black）":1,"濃色系（Dark Bay/Brown）":1})[coat]??null;
+ return ({"栗毛":0,"黒鹿毛":1,"芦毛":2,"鹿毛":3,"栃栗毛":0,"青鹿毛":1,"青毛":1,"濃色系（Brown）":1,"濃色系（Black/Brown）":1,"濃色系（Black）":1,"濃色系（Dark Bay/Brown）":1,"濃色系（Dark Bay/Brown）":1})[coat]??null;
 }
 export function exactCoatIllustration(coat){return ["栗毛","黒鹿毛","芦毛","鹿毛"].includes(coat);}
