@@ -1,3 +1,4 @@
+import {careerEventFrame,raceLifeFrames,trainerComment,maturityMilestone,retirementNote} from "../preview/life-story.mjs";
 import {preparationFrames,debutFrames} from "../preview/preparation.mjs";
 import {sceneMarkup} from "../preview/scenes.mjs";
 import {birthDiagnosis,birthFrames} from "../preview/birth.mjs";
@@ -62,6 +63,19 @@ check(debutFrames(example)[0].title==="初出走"&&debutFrames(example)[0].detai
 check(debutFrames({...example,grade:"DEBUT"})[0].title==="新馬戦デビュー","debut grade");
 for(const art of ["pasture","stable","training"])for(let i=0;i<5;i++){const svg=sceneMarkup(art,{appearance:i,available:new Set([0,1,2,3,4])});check(svg.includes("<image")&&svg.includes('preserveAspectRatio="xMidYMid meet"')&&!svg.includes("scale(-1"),"approved art "+art+" "+i);}
 check(a.career.retired&&a.career.history.length===a.career.starts,"retirement");
+const rr={week:30,grade:"DEBUT",finish:4,fieldSize:16,maturity:.8};
+check(trainerComment(rr,[]).includes("初出走"),"debut note");
+check(trainerComment({...rr,finish:1},[]).includes("初勝利"),"first win note");
+check(trainerComment({...rr,finish:16},[{...rr,week:20}]).includes("厳しい"),"poor race note");
+check(trainerComment(rr,[{...rr,week:60,finish:1}])===trainerComment(rr,[]),"no future spoilers");
+check(maturityMilestone({...rr,maturity:.93},[])&&!maturityMilestone({...rr,maturity:.93},[{...rr,week:20,maturity:.95}]),"first maturity crossing only");
+check(careerEventFrame({type:"spell-start",reason:"growth-wait",week:40,startWeek:40,endWeek:54},a.career).detail.includes("14週"),"recorded spell duration");
+check(careerEventFrame({type:"spell-start",reason:"injury-recovery",week:40},a.career).tag==="REBUILD","injury recovery");
+check(careerEventFrame({type:"spell-end",week:50},a.career).tag==="RETURN","return");
+check(careerEventFrame({type:"injury",week:40,careerEnding:false,recoveryWeeks:8},a.career).detail.includes("8週"),"injury duration");
+check(careerEventFrame({type:"retirement",week:a.career.retirementWeek},a.career).tag==="FAREWELL","farewell");
+check(retirementNote({history:[],retirementReason:"injury"}).detail.includes("0戦0勝"),"winless/no-start farewell");
+for(const opts of [{speed:8},{enabled:false},{mode:"simple"}])check(raceLifeFrames(rr,[],opts).length===0,"skip life frames");
 check(chooseRunRoute(a,"mile").career.history.filter(r=>r.age===2).length===a.career.history.filter(r=>r.age===2).length,"route");
 if(process.argv[2]){
  const source=JSON.parse(await readFile(process.argv[2],"utf8")),before=JSON.stringify(source),actual=openReviewRegistry(source);
@@ -80,7 +94,7 @@ if(process.argv[2]){
 }
 for(let i=0;i<100;i++){
   const pair=actual.pairing(males[i*17%males.length].id,females[i*13%females.length].id);
-  const run=createRun(pair.sire,pair.dam,{seed:i+1,name:"検証"+i,lookup:actual.lookup});const beforeBirth=JSON.stringify(run);birthFrames(run);preparationFrames(run.foal);const first=run.career.history[0],debut=debutFrames(first);check(JSON.stringify(run)===beforeBirth,"birth and training preserve career "+i);check(first?debut.length===1&&debut[0].detail.includes(first.age+"歳 "+first.month+"月")&&JSON.stringify(debut)===JSON.stringify(debutFrames({...first,finish:999,popularity:999}))&&debut[0].detail.includes(first.distance+"m"):debut.length===0,"first entry matches record and no outcome leak "+i);
+  const run=createRun(pair.sire,pair.dam,{seed:i+1,name:"検証"+i,lookup:actual.lookup});const beforeBirth=JSON.stringify(run);for(const e of run.career.events)careerEventFrame(e,run.career);for(const r of run.career.history)raceLifeFrames(r,run.career.history);check(JSON.stringify(run)===beforeBirth,"life story read-only "+i);check(run.career.history.filter(r=>maturityMilestone(r,run.career.history)).length<=1,"one maturity milestone "+i);birthFrames(run);preparationFrames(run.foal);const first=run.career.history[0],debut=debutFrames(first);check(JSON.stringify(run)===beforeBirth,"birth and training preserve career "+i);check(first?debut.length===1&&debut[0].detail.includes(first.age+"歳 "+first.month+"月")&&JSON.stringify(debut)===JSON.stringify(debutFrames({...first,finish:999,popularity:999}))&&debut[0].detail.includes(first.distance+"m"):debut.length===0,"first entry matches record and no outcome leak "+i);
   check(run.career.retired&&run.career.starts===run.career.history.length,"real registry career "+i);
   check(pair.riskPercent===null&&run.foal.traits&&run.foal.sireId===pair.sire.id,"real registry profile "+i);const t=actual.pedigree(pair.sire.id,pair.dam.id);check(t.levels.flat().length===62&&t.known+t.levels.flat().filter(x=>!x.id).length===62&&JSON.stringify([...t.common].sort())===JSON.stringify(pair.crosses.map(c=>c.id).sort()),"pedigree and engine agree "+i);
  }
