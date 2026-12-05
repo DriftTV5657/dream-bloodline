@@ -1,3 +1,4 @@
+import {gameCompatibility,recommendPartners,randomPair,GOALS} from "./registry-match.mjs";
 import {openReviewRegistry,sourceDetails} from "./registry-bridge.mjs";
 import {createRun,raceLabel,resultText} from "./model.mjs";
 const $=id=>document.getElementById(id),text=(id,v)=>{$(id).textContent=v;};
@@ -14,7 +15,31 @@ function facts(side,id){const el=$(side+"Facts");el.replaceChildren();const h=re
  for(const source of entries){const p=document.createElement("p"),a=document.createElement("a");a.href=source.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=(fieldNames[source.field]??source.field)+"｜"+source.kind;p.append(a);details.append(p);}
  const note=document.createElement("p");note.textContent="リンクはレビュー資料であり、利用許諾や史実の正確性を保証しません。";details.append(note);el.append(details);
 }
-function refresh(){const s=selected.sire,d=selected.dam;facts("sire",s);facts("dam",d);$("registryResult").hidden=true;try{const p=registry.pairing(s,d);text("crosses",(p.crosses.length?p.crosses.map(c=>c.name+" "+c.sireGenerations.join(",")+"×"+c.damGenerations.join(",")).join(" ／ "):"確認できた共通祖先なし")+(p.incomplete?"｜血統に未判明箇所あり":"｜5代範囲の接続あり"));renderPedigree(s,d);$("registryRun").disabled=false;}catch{$("pedigreeBody").replaceChildren();text("pedigreeCoverage","父馬・母馬を選択してください");$("ancestorFacts").replaceChildren();text("crosses","父馬・母馬を選択してください");$("registryRun").disabled=true;}}
+function refresh(){const s=selected.sire,d=selected.dam;facts("sire",s);facts("dam",d);$("registryResult").hidden=true;try{const p=registry.pairing(s,d);text("crosses",(p.crosses.length?p.crosses.map(c=>c.name+" "+c.sireGenerations.join(",")+"×"+c.damGenerations.join(",")).join(" ／ "):"確認できた共通祖先なし")+(p.incomplete?"｜血統に未判明箇所あり":"｜5代範囲の接続あり"));renderPedigree(s,d);renderMatch(p);$("registryRun").disabled=false;}catch{$("matchMeters").replaceChildren();text("matchSummary","配合相手を選択してください");$("recommendationList").replaceChildren();$("pedigreeBody").replaceChildren();text("pedigreeCoverage","父馬・母馬を選択してください");$("ancestorFacts").replaceChildren();text("crosses","父馬・母馬を選択してください");$("registryRun").disabled=true;}}
+function renderMatch(pair){
+ const m=gameCompatibility(pair.sire,pair.dam,$("matchGoal").value);
+ text("matchSummary","ゲーム相性 "+m.score+" / 100｜"+m.surface+"｜距離目安 "+m.distance+"m");
+ const box=$("matchMeters");box.replaceChildren();
+ for(const [label,value] of [["芝",m.turf],["ダート",m.dirt],["距離相性",m.alignment]]){
+  const row=document.createElement("div");row.className="match-meter";const name=document.createElement("span"),meter=document.createElement("meter"),number=document.createElement("span");name.textContent=label;meter.min=0;meter.max=100;meter.value=value;meter.setAttribute("aria-label",label+"のゲーム参考値");number.textContent=String(value);row.append(name,meter,number);box.append(row);
+ }
+}
+function selectPair(sire,dam){
+ selected.sire=sire;selected.dam=dam;
+ for(const [side,sex] of [["sire","M"],["dam","F"]]){pages[side]=0;$(side+"Query").value=registry.facts(selected[side]).name;$(side+"Filter").value="all";fill(side,sex);}
+ $("recommendationList").replaceChildren();refresh();
+}
+function recommend(side){
+ const anchor=selected[side],goal=$("matchGoal").value,result=recommendPartners(registry,side,anchor,{goal}),box=$("recommendationList");box.replaceChildren();
+ const title=document.createElement("p");title.textContent=GOALS[goal]+"向け｜"+result.total+"頭から上位"+result.rows.length+"頭";box.append(title);
+ for(const r of result.rows){const row=document.createElement("div");row.className="match-candidate";const info=document.createElement("div"),name=document.createElement("strong"),desc=document.createElement("p"),button=document.createElement("button");name.textContent=r.name+"｜"+r.score+"/100";desc.className="notice";desc.textContent=r.surface+"・"+r.distance+"m｜血統 "+r.known+"/62枠、共通祖先 "+r.commonCount+"頭｜"+provenance[r.provenance];info.append(name,desc);button.textContent="選択";button.onclick=()=>selectPair(side==="sire"?anchor:r.id,side==="dam"?anchor:r.id);row.append(info,button);box.append(row);}
+}
+function matchAction(action){try{text("registryError","");action();}catch(e){text("registryError",String(e.message??e));}}
+$("matchGoal").onchange=()=>{if(registry){$("recommendationList").replaceChildren();refresh();}};
+$("randomPair").onclick=()=>matchAction(()=>{const p=randomPair(registry);selectPair(p.sire,p.dam);});
+$("recommendDam").onclick=()=>matchAction(()=>recommend("sire"));
+$("recommendSire").onclick=()=>matchAction(()=>recommend("dam"));
+$("recommendRandom").onclick=()=>matchAction(()=>{const p=randomPair(registry),r=recommendPartners(registry,"sire",p.sire,{goal:$("matchGoal").value});const d=r.rows[Math.floor(Math.random()*r.rows.length)];if(!d)throw Error("候補がありません");selectPair(p.sire,d.id);});
 function renderPedigree(s,d){
  const p=registry.pedigree(s,d),common=new Set(p.common),body=$("pedigreeBody");body.replaceChildren();$("ancestorFacts").replaceChildren();text("pedigreeCoverage",p.known+" / "+p.possible+" 枠が判明（レビュー用・未承認）");
  for(let row=0;row<32;row++){
@@ -35,13 +60,13 @@ function fill(side,sex){
  text(side+"Count",p.total+"件｜"+(p.page+1)+" / "+p.pages+" ページ");$(side+"Prev").disabled=p.page===0;$(side+"Next").disabled=p.page+1>=p.pages;
  text(side+"Selected","選択中："+(registry.facts(selected[side])?.name??"未選択"));
 }
-function initSelection(){for(const [side,sex] of [["sire","M"],["dam","F"]]){pages[side]=0;$(side+"Query").value="";$(side+"Filter").value="all";selected[side]=registry.searchPage(sex).rows[0]?.id??null;fill(side,sex);}refresh();}
+function initSelection(){$("recommendationList").replaceChildren();$("matchGoal").value="balanced";for(const [side,sex] of [["sire","M"],["dam","F"]]){pages[side]=0;$(side+"Query").value="";$(side+"Filter").value="all";selected[side]=registry.searchPage(sex).rows[0]?.id??null;fill(side,sex);}refresh();}
 $("registryFile").onchange=async()=>{const token=++loadToken;registry=null;$("registryPair").hidden=$("registryResult").hidden=true;text("registryError","");text("registryStatus","読み込み中");try{const file=$("registryFile").files[0];if(!file||file.size>30000000)throw Error("30MB以下のレビュー用JSONを選択してください");const candidate=openReviewRegistry(JSON.parse(await file.text()));if(token!==loadToken)return;registry=candidate;text("registryStatus",registry.count+"件｜牡 "+registry.counts.M+"・牝 "+registry.counts.F+"・せん "+registry.counts.G+"｜公開未承認");initSelection();$("registryPair").hidden=false;}catch(e){if(token!==loadToken)return;text("registryStatus","読み込み失敗");text("registryError",String(e.message??e));}};
 for(const [side,sex] of [["sire","M"],["dam","F"]]){
  const reset=()=>{if(!registry)return;pages[side]=0;fill(side,sex);};
  $(side+"Query").oninput=reset;$(side+"Filter").onchange=reset;
  $(side+"Prev").onclick=()=>{pages[side]=Math.max(0,pages[side]-1);fill(side,sex);};
  $(side+"Next").onclick=()=>{pages[side]++;fill(side,sex);};
- $(selectId(side)).onchange=()=>{if(!$(selectId(side)).value)return;selected[side]=$(selectId(side)).value;text(side+"Selected","選択中："+registry.facts(selected[side]).name);refresh();};
+ $(selectId(side)).onchange=()=>{if(!$(selectId(side)).value)return;selected[side]=$(selectId(side)).value;$("recommendationList").replaceChildren();text(side+"Selected","選択中："+registry.facts(selected[side]).name);refresh();};
 }
 $("registryRun").onclick=()=>{try{text("registryError","");const p=registry.pairing(selected.sire,selected.dam),raw=$("registrySeed").value;if(!/^\d+$/.test(raw)||Number(raw)>4294967295)throw Error("シードは0～4294967295の整数");const run=createRun(p.sire,p.dam,{seed:Number(raw),name:$("registryName").value,lookup:registry.lookup});text("registrySummary",resultText(run)+"｜能力モデル "+registry.profileVersion);$("registryHistory").replaceChildren(...run.career.history.map(r=>{const tr=document.createElement("tr");for(const v of [r.age+"歳 "+r.month+"月",raceLabel(r),r.finish+"着"]){const td=document.createElement("td");td.textContent=v;tr.append(td);}return tr;}));$("registryResult").hidden=false;$("registryResult").scrollIntoView({block:"start"});}catch(e){$("registryResult").hidden=true;text("registryError",String(e.message??e));}};
