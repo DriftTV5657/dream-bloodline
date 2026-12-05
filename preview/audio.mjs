@@ -1,0 +1,47 @@
+// Original procedural score and sound design, no external recordings or samples.
+// All scheduled sound is owned by this mixer, and can be cancelled on skip/pause.
+export const MOTIFS=Object.freeze({
+ intro:[[0,98,.7,"sine"],[.17,196,.55,"triangle"],[.4,293.66,.7,"triangle"]],
+ bloodline:[[0,261.63,.8,"sine"],[.22,329.63,.75,"triangle"],[.44,392,.8,"triangle"],[.66,523.25,.8,"sine"]],
+ start:[[0,110,.13,"triangle"],[.12,165,.16,"triangle"],[.25,440,.25,"triangle"],[.42,659.25,.55,"triangle"]],
+ gallop:[[0,85,.12,"sine"],[.15,110,.11,"triangle"],[.3,85,.12,"sine"],[.45,110,.11,"triangle"],[.6,85,.12,"sine"],[.75,110,.11,"triangle"]],
+ focus:[[0,130.81,.55,"sine"],[.18,196,.6,"triangle"],[.36,261.63,.7,"triangle"]],
+ stretch:[[0,146.83,.4,"triangle"],[.18,220,.4,"triangle"],[.36,293.66,.5,"triangle"],[.54,440,.6,"triangle"]],
+ heartbeat:[[0,58,.17,"sine"],[.19,48,.18,"sine"],[.68,58,.17,"sine"],[.87,48,.18,"sine"]],
+ push:[[0,392,.2,"triangle"],[.22,523.25,.3,"triangle"]],
+ win:[[0,392,.28,"triangle"],[.18,523.25,.3,"triangle"],[.36,659.25,.32,"triangle"],[.56,783.99,.7,"triangle"]],
+ champion:[[0,261.63,.6,"triangle"],[0,130.81,.7,"sine"],[.25,392,.35,"triangle"],[.5,523.25,.35,"triangle"],[.75,659.25,.45,"triangle"],[1.08,783.99,.75,"triangle"],[1.08,523.25,.75,"sine"],[1.08,1046.5,.75,"sine"]],
+ close:[[0,174.61,.5,"sine"],[.25,130.81,.6,"triangle"]]
+});
+const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,Number.isFinite(n)?n:0));
+export function createMixer(context){
+ const nodes=new Map();
+ function stop(channel){
+  for(const [o,n] of [...nodes])if(!channel||n.channel===channel){try{o.stop();}catch{}try{o.disconnect();n.g.disconnect();}catch{}nodes.delete(o);}
+ }
+ function note(channel,frequency,offset,duration,level,kind="sine"){
+  if(context.state!=="running"||level<=0)return;
+  const o=context.createOscillator(),g=context.createGain(),t=context.currentTime+Math.max(0,offset),d=Math.max(.04,duration),peak=clamp(level,0,.075);
+  o.type=kind;o.frequency.value=frequency;
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(peak,t+Math.min(.035,d*.25));g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(context.destination);nodes.set(o,{g,channel});
+  o.onended=()=>{try{o.disconnect();g.disconnect();}catch{}nodes.delete(o);};
+  o.start(t);o.stop(t+d+.01);
+ }
+ function cue(kind,{volume=.65,speed=1}={}){
+  stop("sfx");if(speed>=8)return;
+  const notes=MOTIFS[kind]??[],scale=1/clamp(speed,1,4);
+  for(const [at,hz,dur,wave] of notes)note("sfx",hz,at*scale,dur*scale,clamp(volume,0,1)*.06,wave);
+ }
+ // Eight-bar original progression, one beat per tick; bass, soft chord, upper melody.
+ const chords=[[130.81,261.63,329.63,392],[110,220,261.63,329.63],[87.31,174.61,261.63,349.23],[98,196,246.94,293.66]];
+ const melody=[523.25,392,440,329.63,349.23,440,392,293.66,523.25,659.25,587.33,440,349.23,392,293.66,261.63];
+ function beat(index,{volume=.25,intense=false}={}){
+  const v=clamp(volume,0,1),ch=chords[Math.floor(index/4)%chords.length],b=index%4;
+  if(b===0||b===2)note("bgm",ch[0],0,.48,v*.035);
+  if(b===0)ch.slice(1).forEach(hz=>note("bgm",hz,0,.85,v*.014,"sine"));
+  note("bgm",melody[index%melody.length],0,intense?.22:.38,v*.026,"triangle");
+  if(intense)note("bgm",ch[0]*2,.22,.12,v*.016);
+ }
+ return {cue,beat,stop,active:()=>nodes.size};
+}
