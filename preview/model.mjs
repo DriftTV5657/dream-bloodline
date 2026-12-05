@@ -16,9 +16,9 @@ export const FIXTURES=Object.freeze([
 export const isMajor=r=>["G1","G2","G3","Jpn1","Jpn2","Jpn3","LOCAL"].includes(r.grade);
 const nameMap={"classic-1":"皐月賞","classic-2":"日本ダービー","classic-3":"菊花賞","filly-1":"桜花賞","filly-2":"オークス","filly-3":"秋華賞","spring-1":"大阪杯","spring-2":"天皇賞（春）","spring-3":"宝塚記念","autumn-1":"天皇賞（秋）","autumn-2":"ジャパンカップ","autumn-3":"有馬記念","nhk-mile":"NHKマイルC","yasuda":"安田記念","sprinters":"スプリンターズS","mile-championship":"マイルCS","queen-elizabeth":"エリザベス女王杯","takamatsunomiya":"高松宮記念","victoria-mile":"ヴィクトリアマイル","uae-derby":"UAEダービー","kentucky-derby":"ケンタッキーダービー",arc:"凱旋門賞",yayoi:"弥生賞","spring-stakes":"スプリングS",aoba:"青葉賞",kobe:"神戸新聞杯","st-lite":"セントライト記念",tulip:"チューリップ賞","fillies-review":"フィリーズレビュー",flora:"フローラS",rose:"ローズS",shion:"紫苑S",nzt:"NZT","churchill-downs":"チャーチルダウンズC",cattleya:"カトレアS","zen-nippon":"全日本2歳優駿",hyacinth:"ヒヤシンスS",fukuryu:"伏竜S"};
 export function raceLabel(r){return r.raceName??nameMap[r.eventId]??({DEBUT:"新馬戦",MAIDEN:"未勝利戦",WIN:"条件戦",OP:"オープン",L:"リステッド"}[r.grade]??(r.eventId??r.grade));}
-export function createRun(sire,dam,{seed,name}){
+export function createRun(sire,dam,{seed,name,lookup=()=>null,id="preview-"+seed.toString(16)}){
  if(typeof name!=="string"||!name.trim()||name.trim().length>24)throw Error("産駒名は1～24文字");
- const foal={...breed(sire,dam,{seed}),id:"preview-"+seed.toString(16),name:name.trim()};
+ const foal={...breed(sire,dam,{seed,lookup}),id,name:name.trim()};
  return {foal,sire,dam,seed,career:simulateCareer(foal),route:"auto"};
 }
 export function chooseRunRoute(run,route){
