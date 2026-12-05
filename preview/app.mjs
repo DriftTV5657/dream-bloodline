@@ -9,7 +9,7 @@ import {photoFrame,specialVictory} from "./special.mjs";
 import {appearanceIndex,preloadStickers} from "./stickers.mjs";
 const $=id=>document.getElementById(id);
 let availableStickers=new Set(),activeNumber=null;
-if(typeof Image!=="undefined")preloadStickers(Image).then(v=>{availableStickers=v;refreshPairPortraits();text("assetStatus",v.size===5?"正式馬素材：5/5 読み込み済み":"正式馬素材："+v.size+"/5｜不足素材は別の絵柄に置き換えません");if(!$("result").hidden&&run){$("resultPortrait").innerHTML=horsePortrait(horseAppearance(run.foal.id),availableStickers);text("resultAppearance",appearanceLabel(horseAppearance(run.foal.id),availableStickers));}if(!$("collectionPanel").hidden)renderCollection();}).catch(()=>{});
+if(typeof Image!=="undefined")preloadStickers(Image).then(v=>{availableStickers=v;refreshPairPortraits();text("assetStatus",v.size===5?"正式馬素材：5/5 原画一致・読み込み済み":"正式馬素材："+v.size+"/5｜不足・不一致の素材は表示しません");if(!$("result").hidden&&run){$("resultPortrait").innerHTML=horsePortrait(horseAppearance(run.foal.id),availableStickers);text("resultAppearance",appearanceLabel(horseAppearance(run.foal.id),availableStickers));}if(!$("collectionPanel").hidden)renderCollection();}).catch(()=>{});
 let saved=emptySave(),storageBlocked=false,collectionTab="all";
 try{const raw=localStorage.getItem(SAVE_KEY);if(raw)saved=decodeSave(raw);}catch{storageBlocked=true;}
 function commit(next){if(storageBlocked)throw Error("検証版セーブを読み込めないため保存停止中です。元データは上書きしません。");localStorage.setItem(SAVE_KEY,encodeSave(next));saved=next;refreshTitle();}
