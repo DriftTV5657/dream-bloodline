@@ -1,33 +1,30 @@
 import assert from "node:assert/strict";
-import {COATS,MARKS,GEARS,horseAppearance,appearanceLabel,customHorse,customSticker} from "../preview/horse-appearance.mjs";
+import {MASTER_NAMES,horseAppearance,appearanceLabel} from "../preview/horse-appearance.mjs";
+import {stickerPath,appearanceIndex} from "../preview/stickers.mjs";
 import {horsePortrait,sceneMarkup} from "../preview/scenes.mjs";
-assert.equal(COATS.length,8);
-assert.equal(MARKS.length,4);
-assert.equal(GEARS.length,4);
-const combos=new Set(),coatSet=new Set(),markSet=new Set(),gearSet=new Set();
+const all=new Set([0,1,2,3,4]),none=new Set(),seen=new Set();
+assert.equal(MASTER_NAMES.length,5);
 for(let i=0;i<1000;i++){
  const id="preview-"+i,p=horseAppearance(id);
- assert.deepEqual(p,horseAppearance(id));
- assert.ok(COATS[p.coatIndex]&&MARKS[p.mark]&&GEARS[p.gear]);
- assert.ok(appearanceLabel(p).length>0);
- assert.ok(p.original===null||p.original===COATS[p.coatIndex].asset);
- const number=i%18+1,svg=customHorse(p,number);
- assert.ok(svg.includes(">"+number+"</text>"));
- assert.ok(!customHorse(p,0).includes(">0</text>"));
- combos.add([p.coatIndex,p.mark,p.gear,p.cloth].join(":"));
- coatSet.add(p.coat);markSet.add(p.mark);gearSet.add(p.gear);
+ assert.deepEqual(p,horseAppearance(id));assert.equal(p.original,appearanceIndex(id));
+ assert.ok(p.original>=0&&p.original<5);seen.add(p.original);
+ assert.ok(horsePortrait(p,all).includes(stickerPath(p.original)));
+ assert.ok(horsePortrait(p,none).includes("素材未導入"));
+ assert.ok(!horsePortrait(p,none).includes("<image"));
+ assert.ok(appearanceLabel(p,none).includes("素材未導入"));
 }
-assert.equal(coatSet.size,8);assert.equal(markSet.size,4);assert.equal(gearSet.size,4);
-assert.ok(combos.size>400);
-const p={coatIndex:6,mark:2,gear:3,cloth:1,original:null},original={coatIndex:0,mark:0,gear:0,cloth:0,original:0};
-assert.ok(horsePortrait(p,new Set([0])).includes(COATS[6].coat));
-assert.ok(horsePortrait(original,new Set([0])).includes("chestnut.webp"));
-assert.ok(!horsePortrait(original,new Set()).includes(".webp"));
-for(const art of ["gate","gallop","stretch","portrait","finish","photo","first","legend","awakening","three-crowns","world-victory","trophy"]){
- const svg=sceneMarkup(art,{profile:p,number:18,available:new Set()});
- assert.ok(svg.includes(COATS[6].coat));
- assert.ok(svg.includes(">18</text>"));
- assert.ok(svg.startsWith("<svg"));
+assert.equal(seen.size,5);
+const arts=["gate","gallop","stretch","portrait","finish","photo","first","legend","awakening","three-crowns","world-victory","trophy","crest","crowns","world"];
+for(let i=0;i<5;i++)for(const art of arts){
+ const p={original:i},svg=sceneMarkup(art,{profile:p,number:18,available:all});
+ assert.ok(svg.includes(stickerPath(i)));
+ assert.ok(!svg.includes("scale(-1"));
+ assert.ok(!svg.includes("missing-horse"));
+ assert.ok(!sceneMarkup(art,{profile:p,available:none}).includes("<image"));
+ assert.ok(sceneMarkup(art,{profile:p,available:none}).includes("素材未導入"));
+ if(["gate","gallop","stretch","portrait","finish","photo"].includes(art))assert.ok(svg.includes("馬番 18"));
 }
-assert.ok(sceneMarkup("pedigree",{sireProfile:p,damProfile:original,available:new Set([0])}).includes("chestnut.webp"));
-console.log({coats:coatSet.size,marks:markSet.size,gear:gearSet.size,combinations:combos.size});
+const pair=sceneMarkup("pedigree",{sireProfile:{original:2},damProfile:{original:4},available:all});
+assert.ok(pair.includes(stickerPath(2)));assert.ok(pair.includes(stickerPath(4)));
+assert.ok(sceneMarkup("pedigree",{sireProfile:{original:2},damProfile:{original:4},available:new Set([2])}).includes("素材未導入"));
+console.log("Master artwork only, five fixed identities and no redraw fallback passed");
