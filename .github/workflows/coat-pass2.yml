@@ -1,0 +1,49 @@
+name: Alpha coat update pass 2
+on:
+  push:
+    branches: [rebuild/spectator-ui]
+    paths: ['.github/workflows/coat-pass2.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/checkout@v4
+        with:
+          ref: 2864430db7bdece38e160c03a253ef6a060942fd
+          path: publication
+      - name: Validate parsing and identity rules
+        run: node tools/collect-coats-pass2.mjs --self-test
+      - name: Research 2561 missing coats in one batch
+        run: node tools/collect-coats-pass2.mjs "$PWD/publication" "$PWD/coat-pass2"
+      - name: Verify and apply new facts without modifying public registry
+        run: node tools/apply-coats-pass2.mjs "$PWD/publication" "$PWD/coat-pass2"
+      - name: Test actual public build and save roundtrip
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium
+          EXPECT_COATS=$(node -p 'require("./coat-pass2/coat-pass2-report.json").known') node tools/test-public-alpha.mjs publication
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: alpha-coat-pass2-results
+          path: coat-pass2/
+          if-no-files-found: ignore
+      - name: Stage verified coat-only public update
+        run: |
+          cd publication
+          git checkout -b release/alpha-coat-02
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add preview/coat-bulk.generated.mjs preview/real-coats.mjs preview/app.mjs preview/index.html alpha-sources.html
+          git diff --cached --stat
+          git diff --quiet HEAD -- preview/alpha-registry.json
+          git commit -m 'Update public alpha coats from second source-linked batch'
+          git push origin HEAD:refs/heads/release/alpha-coat-02
