@@ -1,5 +1,5 @@
 // Synthetic test calendar, not a reproduction of official JRA/NAR schedules.
-import {seededRandom,TRAITS} from "./genetics.mjs";
+import {seededRandom,TRAITS,distanceFromTraits} from "./genetics.mjs";
 import {initializeCondition,weeklyUpdate,afterRace,maturity,planWithCondition} from "./condition.mjs";
 import {chooseRoute,activeRoute,ROUTES} from "./rotation.mjs";
 import {SERIES,seriesCalendar,seriesAchievements,dualSurfaceChampion} from "./series.mjs";
@@ -110,7 +110,7 @@ export function simulateCareer(foal,{seed=foal.seed,route="auto",allowLocal=true
  if(!["auto","domestic","international"].includes(internationalPolicy))throw new Error("unknown international policy");
  const travelEnabled=allowInternational&&internationalPolicy!=="domestic";
  const rng=seededRandom(seed),history=[],events=[];
- let h=initializeCondition({...foal,age:2,registry:"JRA",qualifyingEarnings:0,wins:0,g1Wins:0,gradedWins:0,hasG1Win:false,style:styles[Math.floor(rng()*4)],optimalDistance:Math.round((1000+foal.traits.stamina*24)/100)*100,observed:{},priorityEntries:[]});
+ let h=initializeCondition({...foal,age:2,registry:"JRA",qualifyingEarnings:0,wins:0,g1Wins:0,gradedWins:0,hasG1Win:false,style:styles[Math.floor(rng()*4)],optimalDistance:Number.isFinite(foal.optimalDistance)?Math.max(1000,Math.min(3400,foal.optimalDistance)):distanceFromTraits(foal.traits),observed:{},priorityEntries:[]});
  const observations={turf:[],dirt:[]},distances=[];
  let calendar=[],calendarKey="",plan=null;
  let annualStarts=0,lastAge=2,injuries=0,retirementWeek=415;
@@ -163,7 +163,13 @@ export function simulateCareer(foal,{seed=foal.seed,route="auto",allowLocal=true
    const domesticMajor=available.some(r=>!r.international&&r.eventId&&r.level===6&&routeAllowsRace(h,r,routeKey,ROUTES)&&Math.abs(r.distance-h.optimalDistance)<=600);
    const routed=available.filter(r=>routeAllowsRace(h,r,routeKey,ROUTES)&&(!r.international||explicitTravel||linkedDerbyTrip(h,r,history)||!domesticMajor));
    const suited=routed.filter(r=>Math.abs(r.distance-h.optimalDistance)<=600);
-   const pool=preferredRacePool(h,suited.length?suited:routed);
+   const distancePool=suited.length?suited:routed;
+   // Explore the other surface only when viable; avoid arbitrary dirt-first ID sorting.
+   const bestSurface=h.traits.turf>=h.traits.dirt?"turf":"dirt";
+   const explore=age===2&&h.starts===1&&Math.abs(h.traits.turf-h.traits.dirt)<=18;
+   const desiredSurface=explore?(history[0]?.surface==="turf"?"dirt":"turf"):bestSurface;
+   const surfacePool=(!routeKey||age===2)?distancePool.filter(r=>r.surface===desiredSurface):distancePool;
+   const pool=preferredRacePool(h,surfacePool.length?surfacePool:distancePool);
    const p=planWithCondition(h,pool,week,{horizon:16,minRest:rest});
    const priorityTarget=pool.filter(r=>eligibility(h,r).reason==="priority").sort((a,b)=>a.week-b.week)[0];
    const trialTarget=chooseTrial(h,pool,calendar,week,routeKey);
@@ -199,7 +205,8 @@ export function simulateCareer(foal,{seed=foal.seed,route="auto",allowLocal=true
   const score=100*(entry.field.length-result.finish)/(entry.field.length-1);
   observations[r.surface].push(score);distances.push({distance:r.distance,score});
   const observed={};for(const surface of ["turf","dirt"]){const a=observations[surface];if(a.length)observed[surface]=a.reduce((s,x)=>s+x,0)/a.length;}
-  observed.distance=[...distances].sort((a,b)=>b.score-a.score)[0].distance;
+  const best=[...distances].sort((a,b)=>b.score-a.score)[0];
+  observed.distance=Math.round((best.distance*.45+h.optimalDistance*.55)/100)*100;
   h={...h,observed};
   history.push({...result,raceId:r.id,eventId:r.eventId??null,maturity:maturity(h.growthType,age,month),fitness:h.fitness,fatigue:h.fatigue,raceName:r.name??null,venue:r.venue??null,exchange:!!r.exchange,localClass:r.localClass??null,fieldRegistries:entry.field.reduce((a,o)=>(a[o.registry]=(a[o.registry]??0)+1,a),{}),trialFor:r.trialFor??null,roadPoints:r.roadPoints??0,entryReason:entry.reason,registered:entry.registered,fieldSize:entry.field.length,openFallback,shortTurn,international:!!r.international,region:r.region??null,week,age,month,grade:r.grade,registry:h.registry,surface:r.surface,distance:r.distance,earnings,pace:out.pace,jockeyId:j.id});
  }
