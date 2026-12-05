@@ -12,7 +12,7 @@ export const COATS=Object.freeze([
 export const MARKS=Object.freeze(["無印","星","細い流星","太い流星"]);
 export const GEARS=Object.freeze(["通常の頭絡","白い鼻革","メンコ","ブリンカー"]);
 const cloths=["#b93f43","#28599d","#39834e","#a36b29","#7a4e99"];
-function hash(s){let h=2166136261;for(const c of String(s??""))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;}
+function hash(s){let h=2166136261;for(const c of String(s??""))h=Math.imul(h^c.charCodeAt(0),16777619);h=Math.imul(h^(h>>>16),0x7feb352d);h=Math.imul(h^(h>>>15),0x846ca68b);return (h^(h>>>16))>>>0;}
 export function horseAppearance(id){
  const coatIndex=hash("coat-v2:"+id)%COATS.length,coat=COATS[coatIndex],mark=hash("mark-v2:"+id)%MARKS.length,gear=hash("gear-v2:"+id)%GEARS.length,cloth=hash("cloth-v2:"+id)%cloths.length;
  // Preserve the five original sticker drawings as a subset; other designs use modular vector art.
