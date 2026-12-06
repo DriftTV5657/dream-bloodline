@@ -1,0 +1,31 @@
+import assert from "node:assert/strict";
+import {resolve,sep,extname} from "node:path";
+import {pathToFileURL} from "node:url";
+import {readFile} from "node:fs/promises";
+import {createServer} from "node:http";
+import {chromium} from "playwright";
+const root=resolve(process.argv[2]);
+const {pairingReport,aptitudeGrade}=await import(pathToFileURL(root+"/preview/pairing-report.mjs"));
+const traits={speed:85,stamina:80,power:75,durability:80,temperament:75,turf:90,dirt:45};
+const s={id:"s",name:"父",sex:"M",traits,optimalDistance:2000,sireId:"a"},d={id:"d",name:"母",sex:"F",traits,optimalDistance:2000,sireId:"a"},a={id:"a",name:"共通祖先",sireId:"b"},b={id:"b",name:"祖先"};
+const map=new Map([s,d,a,b].map(x=>[x.id,x]));const c=pairingReport(s,d,id=>map.get(id));
+assert.equal(c.aptitudes.length,8);assert.equal(c.known,6);assert.equal(c.coefficient,.125);assert.equal(c.crosses.find(x=>x.id==="b").contribution,0);assert.equal(c.risk,50);
+assert.deepEqual([90,75,55,20].map(aptitudeGrade),["◎","○","△","×"]);
+assert.equal(pairingReport(s,d,id=>id==="s"?s:id==="d"?d:null).known,2);
+console.log("PASS aptitude, coverage, independent paths, risk and grade thresholds");
+const types={".html":"text/html; charset=utf-8",".mjs":"text/javascript; charset=utf-8",".json":"application/json",".css":"text/css",".webp":"image/webp"};
+const server=createServer(async(req,res)=>{try{const path=resolve(root,"."+decodeURIComponent(new URL(req.url,"http://localhost").pathname));const p=path===root?resolve(root,"index.html"):path;if(!p.startsWith(root+sep))throw Error("path");res.setHeader("Content-Type",types[extname(p)]??"application/octet-stream");res.end(await readFile(p));}catch{res.statusCode=404;res.end("not found");}});
+await new Promise(r=>server.listen(0,"127.0.0.1",r));const browser=await chromium.launch({headless:true});
+try{for(const viewport of [{width:1366,height:768},{width:390,height:844}]){
+ const page=await browser.newPage({viewport}),errors=[];page.on("pageerror",e=>errors.push(e.message));
+ await page.goto("http://127.0.0.1:"+server.address().port+"/");
+ await page.waitForFunction(()=>document.querySelector("#reviewStatus")?.textContent.includes("3030頭"));
+ const panel=page.locator("#pairCompatibilityBody");assert.equal(await panel.locator(".pair-apt-cell").count(),8);assert.equal(await panel.locator(".pair-breedmetrics>div").count(),3);assert.equal(await panel.locator("tbody tr").count(),5);
+ assert.ok(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+ await page.locator("#random").click();assert.equal(await panel.locator(".pair-apt-cell").count(),8);
+ await page.locator("#recommend").click();assert.equal(await panel.locator(".pair-apt-cell").count(),8);
+ await page.locator("#name").fill("配合表検証");await page.locator("#run").click();await page.locator("#skip").click();assert.ok(await page.locator("#result").isVisible());
+ await page.locator("#retry").click();await page.locator("#retryStart").click();await page.locator("#skip").click();assert.ok(await page.locator("#result").isVisible());
+ await page.reload();await page.waitForFunction(()=>document.querySelector("#reviewStatus")?.textContent.includes("3030頭"));await page.locator("#collectionTop").click();assert.ok((await page.locator("#collectionStats").textContent()).includes("生産 2頭"));assert.deepEqual(errors,[]);
+ console.log("PASS pairing layout, random/recommended, retry and saved siblings",viewport);await page.close();
+}}finally{await browser.close();await new Promise(r=>server.close(r));}
