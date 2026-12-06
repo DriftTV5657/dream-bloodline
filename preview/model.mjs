@@ -1,5 +1,6 @@
 import {breed,TRAITS,mixSeed} from "../engine/genetics.mjs";
 import {simulateCareer} from "../engine/career.mjs?v=realrace02";
+import {castCareer} from "./jockey-casting.mjs?v=local02";
 export const SPEEDS=Object.freeze([1,2,4,8]);
 export const ROUTE_LABELS=Object.freeze({auto:"おまかせ",classic:"クラシック",mile:"マイル",sprint:"短距離",older:"古馬中長距離",olderSpring:"古馬春",olderAutumn:"古馬秋",filly:"牝馬",dirtClassic:"ダート三冠",dirt:"ダート",local:"地方移籍",overseas:"海外挑戦"});
 const make=(id,name,sex,values,growthType,optimalDistance)=>({id,name,sex,traits:Object.fromEntries(TRAITS.map((t,i)=>[t,values[i]])),growthType,optimalDistance});
@@ -19,11 +20,11 @@ export function raceLabel(r){return r.raceName??r.name??nameMap[r.eventId]??({DE
 export function createRun(sire,dam,{seed,name,lookup=()=>null,id="preview-"+seed.toString(16)}){
  if(typeof name!=="string"||!name.trim()||name.trim().length>24)throw Error("産駒名は1～24文字");
  const foal={...breed(sire,dam,{seed,lookup}),id,name:name.trim()};
- return {foal,sire,dam,seed,career:simulateCareer(foal),route:"auto"};
+ return {foal,sire,dam,seed,career:castCareer(simulateCareer(foal),seed),route:"auto"};
 }
 export function chooseRunRoute(run,route){
  if(!Object.hasOwn(ROUTE_LABELS,route)||route==="filly"&&run.foal.sex!=="F")throw Error("選択できない路線");
- const career=simulateCareer(run.foal,{route});
+ const career=castCareer(simulateCareer(run.foal,{route}),run.seed);
  const prefix=c=>c.history.filter(r=>r.age===2);
  if(JSON.stringify(prefix(run.career))!==JSON.stringify(prefix(career)))throw Error("2歳戦績が一致しません");
  return {...run,route,career};
