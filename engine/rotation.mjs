@@ -26,6 +26,8 @@ export function recommendRoute(horse,age=3) {
   if(validNumber(o.dirt)&&(!validNumber(o.turf)||o.dirt>o.turf+10)) return age===3?"dirtClassic":"dirt";
   if(!validNumber(o.distance)) return null;
   if(o.distance<=1400) return "sprint";
+  // Prefer the eligible female program for versatile turf fillies and mares; leave the mixed classic route available manually.
+  if(horse.sex==="F"&&o.distance<=2600) return "filly";
   if(o.distance<=1800) return "mile";
   return age===3?"classic":"older";
 }
