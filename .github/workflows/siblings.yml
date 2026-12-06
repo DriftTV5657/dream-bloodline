@@ -1,0 +1,31 @@
+name: Alpha historical siblings validation
+on:
+  push:
+    branches: [rebuild/spectator-ui]
+    paths: ['.github/workflows/siblings.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/checkout@v4
+        with:
+          ref: 77ae76869046fe20667e3ee77c960f93063d908b
+          fetch-depth: 0
+          path: publication
+      - name: Verify existing data and engine unchanged
+        run: |
+          cd publication
+          git diff --exit-code cafbf70b5b48630960582063df2ae2b6f1331399 HEAD -- engine preview/alpha-registry.json preview/coat-bulk.generated.mjs preview/save.mjs
+      - name: Verify sibling classification and public browser
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium
+          node tools/test-siblings.mjs publication
