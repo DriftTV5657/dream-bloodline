@@ -1,7 +1,7 @@
 // Synthetic test calendar, not a reproduction of official JRA/NAR schedules.
 import {seededRandom,TRAITS,distanceFromTraits} from "./genetics.mjs";
 import {initializeCondition,weeklyUpdate,afterRace,maturity,planWithCondition} from "./condition.mjs";
-import {chooseRoute,activeRoute,ROUTES} from "./rotation.mjs";
+import {chooseRoute,activeRoute,ROUTES} from "./rotation.mjs?v=sex01";
 import {SERIES,seriesCalendar,seriesAchievements,dualSurfaceChampion} from "./series.mjs";
 import {internationalCalendar,japanRoadCalendar,derbyInvited,linkedDerbyTrip,canTravel,travelCost} from "./international.mjs";
 import {eligibility,transferToLocal,entryField} from "./race-eligibility.mjs";
@@ -203,6 +203,7 @@ export function simulateCareer(foal,{seed=foal.seed,route="auto",allowLocal=true
   }
   if(plan.week!==week)continue;
   const r=plan;plan=null;
+  const campaignRoute=age>=3?activeRoute(h):null;
   const openFallback=isOpenFallbackHorse(h)&&isOpen(r);
   if(!debutReady(h,week)||h.fitness<65||(travelRest&&!linkedDerbyTrip(h,r,history))||!gapOK(r,true)||!classAllows(h,r)||!eligibility(h,r).eligible||!ageAppropriate(h,r)||r.international&&!canTravel(h,r,history))continue;
   const crowded=r.level===6||r.trialFor!=null||r.exchange;
@@ -230,7 +231,7 @@ export function simulateCareer(foal,{seed=foal.seed,route="auto",allowLocal=true
   const best=[...distances].sort((a,b)=>b.score-a.score)[0];
   observed.distance=Math.round((best.distance*.45+h.optimalDistance*.55)/100)*100;
   h={...h,observed};
-  history.push({...result,finishGapSeconds:result.finish===1?out.results[1].marginSeconds:result.finish===2?result.marginSeconds:null,raceId:r.id,eventId:r.eventId??null,maturity:maturity(h.growthType,age,month),fitness:h.fitness,fatigue:h.fatigue,raceName:r.name??null,venue:r.venue??null,exchange:!!r.exchange,localClass:r.localClass??null,fieldRegistries:entry.field.reduce((a,o)=>(a[o.registry]=(a[o.registry]??0)+1,a),{}),trialFor:r.trialFor??null,roadPoints:r.roadPoints??0,entryReason:entry.reason,registered:entry.registered,fieldSize:entry.field.length,openFallback,shortTurn,international:!!r.international,region:r.region??null,week,age,month,grade:r.grade,registry:h.registry,surface:r.surface,distance:r.distance,earnings,pace:out.pace,jockeyId:j.id});
+  history.push({...result,finishGapSeconds:result.finish===1?out.results[1].marginSeconds:result.finish===2?result.marginSeconds:null,raceId:r.id,eventId:r.eventId??null,maturity:maturity(h.growthType,age,month),fitness:h.fitness,fatigue:h.fatigue,raceName:r.name??null,venue:r.venue??null,campaignRoute,exchange:!!r.exchange,localClass:r.localClass??null,fieldRegistries:entry.field.reduce((a,o)=>(a[o.registry]=(a[o.registry]??0)+1,a),{}),trialFor:r.trialFor??null,roadPoints:r.roadPoints??0,entryReason:entry.reason,registered:entry.registered,fieldSize:entry.field.length,openFallback,shortTurn,international:!!r.international,region:r.region??null,week,age,month,grade:r.grade,registry:h.registry,surface:r.surface,distance:r.distance,earnings,pace:out.pace,jockeyId:j.id});
  }
  if(!h.retired)h={...h,retired:true,retirementReason:"age"};
  events.push({week:retirementWeek,type:"retirement",reason:h.retirementReason,age:h.age});
