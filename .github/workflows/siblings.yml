@@ -17,7 +17,7 @@ jobs:
           node-version: '22'
       - uses: actions/checkout@v4
         with:
-          ref: 77ae76869046fe20667e3ee77c960f93063d908b
+          ref: 10fa8248024bc092504f6405cb7a54361ebb6ca5
           fetch-depth: 0
           path: publication
       - name: Verify existing data and engine unchanged
