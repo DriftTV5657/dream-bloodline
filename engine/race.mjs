@@ -14,7 +14,7 @@ export function chooseJockey(h,jockeys){
  return available.find(j=>j.id===h.jockeyId)??available.sort((a,b)=>b.skill-a.skill||String(a.id).localeCompare(String(b.id)))[0]??null;
 }
 export function simulateRace(runners,race,seed){
- if(!["turf","dirt"].includes(race.surface)||!Number.isFinite(race.distance)||race.distance<800||race.distance>4000||!["firm","good","soft","heavy"].includes(race.going)||!Number.isInteger(race.month)||race.month<1||race.month>12)throw Error("invalid race");
+ if(!["turf","dirt"].includes(race.surface)||!Number.isFinite(race.distance)||race.distance<800||race.distance>4000||!["firm","good","soft","heavy","sloppy"].includes(race.going)||!Number.isInteger(race.month)||race.month<1||race.month>12)throw Error("invalid race");
  if(!Array.isArray(runners)||runners.length<2||!Number.isInteger(race.capacity)||runners.length>race.capacity||new Set(runners.map(h=>h.id)).size!==runners.length)throw Error("invalid field");
  const rng=seededRandom(seed);
  const noise=()=> (rng()+rng()+rng()-1.5)*12;
@@ -25,7 +25,7 @@ export function simulateRace(runners,race,seed){
  const leaders=field.filter(h=>h.style==="escape").length;
  const pace=clamp((leaders-1)*.32+field.filter(h=>h.style==="front").length/field.length*.4+(rng()-.5)*.6,-1,1);
  const paceLabel=pace>.35?"fast":pace<-.25?"slow":"medium";
- const wet={firm:0,good:.2,soft:.65,heavy:1}[race.going];
+ const wet={firm:0,good:.2,soft:.65,heavy:1,sloppy:1.25}[race.going];
  const long=clamp((race.distance-1200)/2000,0,1);
  const entries=field.map((h,i)=>{
   const t=h.traits, jockey=clamp(h.jockeySkill??50,0,100), affinity=clamp(h.jockeyAffinity??50,0,100);
