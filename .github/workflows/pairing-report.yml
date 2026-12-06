@@ -1,0 +1,31 @@
+name: Alpha pairing report validation
+on:
+  push:
+    branches: [rebuild/spectator-ui]
+    paths: ['.github/workflows/pairing-report.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/checkout@v4
+        with:
+          ref: 3bf4298ac02e1dd8badc686e906438c31e94116c
+          fetch-depth: 0
+          path: publication
+      - name: Verify engine and registry unchanged
+        run: |
+          cd publication
+          git diff --exit-code 6c63a3e7740e83b2b59e2fad96b38652a8bd2c43 HEAD -- preview/alpha-registry.json preview/coat-bulk.generated.mjs engine preview/model.mjs preview/save.mjs
+      - name: Test pairing report and actual public browser
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium
+          node tools/test-pairing-report.mjs publication
