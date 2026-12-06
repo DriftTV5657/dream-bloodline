@@ -1,5 +1,5 @@
 import {breed,TRAITS,mixSeed} from "../engine/genetics.mjs";
-import {simulateCareer} from "../engine/career.mjs?v=sex01";
+import {simulateCareer} from "../engine/career.mjs?v=venue01";
 import {castCareer} from "./jockey-casting.mjs?v=local02";
 export const SPEEDS=Object.freeze([1,2,4,8]);
 export const ROUTE_LABELS=Object.freeze({auto:"おまかせ",classic:"クラシック三冠（牡・牝）",mile:"マイル",sprint:"短距離",older:"古馬中長距離",olderSpring:"古馬春",olderAutumn:"古馬秋",filly:"牝馬路線（牝馬三冠・古馬牝馬）",dirtClassic:"ダート三冠",dirt:"ダート",local:"地方移籍",overseas:"海外挑戦"});
