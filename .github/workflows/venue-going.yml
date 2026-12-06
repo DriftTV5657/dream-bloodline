@@ -1,0 +1,31 @@
+name: Alpha venue and going validation
+on:
+  push:
+    branches: [rebuild/spectator-ui]
+    paths: ['.github/workflows/venue-going.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/checkout@v4
+        with:
+          ref: 53321fb2c7edb85a4cc5c57833053bd60938e5dc
+          fetch-depth: 0
+          path: publication
+      - name: Verify registry and save unchanged
+        run: |
+          cd publication
+          git diff --exit-code 9ee2a5ee23de998769c5c5c217aac53aeece3ab1 HEAD -- preview/alpha-registry.json preview/coat-bulk.generated.mjs preview/save.mjs preview/pairing-report.mjs
+      - name: Validate venue and going, career and public browser
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium
+          node tools/test-venue-going.mjs publication
