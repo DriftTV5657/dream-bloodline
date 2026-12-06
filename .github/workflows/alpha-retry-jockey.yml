@@ -18,6 +18,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: 146cb291eaefb02aa8e858742b5ce90621fe0542
+          fetch-depth: 0
           path: publication
       - name: Verify registry unchanged
         run: |
