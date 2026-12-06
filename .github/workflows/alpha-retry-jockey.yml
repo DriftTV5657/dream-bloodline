@@ -1,0 +1,30 @@
+name: Alpha retry and local jockey validation
+on:
+  push:
+    branches: [rebuild/spectator-ui]
+    paths: ['.github/workflows/alpha-retry-jockey.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/checkout@v4
+        with:
+          ref: 146cb291eaefb02aa8e858742b5ce90621fe0542
+          path: publication
+      - name: Verify registry unchanged
+        run: |
+          cd publication
+          git diff --exit-code 9dd05e4e72bef572d92c54b93a8a0b3c1890ea91 HEAD -- preview/alpha-registry.json preview/coat-bulk.generated.mjs engine
+      - name: Test all local rider regions and actual browser retry
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium
+          node tools/test-alpha-retry-jockey.mjs publication
