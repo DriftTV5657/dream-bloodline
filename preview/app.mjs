@@ -10,6 +10,7 @@ import {reviewStorageKey,loadReviewSave,storeReviewSave} from "./review-save.mjs
 import {realCoat,coatIllustration,exactCoatIllustration} from "./real-coats.mjs";
 import {pairingReport,aptitudeGrade} from "./pairing-report.mjs?v=pair01";
 import {openReviewRegistry} from "./registry-bridge.mjs";
+import {registrySiblingRows,findSiblings} from "./siblings.mjs?v=siblings01";
 import {selectReviewPair} from "./review-pair.mjs";
 import {legacyIndex} from "./legacy.mjs";
 import {careerEventFrame,raceLifeFrames,renderLifeReport} from "./life-story.mjs";
@@ -110,7 +111,37 @@ const rand=a=>a[Math.floor(Math.random()*a.length)];
 const seed=()=>crypto.getRandomValues(new Uint32Array(1))[0];
 const text=(id,value)=>{$(id).textContent=value;};
 function selectOptions(id,rows,selected){const el=$(id);el.replaceChildren(...rows.map(([v,label])=>new Option(label,v)));if(rows.some(r=>r[0]===selected))el.value=selected;}
-function updateSiblings(){const [s,d]=parents(),box=$("savedSiblings");box.replaceChildren();if(!s||!d)return;const hs=savedSiblings(saved,s.id,d.id);text("siblingCount","同配合の保存産駒 "+hs.length+"頭（自家生産のみ）");for(const h of hs.slice(-5).reverse())line(box,"p",h.name+"｜"+h.career.starts+"戦"+h.career.wins+"勝｜G1級 "+h.career.g1Wins+"勝");}
+let lastRealSiblingPair=null;
+function updateRealSiblings(s,d){
+ const box=$("realSiblingBody");if(!s||!d||!reviewRegistry){lastRealSiblingPair=null;box.replaceChildren();text("realSiblingNote",reviewRegistry?"父馬・母馬を選択してください":"実在馬モードで表示されます");return;}
+ if(lastRealSiblingPair?.registry===reviewRegistry&&lastRealSiblingPair.s===s.id&&lastRealSiblingPair.d===d.id)return;
+ lastRealSiblingPair={registry:reviewRegistry,s:s.id,d:d.id};box.replaceChildren();
+ const rows=findSiblings(registrySiblingRows(reviewRegistry),s.id,d.id),lookup=activeLookup();
+ text("realSiblingNote",s.name+" × "+d.name+" の仮想産駒から見た関係");
+ const counts=line(box,"div","");counts.className="sibling-counts";
+ for(const [label,group] of [["全きょうだい",rows.full],["半きょうだい",rows.half],["同父産駒",rows.paternal]]){const cell=line(counts,"div","");line(cell,"small",label);line(cell,"b",group.length+"頭");}
+ for(const [key,label,open] of [["full","全きょうだい（父母が同じ）",true],["half","半きょうだい（母が同じ・父が異なる）",true],["paternal","同父産駒（母が異なる）",false],["unknownSire","母が同じ・父未確認（関係未確定）",false],["unknownDam","父が同じ・母未確認（関係未確定）",false]]){
+  const group=rows[key];if(key.startsWith("unknown")&&!group.length)continue;
+  const details=document.createElement("details");details.className="sibling-group";details.open=open;box.append(details);line(details,"summary",label+"（"+group.length+"頭）");
+  const list=line(details,"div","");let shown=0;
+  const more=document.createElement("button");more.type="button";more.className="sibling-more";
+  function appendRows(n){for(const h of group.slice(shown,shown+n)){
+   const row=line(list,"div","");row.className="sibling-row";row.dataset.horseId=h.id;
+   const title=line(row,"strong",h.name+" ｜ "+(h.sex==="G"?"騸馬":sexLabel(h.sex))+(h.birthYear?" ｜ "+h.birthYear+"年生":""));
+   line(row,"small","父："+(lookup(h.sireId)?.name??"未確認")+" ／ 母："+(lookup(h.damId)?.name??"未確認"));
+   line(row,"small","血統情報： "+({wikidata_cc0:"Wikidata",source_reviewed:"出典レビュー済み",wiki_review_candidate:"Wikipedia出典候補",manual_unverified:"未確認候補"}[h.provenance]??"未確認"));
+   const link=document.createElement("a");link.href="https://ja.wikipedia.org/w/index.php?search="+encodeURIComponent(h.name);link.target="_blank";link.rel="noopener noreferrer";link.textContent="Wikipedia検索 ↗";row.append(link);
+  }shown=Math.min(group.length,shown+n);more.hidden=shown>=group.length;more.textContent="さらに表示（残り"+(group.length-shown)+"頭）";}
+  if(!group.length)line(list,"p","登録データ内に該当馬なし");else{appendRows(8);details.append(more);more.onclick=()=>appendRows(30);}
+ }
+}
+function updateSiblings(){
+ const [s,d]=parents(),box=$("savedSiblings");box.replaceChildren();updateRealSiblings(s,d);
+ if(!s||!d){text("siblingCount","同配合の保存産駒 0頭");return;}
+ const hs=savedSiblings(saved,s.id,d.id);text("siblingCount","同配合の保存産駒 "+hs.length+"頭（自家生産）");
+ for(const h of [...hs].reverse())line(box,"p",h.name+"｜"+sexLabel(h.sex)+"｜"+h.career.starts+"戦"+h.career.wins+"勝｜G1級 "+h.career.g1Wins+"勝");
+}
+
 function refreshPairPortraits(){for(const id of ["sire","dam"]){const h=activePool().find(h=>h.id===$(id).value),el=$(id+"Portrait");if(!el)continue;el.innerHTML=h?horsePortrait(parentAppearance(h.id),availableStickers):"";const coatEl=$(id+"Coat");if(coatEl){coatEl.textContent=h?coatText(h.id):"";const c=h&&realCoat(reviewRegistry?.facts(h.id));if(c?.source){try{const u=new URL(c.source);if(u.protocol==="https:"&&["en.wikipedia.org","ja.wikipedia.org","www.wikidata.org"].includes(u.hostname)&&!u.username&&!u.password){const a=document.createElement("a");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";a.textContent=" 出典を見る";coatEl.append(a);}}catch{}}}}updateSiblings();updatePairPedigree();updatePairCompatibility();}
 function normalizeName(s){return String(s??"").normalize("NFKC").toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s・'’.-]/g,"");}
 function fill(sex){const id=sex==="M"?"sire":"dam",raw=$(id+"Search").value,q=normalizeName(raw),ids=reviewRegistry?new Set(reviewRegistry.search(sex,raw).map(h=>h.id)):null;selectOptions(id,activePool().filter(h=>h.sex===sex&&(normalizeName(h.name).includes(q)||ids?.has(h.id))).map(h=>[h.id,h.name]),$(id).value);refreshPairPortraits();}
