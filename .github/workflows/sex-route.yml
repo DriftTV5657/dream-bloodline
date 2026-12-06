@@ -1,0 +1,31 @@
+name: Alpha sex and campaign validation
+on:
+  push:
+    branches: [rebuild/spectator-ui]
+    paths: ['.github/workflows/sex-route.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/checkout@v4
+        with:
+          ref: 8ffaf0c1acf94a520693ae069cf18708c994f5e6
+          fetch-depth: 0
+          path: publication
+      - name: Verify registry and save unchanged
+        run: |
+          cd publication
+          git diff --exit-code a24c475870400ee3528769a3be15118549daa4c7 HEAD -- preview/alpha-registry.json preview/coat-bulk.generated.mjs preview/save.mjs preview/pairing-report.mjs
+      - name: Test 192 careers and browser sex labels
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium
+          node tools/test-sex-route.mjs publication
