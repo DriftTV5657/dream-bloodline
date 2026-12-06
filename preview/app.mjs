@@ -255,7 +255,7 @@ $("retryForm").onsubmit=e=>{e.preventDefault();try{
  text("error","");start(next,ask,false);
  }catch(err){fail(err);}};
 
-$("back").onclick=()=>{stop();$("result").hidden=true;$("setup").hidden=false;revealPanel("setup");};
+$("back").onclick=()=>{stop();$("result").hidden=true;$("setup").hidden=false;updateSiblings();revealPanel("setup");};
 $("copy").onclick=async()=>{if(reviewRegistry)return;try{await navigator.clipboard.writeText(resultText(run)+"（開発検証版）");text("error","コピーしました");}catch{ text("error","コピーできませんでした");}};
 function replayUrl(){if(reviewRegistry||!run)return null;const p=replayParams(run);if(!p)return null;const u=new URL(location.href);u.search="";u.hash="replay="+p;return u.href;}
 $("copyReplay").onclick=async()=>{const url=replayUrl();if(!url)return;try{await navigator.clipboard.writeText(url);text("error","結果再現URLをコピーしました");}catch{text("error","URLをコピーできませんでした");}};
