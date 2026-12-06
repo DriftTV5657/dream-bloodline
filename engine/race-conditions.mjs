@@ -10,7 +10,7 @@ const JRA_MONTH=[
  ["中山","阪神","札幌"],["東京","京都","新潟"],["東京","京都","福島"],["中山","阪神","中京"]
 ];
 const commonLocal=["浦和","船橋","大井","川崎","笠松","名古屋","高知","佐賀","園田"];
-const NAR_MONTH=Array.from({length:12},(_,i)=>{const m=i+1;return [...commonLocal,...(m<=3?["姫路"]:[]),...(m>=4&&m<=11?["門別"]:[]),...(m>=3?["金沢","水沢"]:m===1?["水沢"]:[]),...(m>=5&&m<=11?["盛岡"]:[])];});
+const NAR_MONTH=Array.from({length:12},(_,i)=>{const m=i+1;return [...commonLocal.filter(v=>m!==2||v!=="園田"),...(m<=3?["姫路"]:[]),...(m>=4&&m<=11?["門別"]:[]),...(m>=3?["金沢","水沢"]:m===1?["水沢"]:[]),...(m>=5&&m<=11?["盛岡"]:[])];});
 // Conservative list of usable flat-race distances (not every course layout).
 const JRA_COURSES={
  "札幌":{turf:[1200,1800,2000,2600],dirt:[1700,2400]},
