@@ -7,7 +7,7 @@ import {virtualJockeyName} from "./jockey-casting.mjs?v=local02";
 const riderName=(r,h)=>virtualJockeyName(r,h.history,h.seed);
 import {reviewStorageKey,loadReviewSave,storeReviewSave} from "./review-save.mjs";
 import {realCoat,coatIllustration,exactCoatIllustration} from "./real-coats.mjs";
-import {gameCompatibility} from "./registry-match.mjs";
+import {pairingReport,aptitudeGrade} from "./pairing-report.mjs?v=pair01";
 import {openReviewRegistry} from "./registry-bridge.mjs";
 import {selectReviewPair} from "./review-pair.mjs";
 import {legacyIndex} from "./legacy.mjs";
@@ -115,17 +115,25 @@ function normalizeName(s){return String(s??"").normalize("NFKC").toLowerCase().r
 function fill(sex){const id=sex==="M"?"sire":"dam",raw=$(id+"Search").value,q=normalizeName(raw),ids=reviewRegistry?new Set(reviewRegistry.search(sex,raw).map(h=>h.id)):null;selectOptions(id,activePool().filter(h=>h.sex===sex&&(normalizeName(h.name).includes(q)||ids?.has(h.id))).map(h=>[h.id,h.name]),$(id).value);refreshPairPortraits();}
 function updatePairCompatibility(){
  const el=$("pairCompatibilityBody");if(!el)return;el.replaceChildren();const [s,d]=parents();if(!s||!d){el.textContent="父馬・母馬を選択してください";return;}
- const c=gameCompatibility(s,d),cross=pedigreeCrosses(s.id,d.id,activeLookup());const grade=c.score>=85?"S":c.score>=75?"A":c.score>=65?"B":c.score>=55?"C":"D";
- const mk=(tag,value,cls="")=>{const e=document.createElement(tag);e.textContent=value;if(cls)e.className=cls;return e;};
- const score=mk("div","総合相性 "+grade+" ｜ "+c.score+"/100","pair-score");el.append(score);
- const metrics=document.createElement("div");metrics.className="pair-metrics";
- const values=[["芝適性",c.turf],["ダート適性",c.dirt],["距離相性",c.alignment]];
- for(const [label,value] of values){const item=document.createElement("div"),bar=document.createElement("progress");bar.max=100;bar.value=value;bar.setAttribute("aria-label",label);item.append(mk("b",label+" "+value+"/100"),bar);metrics.append(item);}el.append(metrics);
- el.append(mk("p",c.surface+"｜適距離目安 "+c.distance+"m"));
- const traitLabels={speed:"スピード",stamina:"スタミナ",power:"パワー",durability:"体質",temperament:"気性"};
- const traits=document.createElement("div");traits.className="pair-metrics";for(const [key,label] of Object.entries(traitLabels)){const v=Math.round((s.traits[key]+d.traits[key])/2);traits.append(mk("div",label+" "+v+"/100"));}el.append(traits);
- const names=cross.crosses.map(x=>(activeLookup()(x.id)?.name??x.id)+" "+x.sireGenerations.join("・")+"×"+x.damGenerations.join("・"));
- el.append(mk("h4","インブリード"),mk("p",names.length?names.join(" ／ "):"確認できる共通祖先なし"),mk("p","共通祖先のゲーム内指標 "+(cross.exposure*100).toFixed(1)+"%"+(cross.incomplete?"（血統に欠損あり・下限的目安）":"")),mk("p","能力・適性はゲーム用の仮想値。勝率や医学的な危険度ではありません。","notice"));
+ const c=pairingReport(s,d,activeLookup());const grade=c.score>=85?"S":c.score>=75?"A":c.score>=65?"B":c.score>=55?"C":"D";
+ const mk=(tag,value="",cls="")=>{const e=document.createElement(tag);e.textContent=value;if(cls)e.className=cls;return e;};
+ const bar=(label,value,cls="")=>{const p=document.createElement("progress");p.max=100;p.value=value;p.className=cls;p.setAttribute("aria-label",label);return p;};
+ const title=(label,note)=>{const e=mk("div","","pair-section-head");e.append(mk("h4",label),mk("small",note));return e;};
+ const summary=mk("div","","pair-score");summary.append(mk("span","総合相性"),mk("strong",grade+" ｜ "+c.score+"/100"),mk("small",c.surface+" ・ 距離相性 "+c.alignment+"/100"));el.append(summary);
+ el.append(title("産駒の適性予測","配合時の平均傾向"));
+ const apt=mk("div","","pair-apt-grid");for(const [label,value] of c.aptitudes){const item=mk("div","","pair-apt-cell"),head=mk("div","","pair-apt-head"),mark=mk("b",aptitudeGrade(value)+" "+value,"apt-"+(value>=85?"best":value>=70?"good":value>=50?"fair":"low"));head.append(mk("span",label),mark);item.append(head,bar(label,value,mark.className));apt.append(item);}el.append(apt,mk("p","距離目安："+c.distanceRange+"（中心 "+c.distance+"m）","pair-distance"));
+ el.append(title("インブリード / 5代血統","共通祖先の確認"));
+ const riskLabel=c.risk>=50?"高":c.risk>=20?"注意":c.risk>0?"低":"検出なし";
+ const risk=mk("div","","pair-breedmetrics");
+ for(const [label,value] of [["近交係数・概算",(c.coefficient*100).toFixed(2)+"%"],["ゲーム内危険度",c.risk+"%"],["血統判明率",c.coverage+"%"]]){const e=mk("div");e.append(mk("small",label),mk("b",value));risk.append(e);}
+ el.append(risk,mk("p","ゲーム内危険度："+riskLabel,"pair-risk-label"),bar("ゲーム内危険度",c.risk,"pair-risk-track"));
+ const crossList=mk("div","","pair-cross-list");
+ if(c.crosses.length){for(const x of c.crosses){const line=mk("div","","pair-cross-row");const detail=mk("span");detail.append(mk("b",x.pairs.map(([key,n])=>key+(n>1?"（"+n+"組）":"")).join(" / ")),mk("small",x.contribution?"係数寄与 "+(x.contribution*100).toFixed(2)+"%":"上位クロスと重複・加算なし"));line.append(mk("strong",x.name),detail);crossList.append(line);}}else crossList.append(mk("p","確認できる共通祖先なし"));
+ el.append(crossList,mk("p","判明 "+c.known+"/62枠。独立経路による5代内の概算（祖先自身の近交は未反映）。未判明の血統がある場合、0%でも安全とは判断できません。危険度は表示用ゲーム指標で、実際の故障・疾病確率ではありません。","pair-breednote"));
+ el.append(title("父母の能力傾向","ゲーム内仮想能力"));
+ const table=mk("table","","pair-traits-table"),thead=document.createElement("thead"),tr=document.createElement("tr");
+ for(const h of ["項目","父","母","平均"])tr.append(mk("th",h));thead.append(tr);table.append(thead);
+ const body=document.createElement("tbody");for(const t of c.traits){const row=document.createElement("tr");for(const v of [t.label,t.sire,t.dam,t.mean])row.append(mk("td",String(v)));body.append(row);}table.append(body);el.append(table,mk("p","相性・適性・能力はゲーム用の仮想値。道悪はパワー等からの仮推定。実際の産駒能力は遺伝乱数で変化します。","pair-breednote"));
 }
 function updatePairPedigree(){const el=$("pairPedigreeBody");if(!el||!$("pairPedigree").open)return;el.replaceChildren();const [s,d]=parents();if(!s||!d){el.textContent="父馬・母馬を選択してください";return;}const lookup=activeLookup(),cross=pedigreeCrosses(s.id,d.id,lookup);let ids=[s.id,d.id];for(let g=1;g<=5;g++){const row=document.createElement("div");row.className="pedigree-generation";const heading=document.createElement("b");heading.textContent=g+"代";row.append(heading);for(const id of ids){const cell=document.createElement("span");cell.textContent=(id&&lookup(id)?.name)||"不明";row.append(cell);}el.append(row);ids=ids.flatMap(id=>{const h=id&&lookup(id);return [h?.sireId??null,h?.damId??null];});}const note=document.createElement("p");note.textContent="インブリード："+(cross.crosses.length?cross.crosses.map(c=>(lookup(c.id)?.name??c.id)+"（"+[...(c.sireGenerations??[]),...(c.damGenerations??[])].join("×")+"）").join(" / "):"確認できる共通祖先なし")+(cross.incomplete?"｜血統に不明情報あり":"")+"｜共通祖先のゲーム内指標 "+(cross.exposure*100).toFixed(1)+"%（医学的リスクではない）";el.append(note);}
 function renderRaceInfo(r){const box=$("raceInfo");box.hidden=!r;if(!r)return;const odds=estimateOdds(r.popularity,r.fieldSize),style={escape:"逃げ",front:"先行",stalk:"差し",close:"追込"},prior=run.career.history.filter(x=>x.week<r.week),wins=prior.filter(x=>x.finish===1).length;box.dataset.grade=r.grade;text("raceInfoTitle",r.age+"歳 "+r.month+"月｜"+r.grade+" "+raceLabel(r)+"｜"+run.foal.name+" "+(run.foal.sex==="M"?"牡":"牝")+r.age);const grid=$("raceInfoGrid");grid.replaceChildren();for(const [label,value] of [["競馬場",r.venue??"競馬場未設定"],["馬場",(r.surface==="dirt"?"ダート":r.surface==="turf"?"芝":"不明")+" "+r.distance+"m"],["馬場状態",({firm:"良",good:"良",soft:"稍重",heavy:"重"})[r.going]??"記録なし"],["頭数",r.fieldSize??"不明"],["馬番",r.gate??"不明"],["人気",r.popularity??"不明"],["単勝参考",odds===null?"不明":odds.toFixed(1)+"倍"],["騎手",riderName(r,{history:run.career.history,seed:run.seed})],["戦法",style[r.style]??"不明"],["ペース",({fast:"ハイ",medium:"平均",slow:"スロー"})[r.pace]??"不明"],["出走前成績",prior.length+"戦"+wins+"勝"]]){const cell=document.createElement("div"),k=document.createElement("small"),b=document.createElement("b");k.textContent=label;b.textContent=value;cell.append(k,b);grid.append(cell);}}
