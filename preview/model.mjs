@@ -1,8 +1,8 @@
 import {breed,TRAITS,mixSeed} from "../engine/genetics.mjs";
-import {simulateCareer} from "../engine/career.mjs?v=realrace02";
+import {simulateCareer} from "../engine/career.mjs?v=sex01";
 import {castCareer} from "./jockey-casting.mjs?v=local02";
 export const SPEEDS=Object.freeze([1,2,4,8]);
-export const ROUTE_LABELS=Object.freeze({auto:"おまかせ",classic:"クラシック",mile:"マイル",sprint:"短距離",older:"古馬中長距離",olderSpring:"古馬春",olderAutumn:"古馬秋",filly:"牝馬",dirtClassic:"ダート三冠",dirt:"ダート",local:"地方移籍",overseas:"海外挑戦"});
+export const ROUTE_LABELS=Object.freeze({auto:"おまかせ",classic:"クラシック三冠（牡・牝）",mile:"マイル",sprint:"短距離",older:"古馬中長距離",olderSpring:"古馬春",olderAutumn:"古馬秋",filly:"牝馬路線（牝馬三冠・古馬牝馬）",dirtClassic:"ダート三冠",dirt:"ダート",local:"地方移籍",overseas:"海外挑戦"});
 const make=(id,name,sex,values,growthType,optimalDistance)=>({id,name,sex,traits:Object.fromEntries(TRAITS.map((t,i)=>[t,values[i]])),growthType,optimalDistance});
 export const FIXTURES=Object.freeze([
  make("demo-s1","試験牡馬・蒼", "M",[78,83,76,78,75,90,35],"earlyNormal",2400),
