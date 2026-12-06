@@ -1,5 +1,6 @@
 // Reference: https://www.keiba.go.jp/dirtgraderace/2026/racelist/index.html
 // Dates, admission thresholds and local quotas are simplified game parameters.
+import {venueCandidates} from "./race-conditions.mjs";
 const slots=[
  ["kawasaki-kinen","川崎記念","川崎",4,13,2100,"Jpn1",null,9,4],
  ["kashiwa","かしわ記念","船橋",4,17,1600,"Jpn1",null,9,5],
@@ -64,8 +65,9 @@ export function localRaceAllowed(h,r){
 export function localCalendar(age,registry){
  if(registry!=="NAR"||age<3||age>9)return [];
  const out=[];
- for(let w=0;w<52;w++)for(const distance of [1200,1400,1600,1800,2000,2400]){
+ for(let w=0;w<52;w++)for(const distance of [1000,1200,1300,1400,1500,1600,1700,1800,1870,1900,2000,2100,2400]){
  const week=(age-2)*52+w,base={season:age,minAge:age,maxAge:age,week,month:Math.floor(w*12/52)+1,surface:"dirt",distance,registries:["NAR"],capacity:12,going:"good",minEarnings:0,venue:"地方"};
+ if(!venueCandidates("NAR",base.month,"dirt",distance).length)continue;
  for(const cls of ["C","B","A"])out.push({...base,id:["local",age,w,distance,cls].join("-"),name:cls+"級",localClass:cls,grade:cls,level:cls==="C"?1:cls==="B"?2:3});
  }
  return out;
