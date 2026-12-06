@@ -141,3 +141,5 @@ main:has(#live:not([hidden])){max-width:1150px}
 
 /* Keep the internal timeline counter out of the spectator UI. */
 #progress{display:none!important;}
+
+.retry-panel{margin:16px 0;padding:16px;border:2px solid #b49555;border-radius:12px;background:#fffdf5}.retry-panel h3{margin-top:0}.retry-pair{font-size:clamp(16px,3vw,22px);font-weight:800;color:#12372d;overflow-wrap:anywhere}.retry-panel[hidden]{display:none}
