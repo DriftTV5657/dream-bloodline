@@ -1,5 +1,5 @@
-# DREAM BLOODLINE — α版 Ver.0.01
+# DREAM BLOODLINE — 正式版 Ver.1.0.0
 
-Open test: https://drifttv5657.github.io/dream-bloodline/
+Public release: https://drifttv5657.github.io/dream-bloodline/
 
 Data provenance: alpha-sources.html. Legacy beta data is not reused. All gameplay traits and results are fictional.
